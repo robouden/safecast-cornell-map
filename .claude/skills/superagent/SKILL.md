@@ -13,6 +13,36 @@ documents and one operating model:
 - **[`CONTRACT.yaml`](../../../CONTRACT.yaml)** — what is being DONE. Nothing
   gets built that isn't a task there; its header rules are binding.
 
+## 0. Starting a session — what `/superagent` does before anything else
+
+A session is not one task. Tim routinely rolls through ten in a sitting, and so should
+you. When someone types `/superagent` (or pastes the starter prompt below), do these five
+things **without being asked for each one**:
+
+1. **Review the ledger** — `CONTRACT.yaml` at the repo root (the task ledger) and `SPEC.md` (what the system is) — and the spec/memory it points at. Read them; do
+   not work from memory of them.
+2. **Say what's next.** In plain words: what is done, what is in flight, what the next
+   3–8 units of work are and why in that order. Name the blockers and who owns them.
+3. **Prompt the human with well-described choices.** Anything that changes what you'd
+   build — scope, order, a trade-off, a gate — goes to them as a short set of clickable
+   options with one-line consequences (the `AskUserQuestion` tool, several questions at
+   once). Never a wall of prose asking "what do you think?"
+4. **Propose an updated plan as a phone-readable artifact.** Modular units of work with
+   disjoint file ownership, each with a verifiable definition of done, in the order you'd
+   run them. Publish it (an HTML artifact — Tim reads on his phone), then start.
+5. **Roll.** Run units in parallel where they don't collide; check each in to the ledger
+   as it lands; re-plan when something surprises you. Stop only when the session's units
+   are done, the human redirects you, or a gate needs their word.
+
+The starter prompt — paste this as the first message of a working session:
+
+> review the contract, tell me what's next to do, prompt me with well described choices,
+> and propose an updated plan as a phone readable artifact with modular units of work
+> /superagent
+
+You may forget to ask for any of these; the skill makes them the default anyway. The
+prompt is here so you can see what a good session opener looks like.
+
 ## 1. The loop: spec → contract → build → verify → record
 
 1. **Spec first.** Does `SPEC.md` describe the behavior you're about to build
