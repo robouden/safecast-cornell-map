@@ -106,20 +106,20 @@ echo "# if the item is ever recreated."
 echo
 
 vanities="
-safecast-web|/safecast/|REPLACE-ME-SAFECAST-WEB-PROD-GUID
-safecast-api|/safecast-api/|REPLACE-ME-SAFECAST-API-PROD-GUID
-safecast-web-dev|/safecast-dev/|REPLACE-ME-SAFECAST-WEB-DEV-GUID
-safecast-api-dev|/safecast-dev-api/|REPLACE-ME-SAFECAST-API-DEV-GUID
+safecast-web|/safecast/|dc8b50b5-8aa4-4cc3-a726-f2238783cb86
+safecast-api|/safecast-api/|acdb5c88-7de6-43cf-be89-7597e8c54458
+safecast-web-dev|/safecast-dev/|69a1db95-54dc-47db-ae6d-66fd1d66163e
+safecast-api-dev|/safecast-dev-api/|1d8eabe1-971d-40a8-917f-2969c5ab51ac
 "
 
 printf '%s\n' "$vanities" | while IFS='|' read -r name path sentinel; do
   [ -n "$name" ] || continue
   cat <<EOF
 # --- $name -> $path ---
-curl -sS -X PATCH "$base/__api__/v1/content/$sentinel/vanity" \\
+curl -sS -X PUT "$base/__api__/v1/content/$sentinel/vanity" \\
   -H "Authorization: Key \$CONNECT_API_KEY" \\
   -H "Content-Type: application/json" \\
-  -d '{"path": "$path"}'
+  -d '{"path": "$path", "force": false}'
 
 EOF
 done

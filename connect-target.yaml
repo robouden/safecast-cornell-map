@@ -34,7 +34,7 @@ tiers:
   prod:
     branch: "main"
     web:
-      guid: "REPLACE-ME-SAFECAST-WEB-PROD-GUID"
+      guid: "dc8b50b5-8aa4-4cc3-a726-f2238783cb86"
       name: "safecast-web"
       title: "Safecast"
       vanity: "/safecast/"
@@ -46,7 +46,7 @@ tiers:
       app_mode: "static"
       health_path: "/"
     api:
-      guid: "REPLACE-ME-SAFECAST-API-PROD-GUID"
+      guid: "acdb5c88-7de6-43cf-be89-7597e8c54458"
       name: "safecast-api"
       title: "safecast-api"
       vanity: "/safecast-api/"
@@ -61,7 +61,7 @@ tiers:
   dev:
     branch: "dev"
     web:
-      guid: "REPLACE-ME-SAFECAST-WEB-DEV-GUID"
+      guid: "69a1db95-54dc-47db-ae6d-66fd1d66163e"
       name: "safecast-web-dev"
       title: "Safecast (dev)"
       vanity: "/safecast-dev/"
@@ -69,7 +69,7 @@ tiers:
       app_mode: "static"
       health_path: "/"
     api:
-      guid: "REPLACE-ME-SAFECAST-API-DEV-GUID"
+      guid: "1d8eabe1-971d-40a8-917f-2969c5ab51ac"
       name: "safecast-api-dev"
       title: "safecast-api-dev"
       vanity: "/safecast-dev-api/"
@@ -81,7 +81,7 @@ tiers:
 # verify.sh) read this block. Point it at whichever tier you are operating on
 # by hand; CI does not use it — the workflows carry their own per-tier GUIDs.
 content:
-  guid: "REPLACE-ME-SAFECAST-API-DEV-GUID"
+  guid: "1d8eabe1-971d-40a8-917f-2969c5ab51ac"
   title: "safecast-api-dev"
   access_type: "all"
   health_path: "/health"
