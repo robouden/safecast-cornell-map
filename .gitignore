@@ -1,0 +1,46 @@
+# ── Node / the SPA ───────────────────────────────────────────────────────────
+node_modules/
+dist/
+.vite/
+*.tsbuildinfo
+npm-debug.log*
+yarn-error.log*
+
+# ── Secrets: never committed, no exceptions ──────────────────────────────────
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+# Filled-in MCP client configs hold personal broker tokens.
+.mcp.json
+.cursor/mcp.json
+.codex/config.toml
+# Templates ARE committed:
+!.mcp.json.template
+!.cursor/mcp.json.template
+!.codex/config.toml.template
+
+# ── R ────────────────────────────────────────────────────────────────────────
+.Rproj.user/
+.Rhistory
+.RData
+.Ruserdata
+*.Rproj
+
+# ── Deploy / bundle droppings ────────────────────────────────────────────────
+*.zip
+*.tar.gz
+rsconnect/
+.rsconnect_python/
+
+# ── Tool droppings ───────────────────────────────────────────────────────────
+.DS_Store
+Thumbs.db
+desktop.ini
+*.swp
+*~
+.idea/
+.vscode/
+*.log
+.claude/settings.local.json

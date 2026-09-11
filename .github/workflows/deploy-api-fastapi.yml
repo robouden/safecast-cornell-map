@@ -1,0 +1,303 @@
+# =============================================================================
+# deploy-api-fastapi.yml - FULLY COMMENTED OUT ON PURPOSE.
+#
+# Every line below is prefixed with '#', so GitHub Actions parses this file as
+# an empty workflow and never runs it. It is a complete, runnable workflow the
+# moment someone strips the leading '# ' from the body.
+#
+# WHEN A TEAM WOULD SWITCH TO FASTAPI ON CONNECT
+# ----------------------------------------------
+# Safecast ships an R Plumber API (deploy-api-plumber.yml) because the analysis
+# code is R. Swap to FastAPI when the API's WORK is Python:
+#   - the models are Python (scikit-learn, torch, a HuggingFace pipeline) and
+#     reticulate round-trips are the slowest thing in the request;
+#   - you need async I/O - Plumber is single-threaded per process, so one slow
+#     upstream call blocks the worker, while FastAPI+uvicorn interleaves;
+#   - the team that maintains the API writes Python and would otherwise be
+#     editing R they cannot test;
+#   - you want pydantic request validation and an OpenAPI schema generated from
+#     type hints rather than hand-written plumber decorators.
+#
+# Do NOT switch just to "use Python somewhere". Two languages in one deploy
+# path is two manifests, two dependency caches, and two failure modes.
+#
+# HOW FASTAPI ON CONNECT DIFFERS FROM PLUMBER
+# -------------------------------------------
+#   appmode       python-fastapi          (Plumber: api)
+#   entrypoint    module:attribute, e.g. app.main:app - REQUIRED, and it is
+#                 baked into the manifest. Connect runs it under uvicorn.
+#   deps          a COMMITTED requirements.txt with pinned versions.
+#   manifest      generated LOCALLY, exactly like the R one:
+#                   python -m venv .venv && . .venv/bin/activate
+#                   pip install -r api-fastapi/requirements.txt rsconnect-python
+#                   rsconnect write-manifest fastapi \
+#                     --entrypoint app.main:app \
+#                     --overwrite api-fastapi
+#                 then COMMIT api-fastapi/manifest.json. CI verifies it and
+#                 refuses a stale one; CI never generates it. The manifest is
+#                 an environment fingerprint (posit-dlc/core/03-manifest-hygiene.md).
+#   python ver    Connect must have a matching interpreter. Pin it with a
+#                 committed .python-version next to requirements.txt.
+#
+# Everything else is identical to the Plumber workflow: the same tier selection
+# from github.ref_name, the same four GUID sentinels, the same path filters,
+# the same access_type self-heal on both contents of the tier, the same
+# /health verify job. Reference: timothyfraser/fastapi-connect-demo.
+# =============================================================================
+#
+# name: Deploy Safecast FastAPI to Posit Connect
+#
+# env:
+#   # PROVISION ONCE, BY HAND (posit-dlc GATE 2 - automation never invents a
+#   # GUID). If FastAPI replaces Plumber, these are the SAME API content items
+#   # the Plumber workflow used; if it runs alongside, provision two more.
+#   SAFECAST_API_GUID_PROD: 'REPLACE-ME-SAFECAST-API-PROD-GUID'
+#   SAFECAST_WEB_GUID_PROD: 'REPLACE-ME-SAFECAST-WEB-PROD-GUID'
+#   SAFECAST_API_GUID_DEV: 'REPLACE-ME-SAFECAST-API-DEV-GUID'
+#   SAFECAST_WEB_GUID_DEV: 'REPLACE-ME-SAFECAST-WEB-DEV-GUID'
+#   # INVARIANT: must match the SPA's access_type, or be more permissive.
+#   SAFECAST_ACCESS_TYPE: 'all'
+#
+# on:
+#   push:
+#     branches: [main, dev]
+#     paths:
+#       - 'api-fastapi/**'
+#       - '.github/workflows/deploy-api-fastapi.yml'
+#       - '.github/scripts/connect-publish-async.sh'
+#   workflow_dispatch:
+#
+# concurrency:
+#   group: deploy-api-fastapi-${{ github.ref_name }}
+#   cancel-in-progress: true
+#
+# jobs:
+#   deploy:
+#     runs-on: ubuntu-latest
+#     timeout-minutes: 25
+#     outputs:
+#       tier: ${{ steps.tier.outputs.tier }}
+#       api_guid: ${{ steps.tier.outputs.api_guid }}
+#     steps:
+#       - name: Checkout
+#         uses: actions/checkout@v4
+#
+#       - name: Select tier from branch
+#         id: tier
+#         run: |
+#           case "${{ github.ref_name }}" in
+#             main)
+#               tier=prod
+#               api_guid="${{ env.SAFECAST_API_GUID_PROD }}"
+#               web_guid="${{ env.SAFECAST_WEB_GUID_PROD }}"
+#               ;;
+#             dev)
+#               tier=dev
+#               api_guid="${{ env.SAFECAST_API_GUID_DEV }}"
+#               web_guid="${{ env.SAFECAST_WEB_GUID_DEV }}"
+#               ;;
+#             *)
+#               echo "Refusing to deploy from branch ${{ github.ref_name }}."
+#               exit 1
+#               ;;
+#           esac
+#           {
+#             echo "tier=$tier"
+#             echo "api_guid=$api_guid"
+#             echo "web_guid=$web_guid"
+#           } >> "$GITHUB_OUTPUT"
+#           echo "Tier: $tier / API GUID: $api_guid"
+#
+#       - name: Verify deploy configuration
+#         env:
+#           API_GUID: ${{ steps.tier.outputs.api_guid }}
+#           TIER: ${{ steps.tier.outputs.tier }}
+#         run: |
+#           if [ -z "${{ secrets.CONNECT_SERVER }}" ]; then
+#             echo "Error: CONNECT_SERVER repo secret is not set"
+#             exit 1
+#           fi
+#           if [ -z "${{ secrets.CONNECT_API_KEY }}" ]; then
+#             echo "Error: CONNECT_API_KEY repo secret is not set"
+#             exit 1
+#           fi
+#           case "$API_GUID" in
+#             ""|REPLACE-ME-*)
+#               echo "Error: the $TIER API content GUID is still a sentinel."
+#               echo "  bash scripts/provision_connect_content.sh   # prints the curl calls"
+#               exit 1
+#               ;;
+#           esac
+#           echo "Deploy configuration present"
+#
+#       # THE MANIFEST IS COMMITTED, NEVER GENERATED IN CI. Same rule as the R
+#       # side: CI verifies, CI never writes. The extra FastAPI-specific check
+#       # is the entrypoint - a manifest whose entrypoint points at a module
+#       # that no longer exists deploys green and then never starts uvicorn.
+#       - name: Verify FastAPI manifest is present and in sync
+#         run: |
+#           if [ ! -f api-fastapi/manifest.json ]; then
+#             echo "Error: api-fastapi/manifest.json does not exist. Generate it locally:"
+#             echo "  pip install rsconnect-python"
+#             echo "  rsconnect write-manifest fastapi --entrypoint app.main:app \\"
+#             echo "    --overwrite api-fastapi"
+#             echo "  then COMMIT it. Never generate a manifest in CI."
+#             exit 1
+#           fi
+#           test -f api-fastapi/requirements.txt
+#           python - <<'PYEOF'
+#           import json, os, sys
+#           m = json.load(open('api-fastapi/manifest.json'))
+#           meta = m.get('metadata', {})
+#           if meta.get('appmode') != 'python-fastapi':
+#               sys.exit('appmode is %r, expected python-fastapi' % meta.get('appmode'))
+#           entry = meta.get('entrypoint', '')
+#           mod = entry.split(':')[0].replace('.', '/')
+#           if not os.path.exists(os.path.join('api-fastapi', mod + '.py')):
+#               sys.exit('entrypoint %r points at a module that is not on disk' % entry)
+#           declared = set(m['files'])
+#           disk = {os.path.relpath(os.path.join(r, f), 'api-fastapi').replace(os.sep, '/')
+#                   for r, _, fs in os.walk('api-fastapi/app') for f in fs if f.endswith('.py')}
+#           gone = sorted(disk - declared)
+#           if gone:
+#               sys.exit('manifest is stale, missing: ' + ', '.join(gone))
+#           print('manifest ok: appmode=python-fastapi entrypoint=' + entry)
+#           PYEOF
+#
+#       - name: Validate target content exists on Connect
+#         env:
+#           CONNECT_SERVER: ${{ secrets.CONNECT_SERVER }}
+#           CONNECT_API_KEY: ${{ secrets.CONNECT_API_KEY }}
+#           API_GUID: ${{ steps.tier.outputs.api_guid }}
+#         run: |
+#           base="${CONNECT_SERVER%/}"
+#           curl -fsS -H "Authorization: Key $CONNECT_API_KEY" \
+#             "$base/__api__/v1/content/$API_GUID" \
+#             | python -c "import json,sys; d=json.load(sys.stdin); print('content:', d['name'], '/ app_mode:', d.get('app_mode'))"
+#
+#       # FIRE-AND-FORGET, identical to the R path: the shared script tars the
+#       # files the manifest declares, uploads, starts the deploy, watches 120 s
+#       # for an immediate failure, then detaches with exit 0. Connect installs
+#       # the wheels server-side whether or not a runner is watching, and
+#       # rsconnect-python offers no --no-wait for `deploy fastapi`.
+#       - name: Publish to Posit Connect (async, fire-and-forget)
+#         id: publish_async
+#         timeout-minutes: 10
+#         env:
+#           CONNECT_SERVER: ${{ secrets.CONNECT_SERVER }}
+#           CONNECT_API_KEY: ${{ secrets.CONNECT_API_KEY }}
+#           CONTENT_GUID: ${{ steps.tier.outputs.api_guid }}
+#           BUNDLE_DIR: api-fastapi
+#           POLL_BUDGET_SECONDS: '120'
+#           POLL_WAIT_SECONDS: '10'
+#         run: bash .github/scripts/connect-publish-async.sh
+#
+#       # The blocking alternative, for reference. It costs the full install
+#       # time in Actions minutes on every push, which is exactly what the
+#       # async script exists to avoid:
+#       #   pip install rsconnect-python
+#       #   rsconnect deploy fastapi \
+#       #     --server "$CONNECT_SERVER" --api-key "$CONNECT_API_KEY" \
+#       #     --app-id "$CONTENT_GUID" --entrypoint app.main:app \
+#       #     api-fastapi
+#
+#       - name: Ensure Connect access_type on both contents of this tier
+#         env:
+#           CONNECT_SERVER: ${{ secrets.CONNECT_SERVER }}
+#           CONNECT_API_KEY: ${{ secrets.CONNECT_API_KEY }}
+#           API_GUID: ${{ steps.tier.outputs.api_guid }}
+#           WEB_GUID: ${{ steps.tier.outputs.web_guid }}
+#           TIER: ${{ steps.tier.outputs.tier }}
+#           WANT: ${{ env.SAFECAST_ACCESS_TYPE }}
+#         run: |
+#           base="${CONNECT_SERVER%/}"
+#           for pair in "$API_GUID|API ($TIER)" "$WEB_GUID|SPA ($TIER)"; do
+#             guid="${pair%%|*}"
+#             label="${pair##*|}"
+#             case "$guid" in
+#               ""|REPLACE-ME-*)
+#                 echo "$label GUID not provisioned yet - skipping"
+#                 continue
+#                 ;;
+#             esac
+#             current=$(curl -fsS -H "Authorization: Key $CONNECT_API_KEY" \
+#               "$base/__api__/v1/content/$guid" \
+#               | python -c "import json,sys; print(json.load(sys.stdin)['access_type'])")
+#             if [ "$current" = "$WANT" ]; then
+#               echo "$label access_type already $current"
+#             else
+#               echo "$label access_type drifted to $current - resetting to $WANT"
+#               curl -fsS -X PATCH -H "Authorization: Key $CONNECT_API_KEY" \
+#                 -H "Content-Type: application/json" \
+#                 -d "{\"access_type\":\"$WANT\"}" \
+#                 "$base/__api__/v1/content/$guid" > /dev/null
+#             fi
+#           done
+#
+#       - name: Report publish outcome
+#         if: always() && steps.publish_async.conclusion != 'skipped'
+#         env:
+#           DEPLOY_STATUS: ${{ steps.publish_async.outputs.deploy_status }}
+#           TASK_ID: ${{ steps.publish_async.outputs.task_id }}
+#           STEP_OUTCOME: ${{ steps.publish_async.outcome }}
+#         run: |
+#           case "$DEPLOY_STATUS" in
+#             succeeded)
+#               echo "RENDERED IN BUDGET - Connect finished the install and activated"
+#               echo "the FastAPI app inside the 120-second window. It is live."
+#               ;;
+#             detached)
+#               echo "DETACHED - the watch window ended with Connect task $TASK_ID"
+#               echo "still running, so this job stopped watching and exited 0. Green"
+#               echo "means upload + deploy ACCEPTED, NOT live. The verify job checks live."
+#               ;;
+#             *)
+#               echo "FAILED FAST - publish ended as $STEP_OUTCOME with no deploy_status."
+#               exit 1
+#               ;;
+#           esac
+#
+#   verify:
+#     needs: deploy
+#     runs-on: ubuntu-latest
+#     timeout-minutes: 10
+#     steps:
+#       - name: Poll the API /health route until it answers (max 6 min)
+#         env:
+#           CONNECT_SERVER: ${{ secrets.CONNECT_SERVER }}
+#           CONNECT_API_KEY: ${{ secrets.CONNECT_API_KEY }}
+#           API_GUID: ${{ needs.deploy.outputs.api_guid }}
+#           TIER: ${{ needs.deploy.outputs.tier }}
+#           HEALTH_PATH: /health
+#           TIMEOUT: '360'
+#           INTERVAL: '15'
+#         run: |
+#           base="${CONNECT_SERVER%/}"
+#           info=$(curl -fsS -H "Authorization: Key $CONNECT_API_KEY" \
+#             "$base/__api__/v1/content/$API_GUID")
+#           url=$(printf '%s' "$info" | python -c "import json,sys; print(json.load(sys.stdin)['content_url'])")
+#           target="${url%/}$HEALTH_PATH"
+#           echo "posit-dlc verify ($TIER FastAPI)"
+#           echo "  GET $target"
+#           deadline=$(( $(date +%s) + TIMEOUT ))
+#           while :; do
+#             code=$(curl -s -o /dev/null -m 20 -w '%{http_code}' \
+#               -H "Authorization: Key $CONNECT_API_KEY" "$target" || true)
+#             if [ "$code" = "200" ]; then
+#               echo "  200 - LIVE at $target"
+#               exit 0
+#             fi
+#             case "$code" in
+#               401|403)
+#                 echo "  $code - ACL, not an outage. Not retrying."
+#                 exit 1
+#                 ;;
+#             esac
+#             if [ "$(date +%s)" -ge "$deadline" ]; then
+#               echo "  NOT LIVE after ${TIMEOUT}s (last HTTP ${code:-none})."
+#               echo "  Read the deploy log ON CONNECT for GUID $API_GUID."
+#               exit 1
+#             fi
+#             echo "  ${code:-...} - not up yet, retrying in ${INTERVAL}s"
+#             sleep "$INTERVAL"
+#           done

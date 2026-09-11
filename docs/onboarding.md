@@ -1,0 +1,113 @@
+# Onboarding — week 1
+
+> **Your actual checklist is the pinned onboarding issue in this repo.**
+> Open https://github.com/timothyfraser/safecast/issues and look for the pinned
+> issue titled *Onboarding — SAFECAST*. That issue is the live checklist; this
+> page is the reference behind it.
+
+Everything here is task **T-001** and **T-002** in
+[`../CONTRACT.yaml`](../CONTRACT.yaml).
+
+## 1. Install a coding agent
+
+Pick one: **Claude Code**, **Cursor**, or **Codex**. Open this repo in it.
+
+- Claude Code reads [`../CLAUDE.md`](../CLAUDE.md) automatically.
+- Cursor and Codex read [`../AGENTS.md`](../AGENTS.md).
+- Type `/safecast-agent` to orient it, or just ask it a question.
+
+Skills live once, in [`../.claude/skills/`](../.claude/skills/). Do not copy
+them anywhere else.
+
+## 2. Your two broker tokens
+
+You get **two personal tokens** for the lab's `research-mcp` broker. They are
+personal — never shared, never committed, never pasted into a chat.
+
+| Token | Holds | Use it |
+|---|---|---|
+| **`reader`** | read-only SQL, storage reads, Connect view, GitHub issue comments, `team_roster` | **always on.** This is your default. It is also what a subagent gets when the job is "go look, don't touch". |
+| **`builder`** | everything in `reader` **plus** write, DDL, storage write/delete, Connect render | **on for one write, then off.** Enable it, do the INSERT or the migration, disable it. |
+
+You switch between them by enabling or disabling the `research-mcp-reader` and
+`research-mcp-builder` server entries in your client's MCP settings.
+
+**Where the tokens are:** Tim shares them with you individually through a
+Google Drive folder shared to you alone. They are not in this repo, not in any
+issue, and not in any chat. If you lose one, tell Tim and he revokes and
+re-mints it — that is routine, not a problem.
+
+**Where the tokens go:** in the MCP config file your harness reads —
+`.mcp.json` (Claude Code), `.cursor/mcp.json` (Cursor), or `.codex/config.toml`
+(Codex). **Every one of those filled-in files is gitignored.** Copy the
+`*.template` next to it and fill in your own value.
+
+**Smoke test.** In your agent, first call of every session:
+
+```
+broker_whoami
+```
+
+It should name you and list your scopes. If it errors, your token is not wired
+up — fix that before anything else. If it names someone else, stop and tell Tim.
+
+## 3. `.env` and `.gitignore` — the rule
+
+- Copy `app/.env.example` to `app/.env` for local overrides. **Only publishable
+  values** go in it (a Supabase publishable key is public by design — RLS is the
+  security boundary).
+- `.env` and `.env.*` are gitignored, with `!.env.example` as the one exception.
+  **Do not remove those lines from [`../.gitignore`](../.gitignore).**
+- A database password, a service-role key, or a Connect API key never touches
+  your laptop at all. You do not need one. The broker holds them.
+- If you ever see something secret-looking in `git status` or in a diff: stop,
+  do not commit, tell Tim.
+
+## 4. Your first two comments (T-001)
+
+1. **By hand**, in the GitHub web UI, comment on the pinned onboarding issue:
+   who you are, what you want to build this semester. Tag `@timothyfraser` and
+   your teammates by handle.
+2. **Through your agent**, post a second comment — ask it to comment on the
+   issue. It will use the broker's `safecast_github_issue_comment` tool, and the
+   comment will arrive with a signature line the tool adds saying it was posted
+   on your behalf. **Neither you nor your agent writes that signature.** Details:
+   [`/rmcp-signed-comment`](../.claude/skills/rmcp-signed-comment/SKILL.md).
+
+Your agent should call `team_roster` to get handles rather than guessing them,
+and should never `@`-mention anyone outside the team.
+
+## 5. Get the stack running (T-002)
+
+Follow [`local-dev.md`](local-dev.md) to the end: `npm ci && npm test &&
+npm run build`, `npm run dev`, `Rscript api/testme.R`, `Rscript api/runme.R`
+with `GET /health` returning 200. Then report those commands and their real
+output in a broker-posted comment on the issue.
+
+## 6. Then: branch, PR, ratify, build
+
+- Cut `feature/<topic>` from `dev`. PR into `dev`. Merge your own PR once a
+  teammate has looked. **Never target `main`** — `dev` → `main` is Tim's PR.
+- Read [`../SPEC.md`](../SPEC.md), especially §4 and §5. They are marked as a
+  proposal on purpose: ratifying them is task **T-003**, and the team's edits to
+  that section *are* the decision.
+- Then `T-004` (first migration, RLS in the same file), `T-005` (first verified
+  dev deploy), `T-006` (first map tile from real Safecast data).
+
+## Weekly rhythm
+
+Once a week, post a check-in comment on the onboarding issue **through your
+agent** so it is signed: what you finished, what you are on now, what is
+blocking you, which CONTRACT task ids. The format is in
+[`/rmcp-signed-comment`](../.claude/skills/rmcp-signed-comment/SKILL.md).
+
+## Where to ask
+
+| Question | Go to |
+|---|---|
+| What does this word mean? | [`/glossary`](../.claude/skills/glossary/SKILL.md) |
+| How do I run this? | [`local-dev.md`](local-dev.md) |
+| What is the system supposed to do? | [`../SPEC.md`](../SPEC.md) |
+| What should I work on? | [`../CONTRACT.yaml`](../CONTRACT.yaml) |
+| How does deployment work? | [`../posit-dlc/README.md`](../posit-dlc/README.md) |
+| Anything else | the pinned issue — ask in the open, tag people |
