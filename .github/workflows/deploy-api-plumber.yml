@@ -32,10 +32,10 @@ env:
   # executes the printed curl calls, and pastes the returned GUIDs here
   # (posit-dlc GATE 2 - automation never invents a GUID). Until then these
   # sentinels make the workflow fail fast with instructions.
-  SAFECAST_API_GUID_PROD: 'REPLACE-ME-SAFECAST-API-PROD-GUID'
-  SAFECAST_WEB_GUID_PROD: 'REPLACE-ME-SAFECAST-WEB-PROD-GUID'
-  SAFECAST_API_GUID_DEV: 'REPLACE-ME-SAFECAST-API-DEV-GUID'
-  SAFECAST_WEB_GUID_DEV: 'REPLACE-ME-SAFECAST-WEB-DEV-GUID'
+  SAFECAST_API_GUID_PROD: 'acdb5c88-7de6-43cf-be89-7597e8c54458'
+  SAFECAST_WEB_GUID_PROD: 'dc8b50b5-8aa4-4cc3-a726-f2238783cb86'
+  SAFECAST_API_GUID_DEV: '1d8eabe1-971d-40a8-917f-2969c5ab51ac'
+  SAFECAST_WEB_GUID_DEV: '69a1db95-54dc-47db-ae6d-66fd1d66163e'
   # INVARIANT: the API must be at least as permissive as the SPA. If the SPA is
   # public (all) and this drifts to acl via a Connect UI hand-edit, every API
   # call 401s for logged-out visitors and the app degrades silently. The
