@@ -8,6 +8,37 @@
 Everything here is task **T-001** and **T-002** in
 [`../CONTRACT.yaml`](../CONTRACT.yaml).
 
+## The one rule that matters most
+
+> **Moved from README on 2026-09-11.**
+
+> **Feature branches → PR to `dev`. Students merge their own PRs into `dev`.**
+> **`dev` → `main` is a Tim-only PR. Never target `main` directly — not with a**
+> **branch, not with a push, not with a PR.**
+> Push to `dev` deploys the dev tier; push to `main` deploys production.
+
+## Start here (students)
+
+> **Moved from README on 2026-09-11.**
+
+1. **Read this page** and find the pinned onboarding issue in this repo. It
+   carries the week-1 checklist.
+2. **Install a coding agent** — Claude Code, Cursor, or Codex — and open this
+   repo in it. Claude Code reads [`../CLAUDE.md`](../CLAUDE.md); Cursor and
+   Codex read [`../AGENTS.md`](../AGENTS.md). Type `/safecast-agent` to orient
+   it.
+3. **Wire up your two broker tokens** (`reader` and `builder`) exactly as §2
+   below describes. First call in every session: `broker_whoami`.
+4. **Get the stack running locally** — [`local-dev.md`](local-dev.md). The
+   finish line is `npm run dev` serving the SPA and `Rscript api/runme.R`
+   answering `GET /health` with 200.
+5. **Read [`../SPEC.md`](../SPEC.md)**, then claim a task in
+   [`../CONTRACT.yaml`](../CONTRACT.yaml) — `T-001` through `T-006` are yours
+   and are meant to be done roughly in order.
+
+If a term is unfamiliar, it is defined in
+[the glossary](../.claude/skills/glossary/SKILL.md). Ask; don't guess.
+
 ## 1. Install a coding agent
 
 Pick one: **Claude Code**, **Cursor**, or **Codex**. Open this repo in it.
@@ -20,6 +51,14 @@ Skills live once, in [`../.claude/skills/`](../.claude/skills/). Do not copy
 them anywhere else.
 
 ## 2. Your two broker tokens
+
+> **Moved from README on 2026-09-11.** Your agent should never hold a database
+> password, a Connect key, or a Supabase service-role key. It talks to
+> **research-mcp**, the lab's MCP broker, which holds those credentials
+> server-side and exposes scoped tools (the tool list is in
+> [`overview.md`](overview.md)). You get **two tokens**: `reader` (read-only —
+> your default) and `builder` (adds the write scopes). Enable `builder` in your
+> MCP client only while you are doing a write, then switch back.
 
 You get **two personal tokens** for the lab's `research-mcp` broker. They are
 personal — never shared, never committed, never pasted into a chat.
@@ -109,5 +148,5 @@ blocking you, which CONTRACT task ids. The format is in
 | How do I run this? | [`local-dev.md`](local-dev.md) |
 | What is the system supposed to do? | [`../SPEC.md`](../SPEC.md) |
 | What should I work on? | [`../CONTRACT.yaml`](../CONTRACT.yaml) |
-| How does deployment work? | [`../posit-dlc/README.md`](../posit-dlc/README.md) |
+| How does deployment work? | [`deploy.md`](deploy.md) · [`../posit-dlc/README.md`](../posit-dlc/README.md) |
 | Anything else | the pinned issue — ask in the open, tag people |
