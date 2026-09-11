@@ -6,7 +6,7 @@
 (project `SAFECAST`, ref `xnbyvefosvgdnvuxmhir`, org FRASER), deployed as two
 content items per tier on **Posit Connect**. Built by a Cornell MEng team
 (Cici, Suprita, Kelan, Miles) with Tim Fraser. Human-facing orientation:
-[README.md](README.md).
+[docs/overview.md](docs/overview.md) (the README is the short facts-and-links page).
 
 **Current phase:** greenfield scaffold → first vertical slice. Nothing is
 deployed yet; the first real milestones are the CONTRACT tasks `T-001`–`T-006`.
