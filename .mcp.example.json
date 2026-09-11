@@ -1,0 +1,21 @@
+{
+  "_comment": "TEMPLATE for Claude Code. Copy to .mcp.json (gitignored) and put CONNECT_API_KEY, RESEARCH_MCP_READER_TOKEN and RESEARCH_MCP_BUILDER_TOKEN in a .env next to it — Claude Code expands ${VAR} in URLs and header values, so no secret ever enters this file. Default to the reader entry; enable builder only while doing a write task. Full instructions: docs/CONNECT-SETUP.md",
+  "mcpServers": {
+    "research-mcp-reader": {
+      "type": "http",
+      "url": "https://connect.systems-apps.com/research-mcp/mcp",
+      "headers": {
+        "Authorization": "Key ${CONNECT_API_KEY}",
+        "X-Broker-Key": "${RESEARCH_MCP_READER_TOKEN}"
+      }
+    },
+    "research-mcp-builder": {
+      "type": "http",
+      "url": "https://connect.systems-apps.com/research-mcp/mcp",
+      "headers": {
+        "Authorization": "Key ${CONNECT_API_KEY}",
+        "X-Broker-Key": "${RESEARCH_MCP_BUILDER_TOKEN}"
+      }
+    }
+  }
+}

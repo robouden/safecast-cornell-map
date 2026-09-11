@@ -19,6 +19,9 @@ A session is not one task. Tim routinely rolls through ten in a sitting, and so 
 you. When someone types `/superagent` (or pastes the starter prompt below), do these five
 things **without being asked for each one**:
 
+0. **Check the broker is connected.** If it is not (no `research-mcp` entries configured,
+   or `broker_whoami` fails), load `/research-mcp-setup` first — nothing else in this
+   session will work until it passes.
 1. **Review the ledger** — `CONTRACT.yaml` at the repo root (the task ledger) and `SPEC.md` (what the system is) — and the spec/memory it points at. Read them; do
    not work from memory of them.
 2. **Say what's next.** In plain words: what is done, what is in flight, what the next
