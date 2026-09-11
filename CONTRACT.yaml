@@ -1,6 +1,6 @@
 # CONTRACT.yaml — the Safecast task ledger.
 #
-# RULES (enforced by /super-agent, honored by every agent and human):
+# RULES (enforced by /superagent, honored by every agent and human):
 #   1. Nothing gets built that isn't a task here. Writing the task IS the
 #      first step of the work.
 #   2. Check OUT before starting:  status: in_progress + owner + started_at.

@@ -4,7 +4,7 @@
 disagree, the SPEC is right and the code is the bug — fix the code or propose
 a SPEC change in the same PR, never let them drift silently. Work happens
 against tasks in [`CONTRACT.yaml`](CONTRACT.yaml); the process is
-[`/super-agent`](.claude/skills/super-agent/SKILL.md).
+[`/superagent`](.claude/skills/superagent/SKILL.md).
 
 Sections marked **PROPOSAL — to be ratified by the team in week 1** are the
 architect's starting position, not settled fact. Ratifying them is task

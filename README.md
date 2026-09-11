@@ -57,7 +57,7 @@ Postgres 17, RLS on every table). Coding agents never hold a database password
 | Skill | What it knows |
 |---|---|
 | [/safecast-agent](.claude/skills/safecast-agent/SKILL.md) | Front door — routes any task, house rules |
-| [/super-agent](.claude/skills/super-agent/SKILL.md) | Spec + contract discipline; parallel subagents; branches |
+| [/superagent](.claude/skills/superagent/SKILL.md) | Spec + contract discipline; parallel subagents; branches |
 | [/glossary](.claude/skills/glossary/SKILL.md) | Every project term (cpm, µSv/h, bGeigie, RLS…) |
 | [/rmcp-signed-comment](.claude/skills/rmcp-signed-comment/SKILL.md) | How an agent comments on a GitHub issue (only via the broker) |
 | [/team-roster](.claude/skills/team-roster/SKILL.md) | Look up a teammate's handle before tagging them |
@@ -112,7 +112,7 @@ Two files keep four people and their agents coherent:
   same commit as the work.
 
 The full method — including how an agent decomposes big work into parallel
-units — is [/super-agent](.claude/skills/super-agent/SKILL.md).
+units — is [/superagent](.claude/skills/superagent/SKILL.md).
 
 ## Give your agent safe access: the broker
 
