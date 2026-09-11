@@ -47,7 +47,7 @@ Load the skill; don't work from memory of it.
 | Situation | Skill |
 |---|---|
 | Session start, task routing, house rules | [/safecast-agent](.claude/skills/safecast-agent/SKILL.md) |
-| Multi-unit work, orchestration, parallel subagents, contract discipline | [/super-agent](.claude/skills/super-agent/SKILL.md) |
+| Multi-unit work, orchestration, parallel subagents, contract discipline | [/superagent](.claude/skills/superagent/SKILL.md) |
 | Any vocabulary question; onboarding copy; "use X or Y?" | [/glossary](.claude/skills/glossary/SKILL.md) |
 | Commenting on a GitHub issue, a weekly check-in, tagging someone | [/rmcp-signed-comment](.claude/skills/rmcp-signed-comment/SKILL.md) |
 | You need a teammate's GitHub handle | [/team-roster](.claude/skills/team-roster/SKILL.md) |
@@ -111,7 +111,7 @@ thinks you are and which scopes you actually hold.
 - **Launch in parallel, in one message** — never one at a time — with disjoint
   `owns:` file lists.
 
-Full method: [/super-agent](.claude/skills/super-agent/SKILL.md).
+Full method: [/superagent](.claude/skills/superagent/SKILL.md).
 
 ## Stack and layout
 
@@ -184,7 +184,7 @@ aggregates, unit conversions) as raw Safecast readings — label them.
   strongest objection to a design before endorsing it; no filler praise.
 - **Smallest thing that tests the assumption.** Don't over-plan single-file
   fixes; don't under-plan cross-layer work (that's what
-  [/super-agent](.claude/skills/super-agent/SKILL.md) is for).
+  [/superagent](.claude/skills/superagent/SKILL.md) is for).
 - **Define terms in chat** — this team is students, and half the stack is new
   to them. Gloss every abbreviation the first time it appears; the
   [/glossary](.claude/skills/glossary/SKILL.md) wording is canon.

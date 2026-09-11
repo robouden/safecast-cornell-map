@@ -15,7 +15,7 @@ real piece of work (§2 onward).
 
 | You want | Skill |
 |---|---|
-| Big/multi-unit work, orchestration, parallel subagents, the contract, branches | `/super-agent` |
+| Big/multi-unit work, orchestration, parallel subagents, the contract, branches | `/superagent` |
 | What does <term> mean; which framework do we use for X | `/glossary` |
 | Comment on a GitHub issue; a weekly check-in; tag someone | `/rmcp-signed-comment` |
 | A teammate's GitHub handle | `/team-roster` |
@@ -45,7 +45,7 @@ the skills above point into it rather than duplicating it.
 **Smallest thing that tests the assumption.** This project ships in small,
 verifiable slices. Prefer a working 30-line change over a planned 300-line one.
 If a request is genuinely big (touches SPA + API + schema + ingest), load
-`/super-agent` — it owns decomposition, charters, parallel sub-agents, the
+`/superagent` — it owns decomposition, charters, parallel sub-agents, the
 15-minute box, and the SPEC / CONTRACT discipline. Even solo work checks a task
 out and in.
 
@@ -113,7 +113,7 @@ Safecast and the CC0 dedication, and link to safecast.org. Label derived values
 Second-tier models only (**Opus or Sonnet, never Fable**). **15-minute hard
 box** — at the limit, stop and write the partial result into the CONTRACT
 task's `progress:` note. **Launch in parallel, in one message**, with disjoint
-`owns:` lists. `/super-agent` §2 has the charter template.
+`owns:` lists. `/superagent` §2 has the charter template.
 
 ## 6. When NOT to plan
 

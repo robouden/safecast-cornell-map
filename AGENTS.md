@@ -27,7 +27,7 @@ Build and maintain the Safecast map + dashboard as a working product:
 - Posit Connect deploys via GitHub Actions — [.github/workflows/](.github/workflows/)
 
 Every slice runs the loop in
-[/super-agent](.claude/skills/super-agent/SKILL.md) §1: check
+[/superagent](.claude/skills/superagent/SKILL.md) §1: check
 [SPEC.md](SPEC.md), check out a [CONTRACT.yaml](CONTRACT.yaml) task, build,
 verify with a real command, check in with the work's commit.
 
@@ -151,7 +151,7 @@ Second-tier models only (**Opus or Sonnet, never Fable**). **15-minute hard
 time box** — at the limit, stop, write the partial result into the CONTRACT
 task's progress note, and report. **Launch in parallel, in one message**, with
 disjoint `owns:` lists. Charter template and the rest:
-[/super-agent](.claude/skills/super-agent/SKILL.md).
+[/superagent](.claude/skills/superagent/SKILL.md).
 
 ## Engineering defaults
 

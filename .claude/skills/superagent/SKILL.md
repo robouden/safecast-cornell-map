@@ -1,9 +1,9 @@
 ---
-name: super-agent
-description: The operating model for multi-unit agentic work in Safecast - contract-based, spec-driven development with parallel subagents. Load when someone types /super-agent, says "orchestrate", "fan out", "parallel agents", "plan this out", or "break this into units"; when a request spans more than one of (SPA / API / Supabase / deployment) or more than ~30 minutes of work; or when you are about to implement something that has no task in CONTRACT.yaml.
+name: superagent
+description: The operating model for multi-unit agentic work in Safecast - contract-based, spec-driven development with parallel subagents. Load when someone types /superagent, says "orchestrate", "fan out", "parallel agents", "plan this out", or "break this into units"; when a request spans more than one of (SPA / API / Supabase / deployment) or more than ~30 minutes of work; or when you are about to implement something that has no task in CONTRACT.yaml.
 ---
 
-# super-agent — how big work gets done in this repo
+# superagent — how big work gets done in this repo
 
 Small work doesn't need this file (see §6). Everything else runs on two
 documents and one operating model:
