@@ -1,0 +1,320 @@
+# Deploy app/ (Vite + React SPA) to Posit Connect as static content.
+#
+# TWO TIERS, ONE WORKFLOW. Push to `dev` deploys the DEV content item; push to
+# `main` deploys PROD. The tier is chosen from github.ref_name in one step and
+# everything downstream reads that step's outputs, so there is exactly one copy
+# of the deploy logic to keep correct. See docs/PLAN-FALL2026-ONBOARDING.md 2.
+#
+# MINUTE DISCIPLINE. Three things keep this cheap:
+#   1. path filters - a docs-only or api-only push starts no run at all. The
+#      workflow file itself is in the filter so a change to THIS file is
+#      testable without touching app/.
+#   2. concurrency + cancel-in-progress, PER TIER - two quick pushes never race
+#      two deploys onto the same GUID, and a dev push never cancels a prod run.
+#   3. fire-and-forget publish - Connect unpacks and activates the bundle
+#      whether or not a runner is watching. We watch 120 s for an immediate
+#      failure, then DETACH with exit 0 instead of burning minutes staring at a
+#      server doing its own work.
+#
+# The API base is baked into the JS bundle at build time via VITE_API_BASE and
+# is PATH-RELATIVE ('/safecast-api', not an absolute connect.* URL) so the SPA
+# stays origin-agnostic: it resolves against window.location.origin, so one
+# bundle calls the API same-origin on Connect AND behind a fronting custom
+# domain. An absolute URL would force cross-origin calls that CORS blocks.
+#
+# The publish step reports exactly one of three outcomes, in words:
+# FAILED FAST, RENDERED IN BUDGET, or DETACHED. DETACHED means "upload + deploy
+# accepted", NOT "the new bundle is live" - which is why the separate `verify`
+# job below polls the content afterwards and says, out loud, live or not live.
+#
+# Pattern source: timothyfraser/faultdb deploy-website-react.yml.
+
+name: Deploy Safecast React SPA to Posit Connect
+
+env:
+  # Content GUIDs for the four Connect items (two tiers x web/api).
+  # PROVISION ONCE, BY HAND: a human runs scripts/provision_connect_content.sh,
+  # executes the printed curl calls, and pastes the returned GUIDs here
+  # (posit-dlc GATE 2 - automation never invents a GUID). Until then these
+  # sentinels make the workflow fail fast with instructions.
+  SAFECAST_WEB_GUID_PROD: 'REPLACE-ME-SAFECAST-WEB-PROD-GUID'
+  SAFECAST_API_GUID_PROD: 'REPLACE-ME-SAFECAST-API-PROD-GUID'
+  SAFECAST_WEB_GUID_DEV: 'REPLACE-ME-SAFECAST-WEB-DEV-GUID'
+  SAFECAST_API_GUID_DEV: 'REPLACE-ME-SAFECAST-API-DEV-GUID'
+  # INVARIANT: must match deploy-api-plumber.yml's SAFECAST_ACCESS_TYPE (or the
+  # API must be MORE permissive). If the SPA is public and the API drifts to
+  # acl via a Connect UI hand-edit, every API call 401s for logged-out visitors
+  # and the app degrades silently. Both workflows re-assert this on BOTH
+  # contents of the tier after every deploy, so a hand-edit self-heals.
+  SAFECAST_ACCESS_TYPE: 'all'
+
+on:
+  push:
+    branches: [main, dev]
+    paths:
+      - 'app/**'
+      - '.github/workflows/deploy-app-react.yml'
+      - '.github/scripts/connect-publish-static-async.sh'
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-app-react-${{ github.ref_name }}
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25   # backstop only; the publish step detaches at ~2 min
+    outputs:
+      tier: ${{ steps.tier.outputs.tier }}
+      web_guid: ${{ steps.tier.outputs.web_guid }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      # One place decides the tier. Everything below reads these outputs.
+      - name: Select tier from branch
+        id: tier
+        run: |
+          case "${{ github.ref_name }}" in
+            main)
+              tier=prod
+              web_guid="${{ env.SAFECAST_WEB_GUID_PROD }}"
+              api_guid="${{ env.SAFECAST_API_GUID_PROD }}"
+              api_base=/safecast-api
+              ;;
+            dev)
+              tier=dev
+              web_guid="${{ env.SAFECAST_WEB_GUID_DEV }}"
+              api_guid="${{ env.SAFECAST_API_GUID_DEV }}"
+              api_base=/safecast-dev-api
+              ;;
+            *)
+              echo "Refusing to deploy from branch ${{ github.ref_name }}."
+              echo "Only main (prod) and dev (dev) map to a Connect tier."
+              exit 1
+              ;;
+          esac
+          {
+            echo "tier=$tier"
+            echo "web_guid=$web_guid"
+            echo "api_guid=$api_guid"
+            echo "api_base=$api_base"
+          } >> "$GITHUB_OUTPUT"
+          echo "Tier: $tier / web GUID: $web_guid / VITE_API_BASE: $api_base"
+
+      - name: Verify deploy configuration
+        env:
+          WEB_GUID: ${{ steps.tier.outputs.web_guid }}
+          TIER: ${{ steps.tier.outputs.tier }}
+        run: |
+          if [ -z "${{ secrets.CONNECT_SERVER }}" ]; then
+            echo "Error: CONNECT_SERVER repo secret is not set"
+            exit 1
+          fi
+          if [ -z "${{ secrets.CONNECT_API_KEY }}" ]; then
+            echo "Error: CONNECT_API_KEY repo secret is not set"
+            exit 1
+          fi
+          case "$WEB_GUID" in
+            ""|REPLACE-ME-*)
+              echo "Error: the $TIER web content GUID is still a sentinel ($WEB_GUID)."
+              echo ""
+              echo "  Provision the four Connect content items ONCE, by hand:"
+              echo "    bash scripts/provision_connect_content.sh   # prints the curl calls"
+              echo "  Run the printed calls yourself, then paste the returned GUIDs into"
+              echo "  the env: block of BOTH .github/workflows/deploy-app-react.yml and"
+              echo "  deploy-api-plumber.yml, and into connect-target.yaml."
+              echo ""
+              echo "  Automation never invents a GUID (posit-dlc GATE 2)."
+              exit 1
+              ;;
+          esac
+          echo "Deploy configuration present"
+          echo "Target $TIER SPA GUID: $WEB_GUID"
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+          cache-dependency-path: app/package-lock.json
+
+      - name: Install dependencies
+        working-directory: app
+        run: npm ci
+
+      # The unit suite gates the build - a broken API-base resolution must
+      # never reach Connect, because a wrong base is a silently dead app.
+      - name: Run unit tests (Vitest)
+        working-directory: app
+        run: npm test
+
+      - name: Build React app
+        working-directory: app
+        env:
+          VITE_API_BASE: ${{ steps.tier.outputs.api_base }}
+          # Supabase build-time values come from repo VARIABLES, not secrets:
+          # the anon key ships inside the JS bundle either way, so hiding it in
+          # a secret buys nothing and invites people to treat a build log as
+          # sensitive. RLS on the SAFECAST project is the real boundary.
+          VITE_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL }}
+          VITE_SUPABASE_ANON_KEY: ${{ vars.VITE_SUPABASE_ANON_KEY }}
+        run: npm run build
+
+      - name: Verify build output
+        run: |
+          test -f app/dist/index.html
+          echo "Build output present"
+
+      # Same fail-fast check `rsconnect content describe` did, via the Connect
+      # API directly - rsconnect-python is not installed here because the
+      # publish is curl-based. -f turns a 404/401 into a nonzero exit, so a bad
+      # GUID or a dead key stops the run before we upload anything.
+      - name: Validate target SPA exists on Connect
+        env:
+          CONNECT_SERVER: ${{ secrets.CONNECT_SERVER }}
+          CONNECT_API_KEY: ${{ secrets.CONNECT_API_KEY }}
+          WEB_GUID: ${{ steps.tier.outputs.web_guid }}
+        run: |
+          base="${CONNECT_SERVER%/}"
+          curl -fsS -H "Authorization: Key $CONNECT_API_KEY" \
+            "$base/__api__/v1/content/$WEB_GUID" \
+            | python -c "import json,sys; d=json.load(sys.stdin); print('content:', d['name'], '/ app_mode:', d.get('app_mode'))"
+          echo "Target content GUID exists and is reachable"
+
+      # FIRE-AND-FORGET. The script builds the static manifest + bundle tarball
+      # itself (the shape rsconnect would have produced: appmode "static",
+      # per-file md5), uploads it, starts the deploy, watches 120 s, then
+      # detaches. Exit 0 = accepted or finished; exit 1 = Connect rejected it
+      # or the task failed inside the window.
+      - name: Deploy static site to Posit Connect (async, fire-and-forget)
+        id: publish_async
+        timeout-minutes: 10   # backstop only; the script detaches at ~2 min
+        env:
+          CONNECT_SERVER: ${{ secrets.CONNECT_SERVER }}
+          CONNECT_API_KEY: ${{ secrets.CONNECT_API_KEY }}
+          CONTENT_GUID: ${{ steps.tier.outputs.web_guid }}
+          BUNDLE_DIR: app/dist
+          ENTRYPOINT: index.html
+          POLL_BUDGET_SECONDS: '120'
+          POLL_WAIT_SECONDS: '10'
+        run: bash .github/scripts/connect-publish-static-async.sh
+
+      # Safe right after a detach: this PATCHes content METADATA, which Connect
+      # applies immediately and independently of the running deploy.
+      - name: Ensure Connect access_type on both contents of this tier
+        env:
+          CONNECT_SERVER: ${{ secrets.CONNECT_SERVER }}
+          CONNECT_API_KEY: ${{ secrets.CONNECT_API_KEY }}
+          WEB_GUID: ${{ steps.tier.outputs.web_guid }}
+          API_GUID: ${{ steps.tier.outputs.api_guid }}
+          TIER: ${{ steps.tier.outputs.tier }}
+          WANT: ${{ env.SAFECAST_ACCESS_TYPE }}
+        run: |
+          base="${CONNECT_SERVER%/}"
+          for pair in "$WEB_GUID|SPA ($TIER)" "$API_GUID|API ($TIER)"; do
+            guid="${pair%%|*}"
+            label="${pair##*|}"
+            case "$guid" in
+              ""|REPLACE-ME-*)
+                echo "$label GUID not provisioned yet - skipping access_type assert"
+                continue
+                ;;
+            esac
+            current=$(curl -fsS -H "Authorization: Key $CONNECT_API_KEY" \
+              "$base/__api__/v1/content/$guid" \
+              | python -c "import json,sys; print(json.load(sys.stdin)['access_type'])")
+            if [ "$current" = "$WANT" ]; then
+              echo "$label access_type already $current"
+            else
+              echo "$label access_type drifted to $current - resetting to $WANT"
+              curl -fsS -X PATCH -H "Authorization: Key $CONNECT_API_KEY" \
+                -H "Content-Type: application/json" \
+                -d "{\"access_type\":\"$WANT\"}" \
+                "$base/__api__/v1/content/$guid" > /dev/null
+              echo "$label access_type reset"
+            fi
+          done
+
+      # Exactly one of three outcomes, in words. Deliberately honest.
+      - name: Report publish outcome
+        if: always() && steps.publish_async.conclusion != 'skipped'
+        env:
+          DEPLOY_STATUS: ${{ steps.publish_async.outputs.deploy_status }}
+          TASK_ID: ${{ steps.publish_async.outputs.task_id }}
+          BUNDLE_ID: ${{ steps.publish_async.outputs.bundle_id }}
+          STEP_OUTCOME: ${{ steps.publish_async.outcome }}
+        run: |
+          echo "deploy_status=${DEPLOY_STATUS:-none} bundle=${BUNDLE_ID:-none} task=${TASK_ID:-none}"
+          case "$DEPLOY_STATUS" in
+            succeeded)
+              echo "RENDERED IN BUDGET - Connect finished the deploy inside the"
+              echo "120-second watch window and reported success. The new bundle is live."
+              ;;
+            detached)
+              echo "DETACHED - the 120-second watch window ended with Connect task"
+              echo "$TASK_ID still running, so this job stopped watching and exited 0."
+              echo "That is the designed fire-and-forget behavior, NOT a failure: Connect"
+              echo "finishes unpacking and activating the bundle server-side either way."
+              echo "Green here means upload + deploy ACCEPTED, NOT that the new bundle is"
+              echo "live - the verify job below is what checks live-ness."
+              ;;
+            *)
+              echo "FAILED FAST - the publish step ended as $STEP_OUTCOME without"
+              echo "reporting a deploy_status. Connect rejected the bundle or the deploy"
+              echo "request, or the deploy task failed inside the watch window. The"
+              echo "reason is in the publish step's log."
+              exit 1
+              ;;
+          esac
+
+  # Separate job so the deploy job can detach at ~2 min and this one does the
+  # waiting. Idiom: posit-dlc/scripts/verify.sh - poll the content's route via
+  # content_url (so vanity paths are handled for free) until it answers 200,
+  # then SAY, in words, live or not live. A green deploy is not a live app.
+  verify:
+    needs: deploy
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Poll the deployed SPA until it answers (max 6 min)
+        env:
+          CONNECT_SERVER: ${{ secrets.CONNECT_SERVER }}
+          CONNECT_API_KEY: ${{ secrets.CONNECT_API_KEY }}
+          WEB_GUID: ${{ needs.deploy.outputs.web_guid }}
+          TIER: ${{ needs.deploy.outputs.tier }}
+          TIMEOUT: '360'
+          INTERVAL: '15'
+        run: |
+          base="${CONNECT_SERVER%/}"
+          info=$(curl -fsS -H "Authorization: Key $CONNECT_API_KEY" \
+            "$base/__api__/v1/content/$WEB_GUID")
+          url=$(printf '%s' "$info" | python -c "import json,sys; print(json.load(sys.stdin)['content_url'])")
+          target="${url%/}/"
+          echo "posit-dlc verify ($TIER SPA)"
+          echo "  GET $target"
+          deadline=$(( $(date +%s) + TIMEOUT ))
+          while :; do
+            code=$(curl -s -o /dev/null -m 20 -w '%{http_code}' \
+              -H "Authorization: Key $CONNECT_API_KEY" "$target" || true)
+            if [ "$code" = "200" ]; then
+              echo "  200 - LIVE. The $TIER SPA is serving at $target"
+              exit 0
+            fi
+            case "$code" in
+              401|403)
+                echo "  $code - on ACL-gated content this may be the release"
+                echo "  schedule, not an outage. Not retrying."
+                exit 1
+                ;;
+            esac
+            if [ "$(date +%s)" -ge "$deadline" ]; then
+              echo "  NOT LIVE after ${TIMEOUT}s (last HTTP ${code:-none})."
+              echo "  The bundle may have uploaded fine and never activated."
+              echo "  Read the deploy log ON CONNECT for GUID $WEB_GUID."
+              exit 1
+            fi
+            echo "  ${code:-...} - not up yet, retrying in ${INTERVAL}s"
+            sleep "$INTERVAL"
+          done

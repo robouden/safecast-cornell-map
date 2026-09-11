@@ -1,0 +1,111 @@
+# connect-target.yaml — the designated Posit Connect server for Safecast.
+#
+# NON-SECRET. This file is committed. The API key is NOT here and never will be
+# (see posit-dlc/core/02-publisher-credentials.md); it comes from the
+# environment or a gitignored .env at the moment of use.
+#
+# Safecast deploys as FOUR content items — two tiers x (web, api):
+#
+#   tier   branch   web vanity        api vanity
+#   ----   ------   ---------------   -------------------
+#   prod   main     /safecast/        /safecast-api/
+#   dev    dev      /safecast-dev/    /safecast-dev-api/
+#
+# A HUMAN PROVISIONS THESE ONCE. Automation never invents a GUID (posit-dlc
+# GATE 2). Run `bash scripts/provision_connect_content.sh` — it PRINTS the four
+# POST /__api__/v1/content calls and the four vanity-path PATCH calls and runs
+# nothing — execute them yourself, then paste each returned GUID into:
+#   1. the `tiers:` block below,
+#   2. the env: block of .github/workflows/deploy-app-react.yml,
+#   3. the env: block of .github/workflows/deploy-api-plumber.yml.
+# Until all three agree, the workflows fail fast on the sentinel values instead
+# of deploying somewhere unintended.
+
+# Base URL of the Connect server, no trailing slash.
+server_url: "https://connect.systems-apps.com"
+
+# Do not change. A missing /__api__/v1 prefix 404s and reads as a permissions
+# problem. See posit-dlc/core/01-connect-target.md.
+api_prefix: "/__api__/v1"
+
+# The four content items, by tier. Every guid below is a SENTINEL until a human
+# provisions the item and pastes the real value in.
+tiers:
+  prod:
+    branch: "main"
+    web:
+      guid: "REPLACE-ME-SAFECAST-WEB-PROD-GUID"
+      name: "safecast-web"
+      title: "Safecast"
+      vanity: "/safecast/"
+      # acl | logged_in | all — the most restrictive one that lets your
+      # audience in. Both prod contents are PUBLIC (all): the SPA must reach
+      # the API from logged-out browsers.
+      access_type: "all"
+      # Static content. The SPA is a built dist/ directory, not a process.
+      app_mode: "static"
+      health_path: "/"
+    api:
+      guid: "REPLACE-ME-SAFECAST-API-PROD-GUID"
+      name: "safecast-api"
+      title: "safecast-api"
+      vanity: "/safecast-api/"
+      # INVARIANT: at least as permissive as the web item of the same tier. If
+      # the SPA is public and the API is acl, every call 401s for logged-out
+      # visitors and the app degrades silently. Both workflows re-assert this
+      # on both contents of the tier after every deploy.
+      access_type: "all"
+      app_mode: "api"
+      # The route the verify job polls. api/plumber.R ships GET /health.
+      health_path: "/health"
+  dev:
+    branch: "dev"
+    web:
+      guid: "REPLACE-ME-SAFECAST-WEB-DEV-GUID"
+      name: "safecast-web-dev"
+      title: "Safecast (dev)"
+      vanity: "/safecast-dev/"
+      access_type: "all"
+      app_mode: "static"
+      health_path: "/"
+    api:
+      guid: "REPLACE-ME-SAFECAST-API-DEV-GUID"
+      name: "safecast-api-dev"
+      title: "safecast-api-dev"
+      vanity: "/safecast-dev-api/"
+      access_type: "all"
+      app_mode: "api"
+      health_path: "/health"
+
+# posit-dlc's single-content scripts (preflight.sh, publish-async.sh,
+# verify.sh) read this block. Point it at whichever tier you are operating on
+# by hand; CI does not use it — the workflows carry their own per-tier GUIDs.
+content:
+  guid: "REPLACE-ME-SAFECAST-API-DEV-GUID"
+  title: "safecast-api-dev"
+  access_type: "all"
+  health_path: "/health"
+
+runtime:
+  # R content — must match a version available on the Connect server.
+  # api/manifest.json is fingerprinted from R 4.5.x (Tim's machine).
+  r_version: "4.5"
+
+# Names only — never values. Read from the environment at time of use.
+credentials:
+  server_env: "CONNECT_SERVER"
+  api_key_env: "CONNECT_API_KEY"
+
+# Build-time values for the SPA, by tier. Path-relative on purpose: an
+# absolute connect.* URL would force cross-origin calls that CORS blocks.
+build:
+  prod:
+    VITE_API_BASE: "/safecast-api"
+  dev:
+    VITE_API_BASE: "/safecast-dev-api"
+  # Supabase project SAFECAST, ref xnbyvefosvgdnvuxmhir. The anon key is
+  # public-by-design (it ships in the JS bundle; RLS is the boundary) and lives
+  # in GitHub repo VARIABLES, not secrets. Names only here.
+  supabase:
+    url_var: "VITE_SUPABASE_URL"
+    anon_key_var: "VITE_SUPABASE_ANON_KEY"

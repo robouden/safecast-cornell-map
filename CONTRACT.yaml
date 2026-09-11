@@ -1,0 +1,148 @@
+# CONTRACT.yaml — the Safecast task ledger.
+#
+# RULES (enforced by /super-agent, honored by every agent and human):
+#   1. Nothing gets built that isn't a task here. Writing the task IS the
+#      first step of the work.
+#   2. Check OUT before starting:  status: in_progress + owner + started_at.
+#   3. Check IN when finished:     status: done + a one-line result,
+#      IN THE SAME COMMIT as the work itself.
+#   4. Satisfy definition_of_done VERBATIM, not "in spirit."
+#   5. A task whose blocked_on names a human decision STAYS BLOCKED —
+#      do not route around a human gate.
+#   6. Contention: append new task blocks, never rewrite someone else's
+#      region. Quote any YAML string containing a colon.
+#   7. SPEC.md wins over code. If a task contradicts SPEC.md, fix the task
+#      or propose a SPEC change — don't build the contradiction.
+#   8. Branches: work on feature/* cut from dev, PR into dev, merge your own.
+#      dev -> main is a Tim-only PR. No task here is ever satisfied by a
+#      commit on main.
+#   9. Sub-agents: second-tier models only (Opus/Sonnet, never Fable);
+#      15-minute hard time box; disjoint owns:; launch in parallel.
+#
+# Task shape:
+#   - id: T-nnn
+#     title: one line
+#     status: todo | in_progress | blocked | done
+#     owner: ""                  # who checked it out (person or agent label)
+#     started_at: ""             # ISO date when checked out
+#     blocked_on: ""             # what/who it waits for (only when blocked)
+#     owns: []                   # the absolute write boundary for this task
+#     definition_of_done: >
+#       The exact, verifiable finish line — a command that passes, a URL that
+#       answers, a file that exists. Not a vibe.
+#     progress: ""               # written when a time box expires mid-task
+#     result: ""                 # one line, written at check-in
+
+spec: SPEC.md
+updated: "2026-09-11"
+
+tasks:
+
+  - id: T-001
+    title: Post your first broker-signed comment on the pinned onboarding issue
+    status: todo
+    owner: ""
+    started_at: ""
+    owns: []
+    definition_of_done: >
+      Two comments by you exist on the pinned onboarding issue in
+      timothyfraser/safecast. The FIRST you typed by hand in the GitHub web UI,
+      saying who you are and what you want to build, tagging @timothyfraser and
+      your teammates by GitHub handle. The SECOND was posted BY YOUR AGENT
+      through the broker tool safecast_github_issue_comment, and therefore ends
+      with the tool-appended signature line naming you; you did not type a
+      signature yourself. Before posting it your agent called team_roster to get
+      the handles and broker_whoami to confirm its identity. Paste the URL of
+      the second comment into this task's result.
+
+  - id: T-002
+    title: Get the full local stack running on your own machine
+    status: todo
+    owner: ""
+    started_at: ""
+    owns: []
+    definition_of_done: >
+      On your laptop, from a clean clone on a feature branch cut from dev:
+      "cd app && npm ci && npm test && npm run build" all pass, "npm run dev"
+      serves the SPA and the page renders with no console errors; in a second
+      terminal "Rscript api/testme.R" passes and "Rscript api/runme.R" starts
+      Plumber such that GET /health returns HTTP 200 with a JSON body. The SPA's
+      health tile shows the API as reachable. Report the four commands and their
+      real output (the 200 included) in a comment on the onboarding issue posted
+      through the broker. Nothing in this task requires a credential; if you
+      think you need one, that is the finding.
+
+  - id: T-003
+    title: Ratify the three-tier data model in SPEC.md sections 4 and 5
+    status: todo
+    owner: ""
+    started_at: ""
+    owns: [SPEC.md]
+    definition_of_done: >
+      The whole team has read SPEC.md sections 4 and 5 and met about them. The
+      phrase "PROPOSAL, to be ratified by the team in week 1" is GONE from both
+      section headings, and each of the section 4 open questions — PostGIS vs
+      plain lat/lon, materialized views vs real tables for tier 3, stored vs
+      read-time unit conversion — has an explicit written answer in the section
+      with a one-sentence reason. Any table, column, or rule the team changed is
+      written down as the team decided it, not as the proposal had it. Delivered
+      as a PR into dev, approved by at least one teammate, with a comment on the
+      onboarding issue summarising what changed and why.
+
+  - id: T-004
+    title: First migration — create the tier-1 raw table with RLS from the start
+    status: todo
+    owner: ""
+    started_at: ""
+    blocked_on: ""
+    owns: [supabase/migrations/]
+    definition_of_done: >
+      A single new file in supabase/migrations/ creates the tier-1 raw table
+      exactly as ratified in SPEC.md section 4, and in the SAME file enables row
+      level security on it and creates its policies. The migration has been
+      applied to the SAFECAST project through the broker's safecast_ddl tool
+      using YOUR builder token — never a database password. Verification, all
+      reported with real output: safecast_query shows the table exists with the
+      expected columns; safecast_query against pg_tables (or equivalent) shows
+      rowsecurity = true for it; the Supabase security advisors report no new
+      findings. The migration file is committed in a PR into dev. Re-running the
+      migration is either a no-op or fails loudly — say which and show it.
+
+  - id: T-005
+    title: First dev deploy, verified by /health answering
+    status: todo
+    owner: ""
+    started_at: ""
+    blocked_on: "a human must provision the two dev Connect content items first (posit-dlc GATE 3); until then connect-target.yaml holds sentinel GUIDs"
+    owns: []
+    definition_of_done: >
+      A PR from a feature branch is merged into dev, the two dev deploy
+      workflows run green, and BOTH of these answer HTTP 200 from a browser and
+      from posit-dlc/scripts/verify.sh:
+      https://connect.systems-apps.com/safecast-dev-api/health and
+      https://connect.systems-apps.com/safecast-dev/ . You ran
+      posit-dlc/scripts/preflight.sh and a human confirmed the target GUID
+      before the deploy (GATE 2) — say who confirmed it. api/manifest.json was
+      regenerated with Rscript api/manifestme.R and committed in the same PR if
+      any API file changed. A green workflow alone does not satisfy this task;
+      paste the /health response body.
+
+  - id: T-006
+    title: First map view rendered from real Safecast data end to end
+    status: todo
+    owner: ""
+    started_at: ""
+    blocked_on: "T-004"
+    owns: []
+    definition_of_done: >
+      Real Safecast measurements — pulled from api.safecast.org, the bulk CSV,
+      or the safecast-opendata-public-us-east-1 bucket, not fabricated — are
+      ingested into the database through the broker, promoted to the canonical
+      tier, and rendered on the map in the SPA: pan and zoom show measurement
+      points or bins in the right geographic places, with the unit named and a
+      visible "Data from Safecast (CC0)" credit linking to safecast.org. The row
+      count actually ingested is stated in the result, measured with
+      safecast_query — not estimated. At least one automated test covers the
+      path from a stored row to what the component renders. No # FAKE DATA
+      remains anywhere in the rendering path. Screenshot posted to the
+      onboarding issue through the broker.
