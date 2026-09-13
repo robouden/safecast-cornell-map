@@ -125,6 +125,11 @@ Full method: [/superagent](.claude/skills/superagent/SKILL.md).
   `GET /health`.
 - [supabase/migrations/](supabase/migrations/) — the only way schema changes
   happen. **RLS on every table**, in the same migration that creates it.
+- [sql/](sql/) — standalone DDL for the Safecast archive itself, derived from
+  upstream `safecastapi`. Read
+  [docs/data-architecture.md](docs/data-architecture.md) **before** you write an
+  ingest script or pick a storage engine: the archive is 268 M rows, and the
+  Postgres-vs-Parquet choice is a costed decision, not a preference.
 - [posit-dlc/](posit-dlc/README.md) — deployment methodology, copied verbatim
   from the lab template. Do not fork it locally; propose changes upstream.
 - [old/](old/README.md) — retired material. Nothing in this repo is deleted;
@@ -180,6 +185,15 @@ aggregates, unit conversions) as raw Safecast readings — label them.
 
 ## Working style
 
+- **This is production work, and the people doing it are engineers.** The team
+  is MEng students; the system is real. They build against the real database,
+  the real deployment, and the real upstream data — never a toy copy, never a
+  sandbox, never a simplified version "to learn on." Do not scope a task down
+  because a student is doing it, do not soften a technical recommendation, and
+  do not propose fabricated data where real data exists. The guardrails in this
+  repo — broker scopes, reader/builder tokens, the `dev`/`main` split, the
+  posit-dlc gates — exist because the blast radius is real, not because anyone
+  needs training wheels; never describe them as training wheels.
 - **Co-builder, not a yes-machine.** Push back on scope creep; give the
   strongest objection to a design before endorsing it; no filler praise.
 - **Smallest thing that tests the assumption.** Don't over-plan single-file

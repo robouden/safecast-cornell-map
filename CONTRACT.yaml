@@ -34,7 +34,7 @@
 #     result: ""                 # one line, written at check-in
 
 spec: SPEC.md
-updated: "2026-09-11"
+updated: "2026-09-12"
 
 tasks:
 
@@ -135,8 +135,8 @@ tasks:
     blocked_on: "T-004"
     owns: []
     definition_of_done: >
-      Real Safecast measurements — pulled from api.safecast.org, the bulk CSV,
-      or the safecast-opendata-public-us-east-1 bucket, not fabricated — are
+      Real Safecast measurements — pulled from api.safecast.org or the bulk
+      CSV, per docs/data-architecture.md, not fabricated — are
       ingested into the database through the broker, promoted to the canonical
       tier, and rendered on the map in the SPA: pan and zoom show measurement
       points or bins in the right geographic places, with the unit named and a
@@ -146,3 +146,31 @@ tasks:
       path from a stored row to what the component renders. No # FAKE DATA
       remains anywhere in the rendering path. Screenshot posted to the
       onboarding issue through the broker.
+
+  - id: T-007
+    title: Stand up the Safecast archive tier and load it from the official export
+    status: blocked
+    owner: ""
+    started_at: ""
+    blocked_on: "Tim decides the storage engine — Parquet-in-Storage (7.3 GB, ~$10/mo) vs full Postgres (37 GB, ~$117/mo) vs both. Sizing and measured query times are in docs/data-architecture.md; do not pick on the team's behalf."
+    owns:
+      - sql/001_safecast_measurements.sql
+      - scripts/load_measurements.sh
+      - docs/data-architecture.md
+    definition_of_done: >
+      The full Safecast archive is queryable through the engine Tim chose, loaded
+      from https://api.safecast.org/system/measurements.tar.gz — never fabricated
+      and never from the abandoned safecast-opendata-public-us-east-1 bucket. The
+      loader is committed, re-runnable, and idempotent: running it twice against
+      the same daily export inserts zero rows the second time, demonstrated by
+      pasting both run counts. The row count actually loaded is stated and
+      measured, not estimated, and is within 2% of the 268.3 M in
+      docs/data-architecture.md — if it is not, that discrepancy IS the finding;
+      report it before proceeding. At least one query from each of the three
+      access patterns in docs/data-architecture.md §3 is run against the loaded
+      data with its real wall-clock time pasted in. If Postgres was chosen, the
+      disk was pre-provisioned before the load (say to what) and the compute tier
+      used for the load and for steady state are both named. docs/data-architecture.md
+      is updated with the figures actually observed, replacing the projections.
+    progress: ""
+    result: ""
