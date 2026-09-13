@@ -129,6 +129,14 @@ green GitHub Actions run means "Connect accepted the bundle" — nothing more.
 5. Commit the migration file. A schema change applied to the database but not
    committed as a migration did not happen.
 
+**Before ingesting Safecast data at all**, read
+[docs/data-architecture.md](docs/data-architecture.md). It carries measured
+figures — the archive is **268.3 M rows / 33.45 GB CSV**, which is 37 GB in
+Postgres or 7.3 GB as Parquet — plus the three sources (one of which is
+abandoned and still looks alive) and the traps that strand a bulk load.
+`sql/001_safecast_measurements.sql` is the costed Postgres shape; do not invent
+a different one without reading why that one is the way it is.
+
 ## Git discipline
 
 - **Stage explicit paths.** `git add app/modules/Map.jsx` — never `git add -A` or
@@ -155,6 +163,12 @@ disjoint `owns:` lists. Charter template and the rest:
 
 ## Engineering defaults
 
+- **Build it as production, because it is.** This team is MEng students and the
+  system is real: real database, real deploys, real upstream data. Never
+  substitute a toy dataset, a sandbox project, or a simplified schema "because
+  it's a student task," and never soften a technical recommendation for the
+  same reason. Scope down only when Tim says to — not on your own read of who
+  is doing the work.
 - Keep components small and readable; explicit loading / error / empty states.
   A map with no tiles yet must say so, not show a blank rectangle.
 - Imports at top level; no hidden global state; obvious data flow.
