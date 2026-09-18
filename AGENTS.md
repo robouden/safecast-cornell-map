@@ -110,6 +110,7 @@ green GitHub Actions run means "Connect accepted the bundle" — nothing more.
 
 | Path | Rules |
 |---|---|
+| `design/` | The **design system** (rules in `design/DESIGN.md`, tokens in `design/colors_and_type.css`, preview cards, UI-kit prototype, logos). Built in Open Design and exported here; `app/` follows it, it never deploys. Read `.claude/skills/safecast-design-system/SKILL.md` before building a screen and `.claude/skills/open-design/SKILL.md` before changing it. Slides will get their own `slides/`. |
 | `app/modules/` | Functional components + hooks. Supabase/API access goes through a `lib/` module, never inline in a component. |
 | `app/` env | `VITE_*` values are baked at **build time**. Local overrides go in a gitignored `app/.env`; the committed file is `app/.env.example`. |
 | `api/R/*.R` | Plain tidyverse-first functions, **no plumber imports**. This is what gets unit-tested. |

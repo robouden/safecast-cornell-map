@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Shadows — Radiation Mapping DS</title>
+  <link rel="stylesheet" href="../colors_and_type.css" />
+  <style>
+    .shadow-row { display: flex; gap: var(--space-6); flex-wrap: wrap; margin-top: var(--space-4); }
+    .shadow-box { width: 160px; height: 100px; background: var(--surface); border-radius: var(--radius-md); display: flex; align-items: center; justify-content: center; font-size: var(--text-sm); }
+    .sh-sm { box-shadow: var(--shadow-sm); }
+    .sh-md { box-shadow: var(--shadow-md); }
+    .sh-lg { box-shadow: var(--shadow-lg); }
+  </style>
+</head>
+<body>
+  <main class="preview-card">
+    <header>
+      <h1>Elevation &amp; Shadows</h1>
+      <p class="source">Source: map legend 0 1px 5px · home modal 0 20px 60px</p>
+    </header>
+    <div class="shadow-row">
+      <div class="shadow-box sh-sm">--shadow-sm<br>Map controls</div>
+      <div class="shadow-box sh-md">--shadow-md<br>Metric cards</div>
+      <div class="shadow-box sh-lg">--shadow-lg<br>Modals</div>
+    </div>
+    <p class="text-caption" style="margin-top:var(--space-6)">Map controls use hairline borders + subtle shadow — no heavy drop shadows on data panels.</p>
+  </main>
+</body>
+</html>

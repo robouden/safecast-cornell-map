@@ -21,7 +21,7 @@ MEng project team; not affiliated with, nor endorsed by, Safecast.
 
 ## Quick links
 
-- **Start here** — [the pinned onboarding issue](https://github.com/timothyfraser/safecast/issues/4)
+- **Start here** — [the pinned onboarding issue](https://github.com/FRASER-LABS/safecast/issues/4)
 - [SPEC.md](SPEC.md) — what the system is
 - [CONTRACT.yaml](CONTRACT.yaml) — what is being done (the task ledger)
 - [CLAUDE.md](CLAUDE.md) / [AGENTS.md](AGENTS.md) — agent instructions

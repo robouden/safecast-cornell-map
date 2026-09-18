@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Radius — Radiation Mapping DS</title>
+  <link rel="stylesheet" href="../colors_and_type.css" />
+  <style>
+    .radius-row { display: flex; gap: var(--space-6); flex-wrap: wrap; margin-top: var(--space-4); }
+    .radius-box { width: 80px; height: 80px; background: var(--surface-2); border: 2px solid var(--accent); display: flex; align-items: center; justify-content: center; font-size: var(--text-xs); text-align: center; }
+    .r-sm { border-radius: var(--radius-sm); }
+    .r-md { border-radius: var(--radius-md); }
+    .r-lg { border-radius: var(--radius-lg); }
+    .r-xl { border-radius: var(--radius-xl); }
+    .r-full { border-radius: var(--radius-full); width: 80px; }
+  </style>
+</head>
+<body>
+  <main class="preview-card">
+    <header>
+      <h1>Border Radius</h1>
+      <p class="source">Source: map controls 4px · tiles 8px · inputs/modals 12–20px</p>
+    </header>
+    <div class="radius-row">
+      <div><div class="radius-box r-sm">sm<br>4px</div><p class="text-caption" style="margin-top:var(--space-2)">Map controls</p></div>
+      <div><div class="radius-box r-md">md<br>8px</div><p class="text-caption" style="margin-top:var(--space-2)">Tiles, cards</p></div>
+      <div><div class="radius-box r-lg">lg<br>12px</div><p class="text-caption" style="margin-top:var(--space-2)">Inputs, bubbles</p></div>
+      <div><div class="radius-box r-xl">xl<br>20px</div><p class="text-caption" style="margin-top:var(--space-2)">Modals</p></div>
+      <div><div class="radius-box r-full">full</div><p class="text-caption" style="margin-top:var(--space-2)">Pills, avatars</p></div>
+    </div>
+  </main>
+</body>
+</html>

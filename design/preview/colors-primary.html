@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Primary Colors — Radiation Mapping DS</title>
+  <link rel="stylesheet" href="../colors_and_type.css" />
+  <style>
+    .palette-note {
+      margin-bottom: var(--space-6);
+      padding: var(--space-4);
+      background: var(--accent-muted);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      font-size: var(--text-sm);
+      line-height: 1.6;
+    }
+    .palette-note strong { color: var(--accent-deep, var(--action)); }
+    .section-label {
+      font-size: var(--text-sm);
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+      margin: var(--space-6) 0 var(--space-3);
+    }
+    .swatch-accent { background: var(--accent); color: var(--fg-inverse); }
+    .swatch-accent-deep { background: var(--accent-deep, var(--action)); color: var(--fg-inverse); }
+    .swatch-action { background: var(--action); color: var(--fg-inverse); }
+    .swatch-link { background: var(--link); color: var(--fg-inverse); }
+    .swatch-success { background: var(--success); color: var(--fg-inverse); }
+    .swatch-danger { background: var(--danger); color: var(--fg-inverse); }
+    .swatch-warning { background: var(--warning); color: var(--fg); }
+    .swatch-isotope { background: var(--isotope); color: var(--fg-inverse); }
+    .swatch-info { background: var(--info); color: var(--fg-inverse); }
+    .pairing-demo {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-3);
+      margin-top: var(--space-4);
+    }
+    .pair-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-2);
+      padding: var(--space-2) var(--space-3);
+      border-radius: var(--radius-full);
+      font-size: var(--text-sm);
+      font-weight: 500;
+      border: 1px solid var(--border);
+    }
+  </style>
+</head>
+<body>
+  <main class="preview-card">
+    <header>
+      <h1>Primary &amp; Semantic Colors</h1>
+      <p class="source">Source: static/index.html assistant blue · map.html cool chrome · colorblind-safe UI revision</p>
+    </header>
+
+    <p class="palette-note">
+      <strong>Colorblind-friendly chrome.</strong>
+      Interactive UI uses a cool blue family (<code>--accent</code>, <code>--action</code>, <code>--link</code>).
+      Positive status uses cyan-blue (<code>--success</code>), not green — so ok/live states stay distinguishable from
+      <code>--danger</code> red and <code>--warning</code> amber. Data-encoded dose scales (Safecast gradient, Chicha bins)
+      remain separate from UI chrome.
+    </p>
+
+    <p class="section-label">Blue accent family</p>
+    <div class="preview-grid preview-grid-2">
+      <div class="swatch swatch-accent">
+        <span class="swatch-label">--accent</span>
+        <span class="swatch-hex">#42a5f5 · light blue · highlights, focus rings</span>
+      </div>
+      <div class="swatch swatch-accent-deep">
+        <span class="swatch-label">--accent-deep</span>
+        <span class="swatch-hex">#1e88e5 · brand blue · assistant UI source</span>
+      </div>
+      <div class="swatch swatch-action">
+        <span class="swatch-label">--action</span>
+        <span class="swatch-hex">#1e88e5 · primary buttons, uploads, send</span>
+      </div>
+      <div class="swatch swatch-link">
+        <span class="swatch-label">--link</span>
+        <span class="swatch-hex">#1976d2 · hyperlinks, tertiary actions</span>
+      </div>
+      <div class="swatch swatch-info">
+        <span class="swatch-label">--info</span>
+        <span class="swatch-hex">#1e88e5 · live sensor, informational pills</span>
+      </div>
+    </div>
+
+    <p class="section-label">Semantic status (non-green)</p>
+    <div class="preview-grid preview-grid-2">
+      <div class="swatch swatch-success">
+        <span class="swatch-label">--success</span>
+        <span class="swatch-hex">#0288d1 · API ok, configured, live</span>
+      </div>
+      <div class="swatch swatch-warning">
+        <span class="swatch-label">--warning</span>
+        <span class="swatch-hex">#ff9800 · elevated dose caution</span>
+      </div>
+      <div class="swatch swatch-danger">
+        <span class="swatch-label">--danger</span>
+        <span class="swatch-hex">#b3261e · errors, unreachable</span>
+      </div>
+      <div class="swatch swatch-isotope">
+        <span class="swatch-label">--isotope</span>
+        <span class="swatch-hex">#ff6b00 · spectrum / isotope highlight</span>
+      </div>
+    </div>
+
+    <p class="section-label">Status pairing preview</p>
+    <div class="pairing-demo">
+      <span class="pair-chip pill-success">API ok</span>
+      <span class="pair-chip pill-info">Live sensor</span>
+      <span class="pair-chip pill-warning">Elevated</span>
+      <span class="pair-chip pill-danger">Unreachable</span>
+    </div>
+  </main>
+</body>
+</html>

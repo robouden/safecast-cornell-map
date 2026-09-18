@@ -46,7 +46,7 @@ tasks:
     owns: []
     definition_of_done: >
       Two comments by you exist on the pinned onboarding issue in
-      timothyfraser/safecast. The FIRST you typed by hand in the GitHub web UI,
+      FRASER-LABS/safecast. The FIRST you typed by hand in the GitHub web UI,
       saying who you are and what you want to build, tagging @timothyfraser and
       your teammates by GitHub handle. The SECOND was posted BY YOUR AGENT
       through the broker tool safecast_github_issue_comment, and therefore ends
