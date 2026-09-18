@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Dark Theme — Radiation Mapping DS</title>
+  <link rel="stylesheet" href="../colors_and_type.css" />
+  <style>
+    .surface-row { display: flex; gap: var(--space-4); flex-wrap: wrap; }
+    .surface { flex: 1; min-width: 140px; min-height: 100px; border-radius: var(--radius-md); padding: var(--space-4); border: 1px solid var(--border); }
+    .s-bg { background: var(--bg); }
+    .s-surface { background: var(--surface); }
+    .s-surface-2 { background: var(--surface-2); }
+    .s-card { background: var(--card-bg); box-shadow: var(--shadow-md); }
+    .assistant-bar { margin-top: var(--space-6); padding: var(--space-4); background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-md); display: flex; align-items: center; gap: var(--space-3); }
+    .assistant-bar img { width: 32px; height: 32px; border-radius: var(--radius-md); }
+  </style>
+</head>
+<body>
+  <main class="preview-card">
+    <header>
+      <h1>Dark Theme Surfaces</h1>
+      <p class="source">Source: static/index.html · #1a1e24 bg, #242930 surface · low glare for analysis</p>
+    </header>
+    <div class="surface-row">
+      <div class="surface s-bg"><strong>--bg</strong><br><span class="text-caption">#1a1e24 family</span></div>
+      <div class="surface s-surface"><strong>--surface</strong><br><span class="text-caption">Chat bubbles, panels</span></div>
+      <div class="surface s-surface-2"><strong>--surface-2</strong><br><span class="text-caption">Elevated controls</span></div>
+      <div class="surface s-card"><strong>--card-bg</strong><br><span class="text-caption">Map overlay cards</span></div>
+    </div>
+    <div class="assistant-bar">
+      <img src="../build/favicon-32x32.png" alt="Safecast" />
+      <div>
+        <div class="text-subhead">Safecast Radiation Assistant</div>
+        <div class="text-caption">Dark slate chrome · blue accent on hover</div>
+      </div>
+    </div>
+  </main>
+</body>
+</html>

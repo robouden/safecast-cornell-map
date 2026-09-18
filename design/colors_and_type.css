@@ -1,0 +1,309 @@
+/**
+ * A real-time radiation mapping Design System — tokens
+ * Sources: Safecast/safecast-new-map (map.html, home.html, assistant.html, static/index.html)
+ *          timothyfraser/safecast (app/app.jsx status colors)
+ */
+
+/* ── Light theme (default) ── */
+:root,
+[data-theme="light"] {
+  color-scheme: light;
+
+  /* Surfaces — map.html light modal + progress tokens */
+  --bg:           #f8f9fa;
+  --surface:      #ffffff;
+  --surface-2:    #f4f4f4;
+  --overlay:      rgba(255, 255, 255, 0.92);
+  --control-bg:   rgba(255, 255, 255, 0.25);
+
+  /* Text — map.html modal-text */
+  --fg:           #333333;
+  --muted:        #666666;
+  --fg-inverse:   #ffffff;
+
+  /* Borders */
+  --border:       #cccccc;
+  --border-strong: #888888;
+
+  /* Brand primary — static/index.html assistant UI; light-blue accent family */
+  --accent:       #42a5f5;
+  --accent-hover: #1e88e5;
+  --accent-muted: rgba(66, 165, 245, 0.14);
+  --accent-deep:  #1e88e5;
+
+  /* Primary CTAs — colorblind-safe blue (replaces legacy map.html upload green) */
+  --action:       #1e88e5;
+  --action-hover: #1565c0;
+
+  /* Links — map.html link-color, aligned to accent family */
+  --link:         #1976d2;
+  --link-hover:   #1565c0;
+
+  /* Status — blue-teal positive + red negative (no green/red confusion) */
+  --success:      #0288d1;
+  --success-bg:   rgba(2, 136, 209, 0.12);
+  --warning:      #ff9800;
+  --warning-bg:   rgba(255, 152, 0, 0.12);
+  --danger:       #b3261e;
+  --danger-bg:    rgba(179, 38, 30, 0.1);
+  --info:         #1e88e5;
+  --info-bg:      rgba(30, 136, 229, 0.1);
+
+  /* Domain — map.html isotope-highlight #FF6B00 */
+  --isotope:      #ff6b00;
+  --isotope-dark: #ffd700;
+
+  /* Map legend card */
+  --card-bg:      rgba(255, 255, 255, 0.9);
+  --card-border:  rgba(0, 0, 0, 0.08);
+  --shadow-sm:    0 1px 5px rgba(0, 0, 0, 0.15);
+  --shadow-md:    0 8px 24px rgba(0, 0, 0, 0.12);
+  --shadow-lg:    0 20px 60px rgba(0, 0, 0, 0.18);
+
+  /* Spacing */
+  --space-1:  4px;
+  --space-2:  8px;
+  --space-3:  12px;
+  --space-4:  16px;
+  --space-5:  20px;
+  --space-6:  24px;
+  --space-8:  32px;
+  --space-10: 40px;
+  --space-12: 48px;
+
+  /* Radius */
+  --radius-sm:  4px;
+  --radius-md:  8px;
+  --radius-lg:  12px;
+  --radius-xl:  20px;
+  --radius-full: 999px;
+
+  /* Typography */
+  --font-display: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", system-ui, sans-serif;
+  --font-body:    -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", system-ui, sans-serif;
+  --font-mono:    "SF Mono", Monaco, "Cascadia Code", "JetBrains Mono", ui-monospace, Menlo, monospace;
+
+  --text-xs:   0.667rem;
+  --text-sm:   0.833rem;
+  --text-base: 0.9375rem;
+  --text-md:   1rem;
+  --text-lg:   1.125rem;
+  --text-xl:   1.25rem;
+  --text-2xl:  1.5rem;
+  --text-3xl:  2rem;
+  --text-display: 1.75rem;
+
+  /* Motion */
+  --ease: cubic-bezier(0.4, 0, 0.2, 1);
+  --duration-fast: 150ms;
+  --duration: 250ms;
+  --duration-slow: 400ms;
+
+  /* Radiation scale — schemeSafecast from map.html (RGB → hex) */
+  --dose-0:   #00008b;
+  --dose-1:   #0047ab;
+  --dose-2:   #4169e1;
+  --dose-3:   #87cefa;
+  --dose-4:   #00bfff;
+  --dose-5:   #00ffff;
+  --dose-6:   #40e0d0;
+  --dose-7:   #9370db;
+  --dose-8:   #ba55d3;
+  --dose-9:   #ff00ff;
+  --dose-10:  #ff1493;
+  --dose-11:  #ff0000;
+  --dose-12:  #ff4500;
+  --dose-13:  #ffa500;
+  --dose-14:  #ffff00;
+
+  /* Chicha 4-bin safety scheme — map.html schemeChicha */
+  --chicha-safe:    #008000;
+  --chicha-caution: #ffd700;
+  --chicha-elevated:#ff4500;
+  --chicha-high:    #000000;
+
+  /* Assistant chat chrome — assistant.html dark slate variant */
+  --chat-bg:       #1a1e24;
+  --chat-surface:  #242930;
+  --chat-border:   #2e3540;
+  --chat-text:     #e4e8ef;
+  --chat-muted:    #7a8494;
+  --chat-user-bg:  rgba(30, 136, 229, 0.13);
+  --chat-error:    #e17055;
+}
+
+/* ── Dark theme ── */
+[data-theme="dark"],
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+
+    --bg:           #1a1a1a;
+    --surface:      #242930;
+    --surface-2:    #2e3540;
+    --overlay:      rgba(26, 30, 36, 0.92);
+    --control-bg:   rgba(42, 42, 42, 0.9);
+
+    --fg:           #ffffff;
+    --muted:        #7a8494;
+    --fg-inverse:   #1a1a1a;
+
+    --border:       #666666;
+    --border-strong: #888888;
+
+    --accent:       #64b5f6;
+    --accent-hover: #42a5f5;
+    --accent-muted: rgba(100, 181, 246, 0.15);
+    --accent-deep:  #42a5f5;
+
+    --action:       #42a5f5;
+    --action-hover: #1e88e5;
+
+    --link:         #64b5f6;
+    --link-hover:   #90caf9;
+
+    --success:      #4fc3f7;
+    --success-bg:   rgba(79, 195, 247, 0.15);
+    --warning:      #ffd700;
+    --warning-bg:   rgba(255, 215, 0, 0.12);
+    --danger:       #ef5350;
+    --danger-bg:    rgba(239, 83, 80, 0.15);
+
+    --isotope:      #ffd700;
+    --isotope-dark: #ff6b00;
+
+    --card-bg:      rgba(36, 41, 48, 0.95);
+    --card-border:  rgba(255, 255, 255, 0.12);
+    --shadow-sm:    0 1px 5px rgba(0, 0, 0, 0.45);
+    --shadow-md:    0 8px 24px rgba(0, 0, 0, 0.35);
+    --shadow-lg:    0 20px 60px rgba(0, 0, 0, 0.5);
+  }
+}
+
+/* ── Base reset for previews & UI kit ── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: var(--font-body);
+  font-size: var(--text-base);
+  line-height: 1.5;
+  color: var(--fg);
+  background: var(--bg);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ── Typography utilities ── */
+.text-display { font-family: var(--font-display); font-size: var(--text-display); font-weight: 600; letter-spacing: -0.02em; }
+.text-heading { font-family: var(--font-display); font-size: var(--text-2xl); font-weight: 600; }
+.text-subhead { font-size: var(--text-lg); font-weight: 600; }
+.text-body    { font-size: var(--text-base); }
+.text-caption { font-size: var(--text-sm); color: var(--muted); }
+.text-mono    { font-family: var(--font-mono); font-size: var(--text-sm); font-variant-numeric: tabular-nums; }
+
+/* ── Buttons ── */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-4);
+  font-family: var(--font-body);
+  font-size: var(--text-base);
+  font-weight: 500;
+  line-height: 1.4;
+  border-radius: var(--radius-md);
+  border: 1px solid transparent;
+  cursor: pointer;
+  transition: background var(--duration-fast) var(--ease), border-color var(--duration-fast) var(--ease), color var(--duration-fast) var(--ease);
+}
+.btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.btn-primary { background: var(--action); color: var(--fg-inverse); }
+.btn-primary:hover { background: var(--action-hover); }
+.btn-secondary { background: var(--surface); color: var(--fg); border-color: var(--border); }
+.btn-secondary:hover { background: var(--surface-2); border-color: var(--border-strong); }
+.btn-ghost { background: transparent; color: var(--link); }
+.btn-ghost:hover { background: var(--accent-muted); }
+.btn-danger { background: var(--danger); color: var(--fg-inverse); }
+
+/* ── Inputs ── */
+.input, .select {
+  width: 100%;
+  padding: var(--space-3) var(--space-4);
+  font-family: var(--font-body);
+  font-size: var(--text-md);
+  color: var(--fg);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  transition: border-color var(--duration-fast) var(--ease), box-shadow var(--duration-fast) var(--ease);
+}
+.input:focus, .select:focus {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-muted);
+}
+.input::placeholder { color: var(--muted); }
+
+/* ── Cards ── */
+.card {
+  background: var(--card-bg);
+  border: 1px solid var(--card-border);
+  border-radius: var(--radius-md);
+  padding: var(--space-4);
+  box-shadow: var(--shadow-sm);
+}
+.card-dashed { border-style: dashed; border-color: var(--border); background: transparent; box-shadow: none; }
+
+/* ── Status pills ── */
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding: 2px var(--space-2);
+  font-size: var(--text-sm);
+  font-weight: 500;
+  border-radius: var(--radius-full);
+}
+.pill-success { background: var(--success-bg); color: var(--success); }
+.pill-warning { background: var(--warning-bg); color: var(--warning); }
+.pill-danger  { background: var(--danger-bg); color: var(--danger); }
+.pill-info    { background: var(--info-bg); color: var(--info); }
+
+/* ── Radiation gradient bar ── */
+.radiation-gradient {
+  width: 24px;
+  height: 200px;
+  border-radius: var(--radius-sm);
+  background: linear-gradient(
+    to top,
+    var(--dose-0), var(--dose-2), var(--dose-4), var(--dose-6),
+    var(--dose-8), var(--dose-10), var(--dose-12), var(--dose-14)
+  );
+  border: 1px solid var(--border);
+}
+
+/* ── Preview card chrome ── */
+.preview-card {
+  max-width: 960px;
+  margin: 0 auto;
+  padding: var(--space-8) var(--space-6);
+}
+.preview-card header {
+  margin-bottom: var(--space-8);
+  padding-bottom: var(--space-4);
+  border-bottom: 1px solid var(--border);
+}
+.preview-card h1 { font-size: var(--text-2xl); font-weight: 600; margin-bottom: var(--space-2); }
+.preview-card .source { font-size: var(--text-sm); color: var(--muted); }
+.preview-grid { display: grid; gap: var(--space-4); }
+.preview-grid-2 { grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); }
+.swatch { border-radius: var(--radius-md); padding: var(--space-4); min-height: 80px; display: flex; flex-direction: column; justify-content: flex-end; }
+.swatch-label { font-size: var(--text-sm); font-weight: 600; }
+.swatch-hex { font-family: var(--font-mono); font-size: var(--text-xs); opacity: 0.85; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

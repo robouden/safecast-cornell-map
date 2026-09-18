@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Spacing — Radiation Mapping DS</title>
+  <link rel="stylesheet" href="../colors_and_type.css" />
+  <style>
+    .space-row { display: flex; align-items: center; gap: var(--space-4); margin-bottom: var(--space-3); }
+    .space-bar { background: var(--accent); height: 24px; border-radius: 2px; }
+    .space-label { font-family: var(--font-mono); font-size: var(--text-sm); min-width: 100px; }
+    .tile-demo { margin-top: var(--space-8); border: 1px dashed var(--border); border-radius: var(--radius-md); padding: var(--space-4); }
+  </style>
+</head>
+<body>
+  <main class="preview-card">
+    <header>
+      <h1>Spacing Scale</h1>
+      <p class="source">Source: 4px grid · map control insets 10–20px · app.jsx tile padding 16px</p>
+    </header>
+    <div class="space-row"><span class="space-label">--space-1 · 4px</span><div class="space-bar" style="width:4px"></div></div>
+    <div class="space-row"><span class="space-label">--space-2 · 8px</span><div class="space-bar" style="width:8px"></div></div>
+    <div class="space-row"><span class="space-label">--space-3 · 12px</span><div class="space-bar" style="width:12px"></div></div>
+    <div class="space-row"><span class="space-label">--space-4 · 16px</span><div class="space-bar" style="width:16px"></div></div>
+    <div class="space-row"><span class="space-label">--space-6 · 24px</span><div class="space-bar" style="width:24px"></div></div>
+    <div class="space-row"><span class="space-label">--space-8 · 32px</span><div class="space-bar" style="width:32px"></div></div>
+    <div class="space-row"><span class="space-label">--space-12 · 48px</span><div class="space-bar" style="width:48px"></div></div>
+    <div class="tile-demo card">
+      <strong>Tile pattern</strong> (app.jsx HealthTile)
+      <p class="text-caption" style="margin-top:var(--space-2)">margin: var(--space-4) 0 · padding: var(--space-4) · max-width 46rem centered</p>
+    </div>
+  </main>
+</body>
+</html>

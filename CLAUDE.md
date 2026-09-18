@@ -119,6 +119,11 @@ Full method: [/superagent](.claude/skills/superagent/SKILL.md).
   and API access live in a `lib/` module, not inline in components. `VITE_*`
   vars are baked at **build time**. The SPA calls the API **path-relatively**
   so the same bundle works on both tiers.
+- [design/](design/README.md) — the **design system** (rules, tokens, preview
+  cards, a UI-kit prototype, brand assets), built in Open Design and exported
+  here. `app/` follows it; it never deploys. Read the `safecast-design-system`
+  skill before building a screen, and the `open-design` skill before changing it.
+  Slides, when we have them, get their own `slides/` folder.
 - [api/](api/) — R Plumber API. `api/R/*.R` = plain tidyverse-first functions
   (no plumber imports); `api/plumber.R` = thin routes; `api/runme.R` /
   `testme.R` / `manifestme.R` / `deployme.R` = the script contract. Ships

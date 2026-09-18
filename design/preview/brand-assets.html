@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Brand Assets — Radiation Mapping DS</title>
+  <link rel="stylesheet" href="../colors_and_type.css" />
+  <style>
+    .asset-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: var(--space-6); }
+    .asset-card { text-align: center; padding: var(--space-6); background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-md); }
+    .asset-card img { max-width: 100%; height: auto; margin-bottom: var(--space-3); }
+    .asset-card.dark-bg { background: oklch(18% 0.015 250); }
+    .asset-name { font-family: var(--font-mono); font-size: var(--text-xs); color: var(--muted); word-break: break-all; }
+  </style>
+</head>
+<body>
+  <main class="preview-card">
+    <header>
+      <h1>Brand Assets</h1>
+      <p class="source">Preserved from safecast-new-map public_html/images/ → build/</p>
+    </header>
+    <div class="asset-grid">
+      <div class="asset-card">
+        <img src="../build/logo.png" alt="Safecast logo squared" width="100" />
+        <div class="asset-name">build/logo.png</div>
+      </div>
+      <div class="asset-card">
+        <img src="../build/safecast-heart-logo.png" alt="Safecast heart logo" width="100" />
+        <div class="asset-name">build/safecast-heart-logo.png</div>
+      </div>
+      <div class="asset-card dark-bg">
+        <img src="../build/favicon-32x32.png" alt="Favicon 32" width="32" />
+        <div class="asset-name" style="color:oklch(70% 0.01 250)">build/favicon-32x32.png</div>
+      </div>
+      <div class="asset-card">
+        <img src="../build/apple-touch-icon.png" alt="Apple touch icon" width="80" />
+        <div class="asset-name">build/apple-touch-icon.png</div>
+      </div>
+      <div class="asset-card">
+        <img src="../build/android-chrome-192x192.png" alt="Android chrome 192" width="96" />
+        <div class="asset-name">build/android-chrome-192x192.png</div>
+      </div>
+      <div class="asset-card">
+        <img src="../build/chicha-isotope-map-round-logo.png" alt="Chicha isotope map logo" width="100" />
+        <div class="asset-name">build/chicha-isotope-map-round-logo.png</div>
+      </div>
+      <div class="asset-card">
+        <img src="../assets/safecast-logo-squared.png" alt="Assets alias — squared logo" width="100" />
+        <div class="asset-name">assets/safecast-logo-squared.png</div>
+      </div>
+      <div class="asset-card">
+        <img src="../assets/safecast-heart-logo.png" alt="Assets alias — heart logo" width="80" />
+        <div class="asset-name">assets/safecast-heart-logo.png</div>
+      </div>
+    </div>
+  </main>
+</body>
+</html>

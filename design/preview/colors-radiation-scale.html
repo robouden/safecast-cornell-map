@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Radiation Scale — Radiation Mapping DS</title>
+  <link rel="stylesheet" href="../colors_and_type.css" />
+  <style>
+    .scale-layout { display: flex; gap: var(--space-8); align-items: flex-start; flex-wrap: wrap; }
+    .scale-labels { display: flex; flex-direction: column; justify-content: space-between; height: 200px; font-family: var(--font-mono); font-size: var(--text-xs); color: var(--muted); }
+    .chicha-row { display: flex; gap: var(--space-2); margin-top: var(--space-8); }
+    .chicha-bin { flex: 1; height: 48px; border-radius: var(--radius-sm); display: flex; align-items: center; justify-content: center; font-size: var(--text-sm); font-weight: 600; }
+    .c0 { background: oklch(48% 0.16 145); color: white; }
+    .c1 { background: oklch(82% 0.16 95); color: var(--fg); }
+    .c2 { background: oklch(62% 0.20 45); color: white; }
+    .c3 { background: oklch(18% 0 0); color: white; }
+  </style>
+</head>
+<body>
+  <main class="preview-card">
+    <header>
+      <h1>Radiation Dose Color Scales</h1>
+      <p class="source">Source: map.html schemeSafecast (15-step) and schemeChicha (4-bin safety)</p>
+    </header>
+    <div class="scale-layout">
+      <div class="radiation-gradient" aria-label="Safecast scientific gradient"></div>
+      <div class="scale-labels">
+        <span>65.54 µSv/h</span>
+        <span>2.13</span>
+        <span>0.31</span>
+        <span>0.08</span>
+        <span>0.03 µSv/h</span>
+      </div>
+      <div style="max-width:360px">
+        <p class="text-body" style="margin-bottom:var(--space-3)"><strong>Safecast scientific</strong> — default map coloring. Blue (background) → cyan → purple → magenta → red → orange → yellow (elevated).</p>
+        <p class="text-caption">Never mix units in one legend. Convert or facet by unit explicitly.</p>
+      </div>
+    </div>
+    <h2 class="text-subhead" style="margin-top:var(--space-8);margin-bottom:var(--space-3)">Chicha safety scheme (alternate)</h2>
+    <div class="chicha-row">
+      <div class="chicha-bin c0">0–11 µR/h</div>
+      <div class="chicha-bin c1">11–30</div>
+      <div class="chicha-bin c2">30–100</div>
+      <div class="chicha-bin c3">&gt;100</div>
+    </div>
+  </main>
+</body>
+</html>

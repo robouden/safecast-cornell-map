@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Typography — Radiation Mapping DS</title>
+  <link rel="stylesheet" href="../colors_and_type.css" />
+  <style>
+    .specimen { padding: var(--space-4) 0; border-bottom: 1px solid var(--border); }
+    .specimen:last-child { border-bottom: 0; }
+    .meta { font-family: var(--font-mono); font-size: var(--text-xs); color: var(--muted); margin-top: var(--space-1); }
+  </style>
+</head>
+<body>
+  <main class="preview-card">
+    <header>
+      <h1>Typography Specimens</h1>
+      <p class="source">Source: map.html font stack · app.jsx 15px body · mono for coords/IDs</p>
+    </header>
+    <div class="specimen">
+      <div class="text-display">Ambient radiation near you</div>
+      <div class="meta">--text-display · --font-display · 600 · -0.02em tracking</div>
+    </div>
+    <div class="specimen">
+      <div class="text-heading">Dashboard summary</div>
+      <div class="meta">--text-2xl · section headings</div>
+    </div>
+    <div class="specimen">
+      <div class="text-subhead">Layer controls</div>
+      <div class="meta">--text-lg · panel titles</div>
+    </div>
+    <div class="specimen">
+      <div class="text-body">Measurements from Safecast volunteers are published under CC0. Every view credits Safecast and links to safecast.org.</div>
+      <div class="meta">--text-base · 15px body copy</div>
+    </div>
+    <div class="specimen">
+      <div class="text-caption">Last updated · device bGeigie #7318 · uploaded 2024-06-01</div>
+      <div class="meta">--text-sm · --muted</div>
+    </div>
+    <div class="specimen">
+      <div class="text-mono">35.6762°N, 139.6503°E · 0.142 µSv/h · MD5:a3f8…</div>
+      <div class="meta">--font-mono · tabular-nums · coordinates, dose, hashes</div>
+    </div>
+  </main>
+</body>
+</html>

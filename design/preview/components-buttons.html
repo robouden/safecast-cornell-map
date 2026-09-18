@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Buttons — Radiation Mapping DS</title>
+  <link rel="stylesheet" href="../colors_and_type.css" />
+  <style>
+    .btn-row { display: flex; flex-wrap: wrap; gap: var(--space-3); margin: var(--space-4) 0; }
+    .map-control { background: var(--control-bg); border: 1px solid var(--border); border-radius: var(--radius-sm); box-shadow: var(--shadow-sm); padding: var(--space-1) var(--space-2); font-size: var(--text-sm); cursor: pointer; color: var(--fg); }
+    .map-control:hover { background: var(--surface-2); }
+  </style>
+</head>
+<body>
+  <main class="preview-card">
+    <header>
+      <h1>Buttons &amp; Controls</h1>
+      <p class="source">Source: assistant/index.html blue CTAs · map.html control chrome · colorblind-safe status pills</p>
+    </header>
+    <h2 class="text-subhead">Standard buttons</h2>
+    <div class="btn-row">
+      <button type="button" class="btn btn-primary">Upload measurements</button>
+      <button type="button" class="btn btn-secondary">Cancel</button>
+      <button type="button" class="btn btn-ghost">View on Safecast.org</button>
+      <button type="button" class="btn btn-danger">Clear filters</button>
+    </div>
+    <h2 class="text-subhead" style="margin-top:var(--space-6)">Map overlay controls</h2>
+    <div class="btn-row">
+      <button type="button" class="map-control">Locate</button>
+      <button type="button" class="map-control">QR</button>
+      <button type="button" class="map-control">Layers</button>
+      <button type="button" class="map-control">µSv / µR</button>
+    </div>
+    <h2 class="text-subhead" style="margin-top:var(--space-6)">Status pills</h2>
+    <div class="btn-row">
+      <span class="pill pill-success">API ok</span>
+      <span class="pill pill-info">Live sensor</span>
+      <span class="pill pill-warning">Elevated</span>
+      <span class="pill pill-danger">Unreachable</span>
+    </div>
+  </main>
+</body>
+</html>

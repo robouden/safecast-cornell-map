@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Inputs — Radiation Mapping DS</title>
+  <link rel="stylesheet" href="../colors_and_type.css" />
+  <style>
+    .form-stack { max-width: 420px; display: flex; flex-direction: column; gap: var(--space-4); }
+    label { font-size: var(--text-sm); font-weight: 600; margin-bottom: var(--space-1); display: block; }
+    .filter-row { display: flex; gap: var(--space-3); }
+    .filter-row .input, .filter-row .select { flex: 1; }
+  </style>
+</head>
+<body>
+  <main class="preview-card">
+    <header>
+      <h1>Inputs &amp; Filters</h1>
+      <p class="source">Source: home.html location search · map.html time/unit filters</p>
+    </header>
+    <div class="form-stack">
+      <div>
+        <label for="location">Search location</label>
+        <input id="location" class="input" type="search" placeholder="City, address, or coordinates" />
+      </div>
+      <div class="filter-row">
+        <div>
+          <label for="unit">Unit</label>
+          <select id="unit" class="select">
+            <option>µSv/h</option>
+            <option>µR/h</option>
+            <option>cpm</option>
+          </select>
+        </div>
+        <div>
+          <label for="scheme">Color scheme</label>
+          <select id="scheme" class="select">
+            <option>Safecast scientific</option>
+            <option>Chicha safety</option>
+          </select>
+        </div>
+      </div>
+      <div>
+        <label for="timerange">Time range</label>
+        <input id="timerange" class="input" type="text" placeholder="Last 30 days" />
+      </div>
+    </div>
+  </main>
+</body>
+</html>

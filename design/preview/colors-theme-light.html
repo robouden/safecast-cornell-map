@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Light Theme — Radiation Mapping DS</title>
+  <link rel="stylesheet" href="../colors_and_type.css" />
+  <style>
+    .surface-row { display: flex; gap: var(--space-4); flex-wrap: wrap; }
+    .surface { flex: 1; min-width: 140px; min-height: 100px; border-radius: var(--radius-md); padding: var(--space-4); border: 1px solid var(--border); }
+    .s-bg { background: var(--bg); }
+    .s-surface { background: var(--surface); }
+    .s-surface-2 { background: var(--surface-2); }
+    .s-card { background: var(--card-bg); box-shadow: var(--shadow-sm); }
+    .text-sample { margin-top: var(--space-6); }
+    .text-sample p { margin-bottom: var(--space-2); }
+  </style>
+</head>
+<body>
+  <main class="preview-card">
+    <header>
+      <h1>Light Theme Surfaces</h1>
+      <p class="source">Source: map.html :root light tokens · high contrast for outdoor mobile</p>
+    </header>
+    <div class="surface-row">
+      <div class="surface s-bg"><strong>--bg</strong><br><span class="text-caption">Page canvas</span></div>
+      <div class="surface s-surface"><strong>--surface</strong><br><span class="text-caption">Panels</span></div>
+      <div class="surface s-surface-2"><strong>--surface-2</strong><br><span class="text-caption">Hover / alt</span></div>
+      <div class="surface s-card"><strong>--card-bg</strong><br><span class="text-caption">Floating metrics</span></div>
+    </div>
+    <div class="text-sample">
+      <p style="color:var(--fg)"><strong>--fg</strong> Primary text for map labels and dashboard copy</p>
+      <p style="color:var(--muted)"><strong>--muted</strong> Secondary text, timestamps, attribution</p>
+      <p style="color:var(--link)"><strong>--link</strong> Safecast attribution links</p>
+    </div>
+  </main>
+</body>
+</html>
