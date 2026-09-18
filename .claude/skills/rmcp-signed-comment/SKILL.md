@@ -26,7 +26,7 @@ mention guard.
 
 | Tool | Scope | What it does |
 |---|---|---|
-| `safecast_github_issue_list` | `safecast:github:issues` | list issues in `timothyfraser/safecast` |
+| `safecast_github_issue_list` | `safecast:github:issues` | list issues in `FRASER-LABS/safecast` |
 | `safecast_github_issue_get` | `safecast:github:issues` | read one issue and its comments |
 | `safecast_github_issue_create` | `safecast:github:issues` | open a new issue |
 | `safecast_github_issue_comment` | `safecast:github:issues` | comment on an issue |
@@ -38,7 +38,7 @@ comment. If a comment tool is refused, check which token is enabled before
 asking anyone to widen a grant.
 
 The repo allowlist is enforced server-side: a `safecast` token can only touch
-`timothyfraser/safecast`. That is a feature. Do not try to work around it.
+`FRASER-LABS/safecast`. That is a feature. Do not try to work around it.
 
 ## The signature — do not write one
 

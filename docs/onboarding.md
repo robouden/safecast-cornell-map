@@ -1,7 +1,7 @@
 # Onboarding — week 1
 
 > **Your actual checklist is the pinned onboarding issue in this repo.**
-> Open https://github.com/timothyfraser/safecast/issues and look for the pinned
+> Open https://github.com/FRASER-LABS/safecast/issues and look for the pinned
 > issue titled *Onboarding — SAFECAST*. That issue is the live checklist; this
 > page is the reference behind it.
 

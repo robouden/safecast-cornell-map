@@ -16,11 +16,17 @@ Goal of this page: the SPA running in your browser and the API answering
 ## Clone and branch
 
 ```bash
-git clone https://github.com/timothyfraser/safecast.git
+git clone https://github.com/FRASER-LABS/safecast.git
 cd safecast
 git checkout dev
 git pull
 git checkout -b feature/<your-topic>
+```
+
+Cloned before 2026-09-18, when the repo moved from `timothyfraser` to the `FRASER-LABS` org? The old URL redirects, but point your clone at the new one:
+
+```bash
+git remote set-url origin https://github.com/FRASER-LABS/safecast.git
 ```
 
 **Always branch from `dev`.** Never work on `main`, never PR into `main` —
