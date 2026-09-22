@@ -69,9 +69,14 @@ per-person tokens and are **gitignored** — never commit a filled-in one.
 
 ## The broker is the only way to the database
 
-Nobody on this team holds a Supabase password, a Postgres role password, a
-service-role key, or a Connect API key. Agents talk to **research-mcp**, which
-holds them server-side and exposes scoped tools.
+Nobody on this team holds a Supabase password, a Postgres role password, or a
+service-role key. Agents talk to **research-mcp**, which holds them server-side
+and exposes scoped tools. The one Connect credential a student holds is their
+**own viewer API key**, minted at <https://connect.systems-apps.com> → avatar →
+API Keys; it only opens the door to the broker. It lives in `.env` at the repo
+root as `CONNECT_API_KEY` (next to `RESEARCH_MCP_READER_TOKEN` /
+`RESEARCH_MCP_BUILDER_TOKEN`), where `scripts/mcp-headers.mjs` reads it for
+`.mcp.json`'s `headersHelper`. It is never pasted into chat.
 
 | Tool | Scope | Token |
 |---|---|---|

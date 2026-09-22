@@ -34,15 +34,15 @@
 #     result: ""                 # one line, written at check-in
 
 spec: SPEC.md
-updated: "2026-09-12"
+updated: "2026-09-22"
 
 tasks:
 
   - id: T-001
     title: Post your first broker-signed comment on the pinned onboarding issue
-    status: todo
-    owner: ""
-    started_at: ""
+    status: done
+    owner: "Cici"
+    started_at: "2026-09-18"
     owns: []
     definition_of_done: >
       Two comments by you exist on the pinned onboarding issue in
@@ -54,13 +54,14 @@ tasks:
       signature yourself. Before posting it your agent called team_roster to get
       the handles and broker_whoami to confirm its identity. Paste the URL of
       the second comment into this task's result.
+    result: "Agent-signed comment posted via safecast_github_issue_comment (dry_run: false, broker_whoami + team_roster called first): https://github.com/timothyfraser/safecast/issues/4#issuecomment-5725716899"
 
   - id: T-002
     title: Get the full local stack running on your own machine
-    status: todo
-    owner: ""
-    started_at: ""
-    owns: []
+    status: done
+    owner: "Cici"
+    started_at: "2026-09-17"
+    owns: [app/vite.config.js]
     definition_of_done: >
       On your laptop, from a clean clone on a feature branch cut from dev:
       "cd app && npm ci && npm test && npm run build" all pass, "npm run dev"
@@ -71,6 +72,41 @@ tasks:
       real output (the 200 included) in a comment on the onboarding issue posted
       through the broker. Nothing in this task requires a credential; if you
       think you need one, that is the finding.
+    progress: >
+      2026-09-18: 5 of 6 DoD checks passed with real output; the health-tile
+      check failed because app/vite.config.js had no dev-server proxy from
+      VITE_API_BASE (/safecast-api) to the local Plumber process on
+      127.0.0.1:8000, so npm run dev's fetch to /safecast-api/health fell
+      through to Vite's SPA-fallback index.html instead of JSON. Reported and
+      asked @timothyfraser whether to expand this task's owns to
+      app/vite.config.js or split into a follow-up task; his reply was general
+      debugging advice, not a direct answer. Owner (Cici) decided 2026-09-22 to
+      expand scope rather than wait further, per Tim's own advice in that
+      thread ("write a plan to do X, then implement the plan").
+    result: >
+      Added a server.proxy block to app/vite.config.js: loads VITE_API_BASE via
+      Vite's loadEnv, proxies that path prefix to http://127.0.0.1:8000, and
+      rewrites the prefix away (Plumber's own routes in api/plumber.R are
+      mounted at the root, not under /safecast-api). Re-verified all 6 DoD
+      checks on feature/t-002-local-stack with real output, 2026-09-22:
+      "npm ci" 160 packages exit 0; "npm test" 9/9 passed (api.test.js x6,
+      supabase.test.js x3); "npm run build" 75 modules, dist/index.html +
+      dist/assets/*.js, built in 3.58s; "Rscript api/testme.R" ALL PASS (8/8);
+      "Rscript api/runme.R" then curl -i http://127.0.0.1:8000/health ->
+      HTTP 200 {"status":"ok","time":"2026-09-22T13:43:09Z","r_version":
+      "4.5.2","deps":["plumber","jsonlite"]}; "npm run dev" served the SPA at
+      http://localhost:5173/ (HTTP 200, clean Vite log) and curl -i
+      http://localhost:5173/safecast-api/health through the new proxy returned
+      HTTP 200 with content-type application/json and that same payload
+      (previously this returned Vite's HTML fallback) - the exact request
+      app.jsx's HealthTile issues via getHealth(), so its fetch now resolves to
+      phase 'ok' instead of the NOT REACHABLE catch branch. Browser-side visual
+      confirmation of the rendered tile was not done: the Claude in Chrome
+      extension was not connected in this environment, so this is verified at
+      the network layer (identical request/response the component consumes),
+      not eyes-on the DOM - noted as a caveat, not claimed as seen. Reported in
+      full via a broker-signed comment on the onboarding issue:
+      https://github.com/FRASER-LABS/safecast/issues/4#issuecomment-5777668001
 
   - id: T-003
     title: Ratify the three-tier data model in SPEC.md sections 4 and 5

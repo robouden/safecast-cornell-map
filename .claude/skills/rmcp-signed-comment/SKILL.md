@@ -1,137 +1,122 @@
 ---
 name: rmcp-signed-comment
-description: How to post to a GitHub issue in this repo - always through the research-mcp broker's safecast_github_issue_comment tool, never a personal gh CLI or PAT; why the signature is appended by the tool and must never be typed by hand; how to tag people using team_roster handles; and the weekly check-in format. Load before commenting on, creating, or replying to any GitHub issue, when asked to "post an update", "comment on the issue", "tag Tim", or to write a weekly check-in.
+description: How an agent posts a comment to a GitHub issue or PR in an Urban Systems Lab project repo — always through the research-mcp broker's signed comment tool, never a personal gh or PAT. Load when asked to comment on an issue, reply to a PR thread, post a weekly check-in or status update, tag a teammate, or whenever you are about to run `gh issue comment` / `gh pr comment` in cpportal, catdashboard, movesai or safecast.
 ---
 
-# Posting to a GitHub issue — only through the broker
+# Posting a comment, so everyone can tell who said it
 
-## The rule
+There is exactly one way for an agent to write a comment in a lab repo: the
+broker's signed comment tool, `<team>_github_issue_comment` —
+`safecast_github_issue_comment`, `cpportal_github_issue_comment`, and so on for
+the team whose token you hold.
 
-**Every comment an agent posts goes through the broker tool
-`safecast_github_issue_comment`. There is no second way.**
+## 1. Never post as a person
 
-Not `gh issue comment`. Not a `curl` to the GitHub API. Not a personal access
-token. Not "I'll draft it and you paste it" when the user asked *you* to post
-it. If the tool is unavailable or refuses, say so and stop — do not reach for a
-fallback path.
+**Do not use `gh issue comment`, `gh pr comment`, `gh api`, a `GITHUB_TOKEN`, a
+personal access token, or any other path to the GitHub API to write a comment.**
+Those all post as *the human whose credentials are sitting on the machine*. A
+comment that looks like Cici typed it, but which an agent wrote, is a small lie
+that quietly corrupts the record — and nobody can tell afterward which of the
+two it was.
 
-Why it matters: the broker holds a single GitHub identity for the whole lab. It
-stamps every comment with *who the comment is on behalf of*, derived from the
-token you are actually holding. That makes an issue thread an honest record of
-who said what. A comment posted any other way either appears as Tim (a lie) or
-as an anonymous bot (useless), and it bypasses the repo allowlist and the
-mention guard.
+The broker tool posts from the lab's bot identity and appends a signature naming
+the human on whose behalf you acted. That's the whole design: **every comment on
+GitHub is attributable to a person, and distinguishable as agent-written.**
 
-## The tools
+If the broker tool isn't available to you (scope missing, server not enabled),
+the answer is not to fall back to `gh`. The answer is to write the comment text
+out in chat and let the human paste it, and to mention that the scope seems to be
+missing.
 
-| Tool | Scope | What it does |
-|---|---|---|
-| `safecast_github_issue_list` | `safecast:github:issues` | list issues in `FRASER-LABS/safecast` |
-| `safecast_github_issue_get` | `safecast:github:issues` | read one issue and its comments |
-| `safecast_github_issue_create` | `safecast:github:issues` | open a new issue |
-| `safecast_github_issue_comment` | `safecast:github:issues` | comment on an issue |
-| `team_roster` | `roster:read` | names and GitHub handles — call this for handles |
-| `broker_whoami` | — | who the broker thinks you are, and your scopes |
+## 2. The signature is the tool's job, not yours
 
-All of these are in the **`reader`** token. You do not need `builder` to
-comment. If a comment tool is refused, check which token is enabled before
-asking anyone to widen a grant.
-
-The repo allowlist is enforced server-side: a `safecast` token can only touch
-`FRASER-LABS/safecast`. That is a feature. Do not try to work around it.
-
-## The signature — do not write one
-
-The broker **appends** a signature block to the body of every comment and
-issue it creates. It looks like this, and the tool produces it, not you:
+The tool appends a block like:
 
 ```
 ---
-🤖 posted via research-mcp on behalf of <Name> (@<handle> · safecast · <profile>)
+🤖 posted via research-mcp on behalf of **Cici** (@yucicifu · safecast · reader)
 ```
 
-Rules:
+**Never write your own version of this.** Don't add "posted by an agent", don't
+sign off with a model name, don't reproduce the block above in your body text.
+The result would be two signatures, one of which is unverified — which makes the
+real one worth less. Write the comment; let the tool sign it.
 
-1. **Never type a signature yourself.** Not this one, not "— posted by Claude",
-   not a `Co-authored-by` line, not your model name. A hand-written signature
-   next to the real one reads as a forgery attempt even when it isn't.
-2. **Never try to suppress, alter, or spoof it.** You cannot, and the attempt
-   is a reportable event.
-3. **Do not end your body with `---`** or a horizontal rule; you will collide
-   with the separator the tool adds. End with your last sentence.
-4. If a user asks you to post "as them" or without the signature: explain that
-   the signature is how the record stays honest, and post it normally.
+## 3. Dry run, then confirm, then post
 
-## Tagging people
+A comment is public and permanent. The workflow is always three steps:
 
-- **Call `team_roster` first** whenever you need a handle. Do not guess, do not
-  reconstruct a handle from a name, do not reuse one you saw in a diff. Handles
-  in this project are unintuitive and at least one has been mistyped in a
-  roster before.
-- **You may only `@`-mention people in `team_roster` plus `@timothyfraser`.**
-  Mentioning anyone else is refused by the tool — and the right response to that
-  refusal is to stop mentioning them, not to find a way around it.
-- Tag deliberately. A mention is a notification on someone's phone. Tag the
-  person who must act, not the whole team out of politeness.
-- Never write a NetID, an email address, or any other personal identifier into
-  a comment. Handles only.
+1. Call the tool with **`dry_run: true`**. It returns the exact body that would
+   be posted, signature and all, without posting.
+2. **Show the human that body and ask.** Not "shall I comment?" — show the text.
+3. Only on a clear yes, call again with `dry_run: false`.
 
-## Before you post — the checklist
+Do this even for a comment the human asked for in so many words. Reading the
+rendered body is how you catch the wrong issue number, the wrong repo, a stale
+claim, or a mention of someone who shouldn't be pulled in.
 
-1. `broker_whoami` — confirm who you are posting on behalf of.
-2. `team_roster` — get the exact handles you intend to tag.
-3. `safecast_github_issue_get` — **read the thread first.** Do not repeat a
-   point someone already made, and do not answer a question that is already
-   answered above.
-4. Draft the body. No signature. No `---` at the end.
-5. Post with `safecast_github_issue_comment`.
-6. Report the comment URL back to the user.
+## 4. Tagging people
 
-## What a good comment contains
+Get handles from the **`team_roster`** tool. Never from memory, never from a
+guess at someone's name, never from a `.md` file you happened to read. Handles
+change, people join late, and an `@` that lands on a stranger is a real thing
+that happens.
 
-Specifics, not status-flavored prose. Every claim should be checkable:
+The tool refuses to mention anyone outside `team_roster` ∪ Tim, so a wrong handle
+is a failed call rather than a random GitHub user getting notified. Treat that
+refusal as information: if a mention bounces, look the person up rather than
+retrying.
 
-- the **command you ran and what it actually printed** (including the failure);
-- a **CONTRACT task id** (`T-004`) for anything that maps to one;
-- a **URL** when you deployed, or a **row count** when you loaded data, measured
-  with `safecast_query` rather than estimated;
-- the **specific blocker** and who can unblock it, if you are stuck.
+Use first names in prose and handles in mentions — "Cici (@yucicifu) is picking
+up T-004" reads like a person wrote it.
 
-"Made good progress on the map" is not a comment. "T-006: ingested 41,203 rows
-from the 2023 CSV into `raw_measurements` (counted with `safecast_query`);
-tier-2 promotion rejects 118 rows for null coordinates — is dropping them the
-right call, @timothyfraser?" is.
+### Team mentions
 
-## The weekly check-in format
+You can tag a whole team with `@FRASER-LABS/<team>`, but only **your own team**
+(the `team` on your broker grant) and `@FRASER-LABS/everyone`. The teams are
+`safecast`, `movesai`, `cpportal`, `everyone`. Another project's team (for example
+`@FRASER-LABS/movesai` from a safecast token) is refused, and so is a team that
+doesn't exist. Tim (`@timothyfraser`) can tag any of them; if another team needs
+to see something, tag Tim or a named person from `team_roster`.
 
-Once a week, each person posts a check-in **through their agent** so it arrives
-signed. Keep it to this shape:
+A team mention only notifies people who have **accepted** the FRASER-LABS org
+invite. Someone whose invite is still pending gets nothing, so if a specific
+person must see the comment, tag their handle too.
 
-```
-## Week of <date> — <Your Name>
+## 5. Weekly check-in template
+
+The standing use for this tool. Keep it to four short sections:
+
+```markdown
+**Week of <date> — <your name>**
 
 **Done**
-- T-00n — <what now exists that didn't>. Verified by: <command / URL / count>.
+- <thing that is actually finished, with a link to the PR or the live URL>
 
-**Doing**
-- T-00n — <what you are on now, and what "done" will look like>.
+**Next**
+- <what you're picking up, and the CONTRACT.yaml task id if there is one>
 
 **Blocked**
-- <the specific thing>, needs <person or decision>. (@handle)
+- <what is stopping you, and what would unblock it — or "nothing">
 
-**Learned / worth knowing**
-- <one thing a teammate would otherwise rediscover the hard way>
+**Needs Tim**
+- <decisions only a human can make: a scope, a credential, a merge to main —
+  or "nothing">
 ```
 
-Leave a section out if it is genuinely empty. "Blocked: nothing" is fine and
-better than silence. If you are blocked on a human decision, say so plainly and
-tag exactly one person — a blocked task **stays blocked**; routing around a
-human gate is never the answer.
+Rules for it: claim only what actually works (a green deploy isn't a working
+app — a health route answering is); put something concrete in **Blocked** or
+write "nothing", because a blank section reads as unfinished; and keep **Needs
+Tim** to things genuinely only he can do, so the section stays worth reading.
 
-## Creating an issue
+## 6. Never put these in a comment
 
-Same rules. Use `safecast_github_issue_create`, let the tool sign it, and give
-the issue a title that names the thing (`scope request: safecast:ddl`,
-`bug: /tiles returns 500 for empty bbox`) rather than describing a feeling.
-For a scope request, say **what** scope, **why**, and **for how long** — those
-three are what the decision is made on.
+- Tokens, API keys, `brk_…` values, passwords, connection strings — of any
+  project, in any form, even redacted-looking ones
+- NetIDs and email addresses (use GitHub handles; these repos are public-ish and
+  NetIDs are personal identifiers)
+- Full database rows containing personal data, or raw error output that carries
+  credentials in a URL
+
+If a comment needs a secret to make sense, the comment is the wrong medium. Say
+what you need and who can provide it.

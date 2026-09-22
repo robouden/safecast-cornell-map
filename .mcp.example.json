@@ -1,21 +1,15 @@
 {
-  "_comment": "TEMPLATE for Claude Code. Copy to .mcp.json (gitignored) and put CONNECT_API_KEY, RESEARCH_MCP_READER_TOKEN and RESEARCH_MCP_BUILDER_TOKEN in a .env next to it — Claude Code expands ${VAR} in URLs and header values, so no secret ever enters this file. Default to the reader entry; enable builder only while doing a write task. Full instructions: docs/CONNECT-SETUP.md",
+  "_comment": "TEMPLATE for Claude Code. Copy this file to .mcp.json (gitignored). Put CONNECT_API_KEY (your own viewer key from connect.systems-apps.com -> avatar -> API Keys), RESEARCH_MCP_READER_TOKEN and RESEARCH_MCP_BUILDER_TOKEN in .env at the repo root (gitignored; not app/.env). Restart Claude Code and accept the folder-trust prompt once: headersHelper only runs in a trusted folder. The helper scripts/mcp-headers.mjs (Node, no dependencies) reads .env itself. Claude Code does NOT read .env, which is why ${VAR} headers are not used here: they reached Connect literally and failed with 401 'Invalid API key'. Default to the reader entry; enable builder only while doing a write task. Full instructions: docs/CONNECT-SETUP.md",
   "mcpServers": {
     "research-mcp-reader": {
       "type": "http",
       "url": "https://connect.systems-apps.com/research-mcp/mcp",
-      "headers": {
-        "Authorization": "Key ${CONNECT_API_KEY}",
-        "X-Broker-Key": "${RESEARCH_MCP_READER_TOKEN}"
-      }
+      "headersHelper": "node scripts/mcp-headers.mjs reader"
     },
     "research-mcp-builder": {
       "type": "http",
       "url": "https://connect.systems-apps.com/research-mcp/mcp",
-      "headers": {
-        "Authorization": "Key ${CONNECT_API_KEY}",
-        "X-Broker-Key": "${RESEARCH_MCP_BUILDER_TOKEN}"
-      }
+      "headersHelper": "node scripts/mcp-headers.mjs builder"
     }
   }
 }

@@ -26,7 +26,7 @@ things **without being asked for each one**:
    not work from memory of them.
 2. **Say what's next.** In plain words: what is done, what is in flight, what the next
    3–8 units of work are and why in that order. Name the blockers and who owns them.
-3. **Prompt the human with well-described choices.** Anything that changes what you'd
+3. **Prompt the human with well-described choices, on the phone.** Use the [`/mobile-prompt`](../mobile-prompt/SKILL.md) skill: one `AskUserQuestion` call, tappable options, recommended one first. Anything that changes what you'd
    build — scope, order, a trade-off, a gate — goes to them as a short set of clickable
    options with one-line consequences (the `AskUserQuestion` tool, several questions at
    once). Never a wall of prose asking "what do you think?"
@@ -79,6 +79,8 @@ The architect's four jobs, in order:
 3. **Launch in parallel, in one message** — not one at a time.
 4. **Review, integrate, record.** Read the diff yourself. Never relay a
    subagent's claim as a result — re-run the verification.
+   Every wave report ends with a `/mobile-prompt` question for the human, or one
+   line saying there is nothing to decide.
 
 ### The three lab rules for sub-agents
 
@@ -183,6 +185,15 @@ is the router. Deployment always goes through the
 [`/glossary`](../glossary/SKILL.md); anything posted to a GitHub issue goes
 through [`/rmcp-signed-comment`](../rmcp-signed-comment/SKILL.md), and handles
 come from [`/team-roster`](../team-roster/SKILL.md).
+
+**Designing something goes through [`/design-generate`](../design-generate/SKILL.md).**
+Any request to design, redesign, prototype or mock up a page, screen, board or
+dashboard: Opus writes the plan, Cursor Composer builds it, the click-check gate
+proves it, and you click it through at phone width before anyone gets a link.
+For Tim Fraser (`timothyfraser` / `tmf77`) this is the path from the first step —
+do not offer alternatives. As a superagent unit it is two units in series (one
+Opus planner, then the Composer loop), never one agent doing both. Evidence:
+`FRASER-LABS/team` `notes/design-cost.md`.
 
 ## 8. Branches: `dev` and `main`
 

@@ -1,74 +1,63 @@
 ---
 name: team-roster
-description: Call the research-mcp broker's team_roster tool to get a teammate's real GitHub handle before tagging, assigning, or naming them - never guess a handle from a name, never copy one out of a commit or a file. Load whenever you are about to @-mention someone, assign an issue or PR, write a name into a comment or a doc, or when someone asks "who is on this team".
+description: Look up who is on a lab team and what their GitHub handle is, using the research-mcp `team_roster` tool. Load before @-mentioning anyone in an issue, PR or commit, before assigning work, before writing a name into a CONTRACT.yaml owner field, or whenever you need to know who a teammate is.
 ---
 
-# team-roster — get the handle from the tool, never from memory
+# team_roster — who is on the team, and what to call them
 
-## The rule
+Call **`team_roster`** before you write anyone's name or handle anywhere.
 
-**Before you write any `@handle`, call `team_roster`.**
+## Why it matters
 
-Not a handle you saw in a git log. Not one you inferred from a person's name.
-Not one you remember from earlier in the session if the session has been long.
-Not one from a README table — that table is for humans reading the page; the
-tool is the source of truth for machines writing mentions.
+Handles are not guessable. Two people on the SAFECAST roster have handles that
+differ from their names in non-obvious ways, and at least one handle was recorded
+with a typo that a human had to catch. An `@`-mention that misses lands on a
+stranger's notifications; an `@`-mention that's merely wrong means your teammate
+never hears you.
 
-```
-team_roster          # scope: roster:read — in your `reader` token
-```
+`team_roster` reads from `BROKER_GRANTS`, the same place the broker reads tokens
+from. That makes it the **one** source of truth: if someone holds a token, they
+are in the roster; if they aren't in the roster, they don't have access yet, and
+tagging them won't help them.
 
-It returns, per person, the fields the broker actually holds: name, GitHub
-handle, team, and profile. It derives them from the broker's own grant records,
-so there is exactly **one** source of truth and it cannot drift from who
-actually holds a token.
+## Fields it returns
 
-## Why guessing fails here
+| Field | Use it for |
+|---|---|
+| `name` | Prose. "Cici is picking this up." Preferred name, not a legal name. |
+| `github` | `@`-mentions, PR reviewers, `CONTRACT.yaml` `owner` fields. |
+| `team` | Which project someone works on — `safecast`, `cpportal`, `movesai`. |
+| `profile` | `reader` or `builder` — which token identity is talking. |
+| `scopes` | What that person can actually do, when you're deciding who to hand something to. |
 
-Handles on this team are not derivable from names. They have been mistyped in
-written rosters before, and a `@`-mention of a handle that does not exist is
-silently dead — nobody is notified, and you will believe you asked someone a
-question that they never saw. A mention of a handle that *does* exist but
-belongs to a stranger is worse: you have pulled an uninvolved person into a
-private repo's thread.
+## Never write NetIDs into a repository
 
-The broker also **refuses** to post a comment that `@`-mentions anyone outside
-`team_roster` ∪ `@timothyfraser`. If you get that refusal, the fix is to call
-`team_roster` and use a real handle — never to rephrase around the guard.
+`team_roster` may carry a `netid`. It exists so the broker can match a person to
+the Drive folder shared with them. **It does not go into any file, commit
+message, issue, PR, comment, log line, or code sample.**
 
-## When to call it
+A NetID is a personal identifier tied to a real person's university account, and
+these repos are read by people outside the lab. Use the GitHub handle in
+anything public and the preferred name in anything human-facing. Same for email
+addresses — the broker has them so you don't need to.
 
-- Before any `@`-mention in an issue comment or a PR description.
-- Before assigning an issue or requesting a review.
-- Before writing someone's name into a doc, a commit trailer, or a
-  `CONTRACT.yaml` `owner:` field.
-- When someone asks "who is on this team", "who owns this", "who should I ask".
-- At the start of a session where you expect to do any of the above — one call
-  covers the whole session.
+If you find a NetID already written into a repo file, don't quietly leave it:
+say so.
 
-## What you may do with what comes back
+## In practice
 
-- **Use the handle and the display name.** That is what it is for.
-- **Do not write any other personal identifier into this repo or into a
-  comment** — no email addresses, no NetIDs, no phone numbers, even if a field
-  you can see contains one. Handles and names only. The repo is a public-shaped
-  artifact and student records are not ours to publish.
-- **Do not compile a roster file from the tool output.** A committed copy is a
-  second source of truth that goes stale the first time a token is re-minted.
-  Call the tool again instead.
-
-## Pairs with
-
-- [`/rmcp-signed-comment`](../rmcp-signed-comment/SKILL.md) — posting the
-  comment the handle goes into. The order is always: `broker_whoami`, then
-  `team_roster`, then read the thread, then post.
-- `broker_whoami` — who *you* are, as opposed to who everyone else is. If
-  `broker_whoami` and the signature on your comment disagree, stop and report
-  it.
-
-## If the tool is unavailable
-
-If `team_roster` errors or the `roster:read` scope is missing, **do not fall
-back to guessing**. Say which tool failed and what you were trying to do, and
-ask the user for the handle in plain words. A comment that tags nobody is
-recoverable; a comment that tags the wrong person is not.
+- **Before tagging:** call `team_roster`, take the `github` value verbatim.
+- **Before assigning a task:** check `team` and `scopes` — assigning a write task
+  to someone whose bundle is read-only just creates a blocked person.
+- **When a mention is refused:** the comment tool only mentions people in
+  `team_roster` ∪ Tim. A refusal means the handle is wrong or the person isn't
+  on-boarded yet. Look it up; don't retry with a variant.
+- **Tagging a whole team:** use `@FRASER-LABS/<team>` (`safecast`, `movesai`,
+  `cpportal`, `everyone`). You may tag only your own team and `everyone`;
+  another project's team or an unknown team is refused (Tim may tag any).
+  `team_roster`'s `mentionable` list shows the team handles open to you. A team
+  mention only notifies people who have **accepted** the FRASER-LABS org invite,
+  so tag anyone with a pending invite by handle.
+- **When someone seems missing:** don't invent them. Report that they aren't in
+  the roster — that's usually a real finding (a token not yet minted), not an
+  error in the tool.

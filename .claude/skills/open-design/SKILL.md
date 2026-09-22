@@ -3,6 +3,9 @@ name: open-design
 description: How this team works with Open Design (nexu-io/open-design), the local design app Tim uses to build the SAFECAST design system. Load when someone mentions Open Design, "OD", the design system, DESIGN.md, design tokens, colors_and_type.css, the ui_kits prototype, or asks to change how the Safecast map looks; and before editing anything under design/.
 ---
 
+
+> **Superseded 2026-09-19.** The canonical Open Design skills now live in [FRASER-LABS/design](https://github.com/FRASER-LABS/design/tree/main/skills) and are copied here: `od-setup`, `od-library`, `od-design-loop`, `od-phone-tweaks`, `od-handoff`. The folder rules below (design/ vs app/ vs slides/) still hold.
+
 # Open Design, and where design work lives
 
 ## Three folders, three jobs

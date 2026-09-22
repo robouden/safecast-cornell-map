@@ -25,7 +25,11 @@ restate it here and do not let the two drift.
 Endpoint: `https://connect.systems-apps.com/research-mcp/mcp`
 Headers: `Authorization: Key <connect key>` and `X-Broker-Key: brk_…`
 
-Keep all three in a `.env` next to the client config, with `.env` in `.gitignore`.
+Keep all three in `.env` at the repo root (`CONNECT_API_KEY`, `RESEARCH_MCP_READER_TOKEN`,
+`RESEARCH_MCP_BUILDER_TOKEN`), with `.env` in `.gitignore`. **Claude Code does not read
+`.env`**: `${VAR}` in `.mcp.json` expands only from exported environment variables, so a
+`${VAR}` header with the value only in `.env` reaches Connect literally → 401 "Invalid API
+key". That is why this repo uses a `headersHelper` instead.
 **Never** print, echo, log or commit a token; never put one in an issue, a commit message
 or a message you draft. If you are ever about to, stop and say so instead.
 
@@ -34,7 +38,11 @@ or a message you draft. If you are ever about to, stop and say so instead.
 Always two entries: `research-mcp-reader` and `research-mcp-builder`.
 
 **Claude Code — project `.mcp.json` (recommended in a repo; copy `.mcp.example.json`).**
-`${VAR}` expands in URLs and headers; `"type"` is required or the entry is skipped.
+`headersHelper` runs `scripts/mcp-headers.mjs` (Node, no dependencies) from the project
+directory; it reads the repo-root `.env` (real environment variables win) and prints the two
+headers as JSON. `"type"` is required or the entry is skipped. The helper only runs in a
+**trusted** folder: after copying, restart Claude Code and accept the folder-trust prompt once.
+If a value is missing the helper exits non-zero naming the missing variable (never a value).
 
 ```json
 {
@@ -42,22 +50,18 @@ Always two entries: `research-mcp-reader` and `research-mcp-builder`.
     "research-mcp-reader": {
       "type": "http",
       "url": "https://connect.systems-apps.com/research-mcp/mcp",
-      "headers": {
-        "Authorization": "Key ${CONNECT_API_KEY}",
-        "X-Broker-Key": "${RESEARCH_MCP_READER_TOKEN}"
-      }
+      "headersHelper": "node scripts/mcp-headers.mjs reader"
     },
     "research-mcp-builder": {
       "type": "http",
       "url": "https://connect.systems-apps.com/research-mcp/mcp",
-      "headers": {
-        "Authorization": "Key ${CONNECT_API_KEY}",
-        "X-Broker-Key": "${RESEARCH_MCP_BUILDER_TOKEN}"
-      }
+      "headersHelper": "node scripts/mcp-headers.mjs builder"
     }
   }
 }
 ```
+
+Check the helper without printing secrets: `node scripts/mcp-headers.mjs reader | node -e "let s='';process.stdin.on('data',d=>s+=d).on('end',()=>console.log(Object.keys(JSON.parse(s))))"`.
 
 **Claude Code — one-off, local scope only:**
 
@@ -150,6 +154,7 @@ capabilities. A short tool list is correct — the caller only sees what their s
 
 | Symptom | Means | Who fixes it |
 |---|---|---|
+| `401` "Invalid API key" with a key you know is valid | the literal `${CONNECT_API_KEY}` was sent: a `${VAR}` header whose value is only in `.env` (Claude Code doesn't read `.env`) | switch to the `headersHelper` template in `.mcp.example.json`, restart, accept folder trust |
 | `401 Unauthorized` from `connect.systems-apps.com` | Connect's door: bad/expired API key, or the person is not in their Connect group (CPPORTAL / MOVESAI / SAFECAST) | re-mint the key; still 401 → **tell Tim**, it's a group membership step |
 | `broker_whoami` → `unknown`, or empty scopes | Connect let them in; the broker does not recognise the `brk_…` token (unregistered or rotated) | **tell Tim** — there is no other way in |
 | expected tool missing | reader token on a write tool, or that scope isn't granted | switch to builder; if still missing, open an issue `scope request: <scope>` with what for and for how long |

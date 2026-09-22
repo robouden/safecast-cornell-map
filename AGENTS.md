@@ -178,3 +178,9 @@ disjoint `owns:` lists. Charter template and the rest:
 - Mark every placeholder with `// FAKE DATA` / `# FAKE DATA`. A fabricated
   radiation reading is the worst bug this project can ship.
 - Attribute Safecast (CC0) wherever a measurement is displayed or exported.
+
+## Open Design
+
+Design work uses Open Design. Read `.claude/skills/od-design-loop/SKILL.md` first; setup is `od-setup`, the shared lab library is `od-library`, phone tweak panels are `od-phone-tweaks`, and design -> app handoff is `od-handoff`. Canonical copies: https://github.com/FRASER-LABS/design/tree/main/skills
+
+Docs follow the lab convention: README for people, docs = human section, then --- and For agents. See https://github.com/FRASER-LABS/team/blob/main/CONVENTIONS.md

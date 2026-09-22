@@ -76,10 +76,28 @@ Google Drive folder shared to you alone. They are not in this repo, not in any
 issue, and not in any chat. If you lose one, tell Tim and he revokes and
 re-mints it — that is routine, not a problem.
 
-**Where the tokens go:** in the MCP config file your harness reads —
-`.mcp.json` (Claude Code), `.cursor/mcp.json` (Cursor), or `.codex/config.toml`
-(Codex). **Every one of those filled-in files is gitignored.** Copy the
-`*.template` next to it and fill in your own value.
+**Your Connect API key:** you also need your **own viewer API key** for Posit
+Connect — it is the door the broker sits behind. Mint it yourself at
+<https://connect.systems-apps.com> → avatar → API Keys → New API Key (shown
+once). Never paste it into a chat.
+
+**Where the tokens go (Claude Code):** copy `.mcp.example.json` to `.mcp.json`
+and put the three values in `.env` **at the repo root** (not `app/.env`):
+
+```
+CONNECT_API_KEY=...
+RESEARCH_MCP_READER_TOKEN=brk_...
+RESEARCH_MCP_BUILDER_TOKEN=brk_...
+```
+
+`.mcp.json` runs `node scripts/mcp-headers.mjs` as a `headersHelper`, which
+reads `.env` and sends the headers. Claude Code itself does **not** read `.env`
+(a `${VAR}` in `.mcp.json` only sees exported shell variables), so do not go
+back to `${VAR}` headers. Restart Claude Code and accept the folder-trust prompt
+once — the helper only runs in a trusted folder. Cursor (`.cursor/mcp.json`)
+and Codex (`.codex/config.toml`) read environment variables; see the
+research-mcp-setup skill. **Every filled-in config file and `.env` is
+gitignored.**
 
 **Smoke test.** In your agent, first call of every session:
 
@@ -97,8 +115,10 @@ up — fix that before anything else. If it names someone else, stop and tell Ti
   security boundary).
 - `.env` and `.env.*` are gitignored, with `!.env.example` as the one exception.
   **Do not remove those lines from [`../.gitignore`](../.gitignore).**
-- A database password, a service-role key, or a Connect API key never touches
-  your laptop at all. You do not need one. The broker holds them.
+- A database password or a service-role key never touches your laptop at all.
+  You do not need one. The broker holds them. The only secrets on your laptop
+  are your own Connect viewer API key and your two broker tokens, in the
+  repo-root `.env` (see section 2).
 - If you ever see something secret-looking in `git status` or in a diff: stop,
   do not commit, tell Tim.
 

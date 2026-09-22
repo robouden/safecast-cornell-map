@@ -1,5 +1,7 @@
 # Safecast Map + Dashboard Revamp
 
+[![deploy: web](https://github.com/FRASER-LABS/safecast/actions/workflows/deploy-app-react.yml/badge.svg?branch=main)](https://github.com/FRASER-LABS/safecast/actions/workflows/deploy-app-react.yml) [![deploy: api](https://github.com/FRASER-LABS/safecast/actions/workflows/deploy-api-plumber.yml/badge.svg?branch=main)](https://github.com/FRASER-LABS/safecast/actions/workflows/deploy-api-plumber.yml) ![tier: production](https://img.shields.io/badge/tier-production-2ea44f) [![Fraser Labs](https://img.shields.io/badge/Fraser_Labs-org-B31B1B?logo=github)](https://github.com/FRASER-LABS)
+
 A public map and dashboard for [Safecast](https://safecast.org) radiation
 measurements, built by a Cornell MEng team in the Urban Systems Lab. Safecast
 volunteers drive, walk and fly bGeigie detectors around the world and publish

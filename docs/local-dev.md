@@ -85,9 +85,13 @@ Rules:
 - `VITE_*` values are baked into the bundle at **build time**. Change one and
   you must rebuild.
 - Only **publishable** values ever go in `.env` — a Supabase publishable key is
-  public by design because RLS is the security boundary. A service-role key, a
-  database password, or a Connect API key **never** goes in a file on your
-  laptop, in this repo, or in a chat message.
+  public by design because RLS is the security boundary. A service-role key or
+  a database password **never** goes in a file on your laptop, in this repo, or
+  in a chat message. The exception is the broker connection: your own Connect
+  viewer API key (`CONNECT_API_KEY`, minted at connect.systems-apps.com →
+  avatar → API Keys) and your broker tokens go in the gitignored `.env` at the
+  **repo root** (not `app/.env`), read by `scripts/mcp-headers.mjs`. Never
+  paste them into a chat message.
 - `.env` and `.env.*` are in [`../.gitignore`](../.gitignore) (with
   `!.env.example` excepted). Do not remove those lines. If you ever see a real
   secret in `git status`, stop and tell Tim before doing anything else.
