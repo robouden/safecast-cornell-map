@@ -1,8 +1,15 @@
-// app.jsx — the whole Safecast starter SPA: a title, a placeholder panel for
-// the map + dashboard revamp, and a live /health tile for the Plumber API.
-import React, { useEffect, useState } from 'react';
+// app.jsx — the Safecast SPA: Measurement Insights (T-009) over the T-008
+// slice, plus the starter's /health and Supabase status tiles.
+import React, { Suspense, lazy, useEffect, useState } from 'react';
 import { API_BASE, apiUrl, getHealth } from './modules/lib/api.js';
 import { supabaseConfigStatus } from './modules/lib/supabase.js';
+import InsightsPage from './modules/insights/InsightsPage.jsx';
+import './modules/insights/insights.css';
+import './modules/archive/archive.css';
+
+// #historical renders the historical hexagon map (T-042); lazy, so the map code stays out of the main chunk.
+const HistoricalMapPage = lazy(() => import('./modules/archive/HistoricalMapPage.jsx'));
+const isHistoricalHash = () => (globalThis.location?.hash ?? '').startsWith('#historical');
 
 function HealthTile() {
   const [state, setState] = useState({ phase: 'loading' });
@@ -61,34 +68,33 @@ function SupabaseTile() {
 }
 
 export default function App() {
+  const [historical, setHistorical] = useState(isHistoricalHash);
+  useEffect(() => {
+    const onHash = () => setHistorical(isHistoricalHash());
+    window.addEventListener('hashchange', onHash);
+    return () => window.removeEventListener('hashchange', onHash);
+  }, []);
+  if (historical) {
+    return <Suspense fallback={null}><HistoricalMapPage /></Suspense>;
+  }
   return (
-    <main>
-      <style>{`
-        :root { color-scheme: light dark; }
-        main { font: 15px/1.5 system-ui, sans-serif; margin: 0 auto; max-width: 46rem; padding: 2rem 1rem; }
-        h1 { font-size: 1.6rem; margin-bottom: 0.25rem; }
-        .tile { border: 1px solid rgba(128,128,128,.4); border-radius: 8px; margin: 1rem 0; padding: 1rem; }
-        .placeholder { border-style: dashed; }
-        .muted { color: rgba(128,128,128,1); font-size: .85rem; }
-        .good { color: #157f3b; } .bad { color: #b3261e; }
-        dl { display: grid; grid-template-columns: 8rem 1fr; gap: .25rem 1rem; margin: 0; }
-        dt { font-weight: 600; } dd { margin: 0; }
-        code { font-size: .85em; }
-      `}</style>
-
-      <h1>Safecast</h1>
-      <p className="muted">Starter SPA · API base <code>{API_BASE}</code></p>
-
-      <section className="tile placeholder" aria-labelledby="revamp-heading">
-        <h2 id="revamp-heading">Safecast Map + Dashboard Revamp</h2>
-        <p>
-          Placeholder. The map and dashboard land here once the data layer is
-          wired; this starter exists to prove the deploy path end to end first.
-        </p>
-      </section>
-
-      <HealthTile />
-      <SupabaseTile />
-    </main>
+    <>
+      <InsightsPage />
+      <main className="status">
+        <style>{`
+          .status { margin: 0 auto; max-width: 46rem; padding: 0 1rem 2rem; }
+          .tile { border: 1px solid var(--border); border-radius: 8px; margin: 1rem 0; padding: 1rem; background: var(--surface); }
+          .tile h2 { font-size: 1rem; margin: 0 0 .25rem; }
+          .muted { color: var(--muted); font-size: .85rem; }
+          .good { color: #157f3b; } .bad { color: var(--danger); }
+          .tile dl { display: grid; grid-template-columns: 8rem 1fr; gap: .25rem 1rem; margin: 0; }
+          .tile dt { font-weight: 600; } .tile dd { margin: 0; }
+          code { font-size: .85em; }
+        `}</style>
+        <p className="muted">Service status · API base <code>{API_BASE}</code></p>
+        <HealthTile />
+        <SupabaseTile />
+      </main>
+    </>
   );
 }

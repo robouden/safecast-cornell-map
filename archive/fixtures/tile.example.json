@@ -1,0 +1,25 @@
+{
+  "_note": "FAKE DATA: every value in this file is invented to illustrate the tiles/h3/v1 shape (archive-spec.md section 5). Not a Safecast measurement. Path it would live at: tiles/h3/v1/b20261101T030000Z/r8/all/842e2b9ffffffff.json",
+  "schema": "tiles/h3/v1",
+  "res": 8,
+  "window": "all",
+  "parent": "842e2b9ffffffff",
+  "built_at": "2026-11-01T03:12:44Z",
+  "run_id": "20261101T030000Z",
+  "manifest_run_id": "20261101T020000Z",
+  "derived": true,
+  "credit": "Safecast (CC0)",
+  "credit_url": "https://safecast.org",
+  "note": "Statistics of raw readings in their native unit; not converted; not raw Safecast readings.",
+  "records": [
+    {"h3": "882e2b9765fffff", "unit": "cpm", "n": 1234, "n_devices": 3, "n_device_null": 1100,
+     "mean": 412.5, "p50": 380.0, "p95": 820.0, "min": 41.0, "max": 2950.0,
+     "last_captured_at": "2026-09-30T11:04:02Z"},
+    {"h3": "882e2b9765fffff", "unit": "usv", "n": 12, "n_devices": 1, "n_device_null": 0,
+     "mean": 0.84, "p50": 0.8, "p95": 1.31, "min": 0.42, "max": 1.4,
+     "last_captured_at": "2025-03-11T05:46:00Z"},
+    {"h3": "882e2b9093fffff", "unit": "cpm", "n": 87, "n_devices": 0, "n_device_null": 87,
+     "mean": 96.2, "p50": 90.0, "p95": 150.0, "min": 33.0, "max": 201.0,
+     "last_captured_at": "2019-07-02T08:30:15Z"}
+  ]
+}

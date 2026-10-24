@@ -1,6 +1,8 @@
 # ── Node / the SPA ───────────────────────────────────────────────────────────
 node_modules/
 dist/
+dist-embed/
+dist-preview-local/
 .vite/
 *.tsbuildinfo
 npm-debug.log*
@@ -10,6 +12,7 @@ yarn-error.log*
 .env
 .env.*
 !.env.example
+.Renviron
 *.pem
 *.key
 # Filled-in MCP client configs hold personal broker tokens.

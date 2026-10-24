@@ -17,6 +17,8 @@ This repo hosts on **Posit Connect**, not Vercel. Deploy skills are
 [`/connect-actions-deploy`](.claude/skills/connect-actions-deploy/SKILL.md), and
 [`/posit-dlc`](.claude/skills/posit-dlc/SKILL.md).
 
+Hexagon (H3) maps: [`/hexagon-maps`](.claude/skills/hexagon-maps/SKILL.md).
+
 ## Mission
 
 Build and maintain the Safecast map + dashboard as a working product:
@@ -111,12 +113,13 @@ green GitHub Actions run means "Connect accepted the bundle" — nothing more.
 | Path | Rules |
 |---|---|
 | `design/` | The **design system** (rules in `design/DESIGN.md`, tokens in `design/colors_and_type.css`, preview cards, UI-kit prototype, logos). Built in Open Design and exported here; `app/` follows it, it never deploys. Read `.claude/skills/safecast-design-system/SKILL.md` before building a screen and `.claude/skills/open-design/SKILL.md` before changing it. Slides will get their own `slides/`. |
-| `app/modules/` | Functional components + hooks. Supabase/API access goes through a `lib/` module, never inline in a component. |
+| `app/modules/` | Functional components + hooks. Supabase/API access goes through a `lib/` module, never inline in a component. A UI deliverable is a feature folder `app/modules/<feature>/` + `app/modules/lib/<feature>.js` + tests in `app/tests/`; HTML under `docs/` is a sketch, never a deliverable (CI fails a PR that adds one). |
+| `docs/data-registry.md` | The one list of tables, bucket prefixes, routes and Connect items. Create nothing that is not listed; add the row in the same PR (CONTRACT rule 11). |
 | `app/` env | `VITE_*` values are baked at **build time**. Local overrides go in a gitignored `app/.env`; the committed file is `app/.env.example`. |
 | `api/R/*.R` | Plain tidyverse-first functions, **no plumber imports**. This is what gets unit-tested. |
 | `api/plumber.R` | Thin routes that source `R/`. No business logic here. |
 | `supabase/migrations/` | One migration per change, additive and reversible. A new table gets `ENABLE ROW LEVEL SECURITY` and its policies **in the same file**. |
-| `docs/` | [architecture](docs/architecture.md) · [local-dev](docs/local-dev.md) · [onboarding](docs/onboarding.md) |
+| `docs/` | [architecture](docs/architecture.md) · [local-dev](docs/local-dev.md) · [onboarding](docs/onboarding.md) · [broker-postgres-load](docs/broker-postgres-load.md) |
 | `old/` | Retired material. Move, don't delete. |
 
 ## When changing DB schema
@@ -126,7 +129,8 @@ green GitHub Actions run means "Connect accepted the bundle" — nothing more.
 2. One migration file per change; additive and reversible where possible.
 3. New table ⇒ RLS enabled + policies in the same migration. No exceptions.
 4. Apply with the `builder` token via `safecast_ddl`, then re-read to confirm,
-   then check the Supabase advisors.
+   then check the Supabase advisors. `safecast_ddl` takes one statement per
+   call; see [docs/broker-postgres-load.md](docs/broker-postgres-load.md).
 5. Commit the migration file. A schema change applied to the database but not
    committed as a migration did not happen.
 
@@ -145,8 +149,11 @@ a different one without reading why that one is the way it is.
   commit subject.
 - **Branch from `dev`, PR to `dev`.** Never `main` (see above).
 - **Commit subject = what changed and why it matters**, not `fix: update files`.
-- **Check the CONTRACT task in the same commit as the work** — `status: done`
-  plus a one-line `result`.
+- **Check the CONTRACT task in the same commit as the work** —
+  `status: pending_review` plus a one-line `result`. Only a human sets
+  `status: done`, with `reviewed_by` (CONTRACT rule 10).
+- **A hook or CI denial is a finding** to report, never to route around (rule 12).
+- **Read the newest `docs/HANDOFF-*.md` at session start; update it at the end.**
 - **CONTRACT.yaml contention:** append your block, never rewrite someone
   else's region. Quote any YAML string containing a colon.
 - If siblings share a worktree, pull with merge (`git pull --no-rebase`), not

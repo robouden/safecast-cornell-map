@@ -1,0 +1,19 @@
+/* insights-embed.css — extra rules for Measurement Insights when it is mounted
+ * inside the HTML prototype (insights-embed.jsx), in a shadow root next to
+ * insights.css.
+ *
+ * Inside the shadow root, insights.css's :root and body rules match nothing,
+ * so colours, spacing and type come from the prototype's own tokens (which
+ * inherit into the shadow root and follow its Light / Dark / Colour-safe
+ * modes). The prototype defines every token insights.css uses except the five
+ * below; these are mid-tone fallbacks that read on light and dark backgrounds.
+ */
+:host {
+  display: block;
+  --text-2xl: var(--text-xl, 1.5rem);
+  --warning: #e69500; --warning-bg: rgba(230, 149, 0, 0.14);
+  --danger: #d0453a; --danger-bg: rgba(208, 69, 58, 0.14);
+}
+/* The prototype's <main class="insights"> already sets the page width and
+   padding. */
+.insights { max-width: none; padding: 0; }

@@ -89,6 +89,12 @@ Supabase or to the Plumber API, nothing in between.
 | Plumber API | `api/` | Posit Connect (R process) | `/safecast-dev-api/` | `/safecast-api/` |
 | Data | `supabase/` | Supabase cloud, project `SAFECAST` | one project, both tiers | one project, both tiers |
 
+The static content root serves the complete interface (Stations, Explore Map,
+Measurement Insights, Download CSV) without a redirect. `prototype/` retains
+that same interface for existing links; `insights/` retains the standalone
+React Insights page. Both interfaces reuse the same Insights component and
+API contract. This entrypoint change does not change any tab's data source.
+
 All Connect URLs are under `https://connect.systems-apps.com`.
 
 - The SPA is **static** — Vite builds `app/dist/`, Connect serves it. `VITE_*`
@@ -102,16 +108,74 @@ All Connect URLs are under `https://connect.systems-apps.com`.
   isolation between tiers is at the Connect content level, not the data level.
   If that stops being acceptable, it is a SPEC change, not a workaround.
 
-## 4. Data model — **PROPOSAL, to be ratified by the team in week 1 (T-003)**
+## 4. Data model (DRAFT for ratification at T-003)
+
+`ratified_by: (pending: Cici, Kelan, Suprita, Tim at the T-003 meeting)`
+
+> Drafted 2026-10-22 under T-020 from Tim's rulings D1 and rule 11 in
+> [the historical-data plan §5 and §9](docs/historical/PLAN-2026-10-22-historical-data.md).
+> D2 below is a **proposal** for the meeting, not a decision.
 
 A three-tier model: raw is never edited, canonical is what the app reads, and
-aggregates are what make the map fast.
+aggregates are what make the map fast. The tiers stay; where each tier lives is
+now decided per D1 (hybrid storage).
 
-| Tier | Table (proposed) | Contents | Written by |
+| Tier | Where it lives | Contents | Written by |
 |---|---|---|---|
-| **1 — raw** | `raw_measurements` | Upstream rows, columns as landed, `md5sum` unique, plus `ingested_at` and `source` (`api` / `csv` / `s3`). Append-only. | the ingest job only |
-| **2 — canonical** | `measurements` | One typed, validated, deduplicated row per real measurement: `id`, `captured_at timestamptz`, `lat`, `lon`, `value numeric`, `unit`, `device_id`, `height`, `surface`, `radiation`, `location_name`, `md5sum`, `raw_id`. Bad coordinates and unparseable times are rejected here, with the reason recorded. | a transform from tier 1 |
-| **3 — aggregate** | `tiles_<zoom>` / `measurement_stats` | Pre-computed spatial bins and dashboard summaries: cell, time bucket, unit, count, mean, min, max, p95. This is what the map and dashboard actually query. | a refresh job from tier 2 |
+| **1 — raw** | Storage: `archive/v1/year=YYYY/*.parquet` (GeoParquet by capture year) | Upstream archive rows, columns as landed, `row_key` unique (`md5sum` when valid, else a documented surrogate, flagged; `md5sum` stays nullable and is never fabricated), plus upload time and source. Rows with impossible times or coordinates go to `archive/v1/quarantine/` with a reason. Append-only; a correction is a new file. Layout: [archive-spec](docs/historical/archive-spec.md). | the archive job only |
+| **2 — canonical** | Postgres: recent data (last ~90 days, REST captures) in a typed, validated table; history read from the tier-1 Parquet by the archive job | One typed row per real measurement: capture time, coordinates, value, unit as published, device id, provenance id. Bad coordinates and unparseable times are rejected with the reason recorded. | REST import; the archive job |
+| **3 — aggregate** | Postgres real tables (`h3_agg_coarse`) **and** static objects in Storage (`tiles/h3/v1/`, `tiles/pmtiles/v1/`) | Per-unit H3 cell summaries (count, devices, mean, p50, p95, min, max, last capture) and per-unit street-level PMTiles. Labelled `derived`. | a refresh job from tiers 1-2 |
+
+Source namespaces `safecast_csv` (the daily archive) and `safecast_rest` (REST captures) are never merged or deduplicated against each other.
+
+Dose-rate units are normalised to `usv` in tiles and statistics only: `microsievert`, `uSv/h`, `usv/hr`, `uSv/hr` map to `usv`; `nSv/h` becomes `usv` / 1000 (labelled derived); bare `uSv` (a dose, not a rate) is excluded; the archive keeps the original spelling (decision D8).
+
+The earlier proposal's table names (`raw_measurements`, `measurements`,
+`tiles_<zoom>`, `measurement_stats`) are not created. The concrete objects in
+use, their owners and their status are listed in
+**[docs/data-registry.md](docs/data-registry.md), which is authoritative.**
+
+**Decided answers to the three open questions** (each written here, as the
+section requires):
+
+- **PostGIS: yes.** It is installed (3.3.7) and already used: `map_observations`
+  carries a generated `geometry(Point,4326)` column. Reason: bounding-box and
+  radius queries on recent data need a spatial index, and the extension costs
+  nothing extra on Supabase.
+- **Tier 3 is real tables plus static objects in Storage, not materialized
+  views.** Reason: aggregates are rebuilt by a job that also writes Storage
+  objects, so the job owns the refresh; a materialized view would put a
+  270 M-row refresh inside Postgres, which the archive does not live in.
+- **Unit conversion happens at read time and is labelled derived.** No stored
+  converted column. The cpm-per-µSv/h factor comes from
+  `public.conversion_factors`, and every converted value is returned with the
+  factor and its source (repo, path and line, `confirmed_by`). Never a hidden
+  constant in code. Reason: Safecast's own code disagrees on the bGeigie factor
+  (330, 334, 350) and no factor is confirmed by Safecast yet.
+
+**Hybrid storage (D1).** The browser reads static objects by zoom; Postgres
+stays small. From the [plan §5](docs/historical/PLAN-2026-10-22-historical-data.md):
+
+| Zoom (web Mercator) | Layer | Object | Store |
+|---|---|---|---|
+| 0–4 world | H3 res 2 | `tiles/h3/v1/r2/all.json` | Storage, public read |
+| 5–7 national | H3 res 4 | `tiles/h3/v1/r4/{r0 parent}.json` | Storage |
+| 8–10 prefecture | H3 res 6 | `tiles/h3/v1/r6/{r2 parent}.json` | Storage |
+| 11–12 city | H3 res 8 | `tiles/h3/v1/r8/{r4 parent}.json` | Storage |
+| 13+ street | individual readings, one point per row, per unit | `tiles/pmtiles/v1/{unit}.pmtiles` | Storage, range requests |
+| any, "recent" overlay | last ~90 days of REST data | `GET /map/measurements` | Postgres |
+
+**D2, one table, one API: a proposal for the T-003 meeting, not yet decided.** `map_observations`
+becomes the recent-data table; `measurements_slice` retires to `old/` once
+Insights reads `GET /map/measurements`; Suprita's per-device summaries move to
+Postgres behind Plumber; the FastAPI Connect item retires. If the team agrees,
+each step is executed later by that object's own owner, never by an archive task.
+
+**Create, never clobber (CONTRACT rule 11).** A task may create a table, column,
+bucket prefix, route or Connect item only if its row is in
+[docs/data-registry.md](docs/data-registry.md) first. It never `ALTER`s, `DROP`s,
+`TRUNCATE`s, `DELETE`s from or `UPDATE`s an object outside its own `owns:`. A
+live change applied before its PR is reviewed is recorded as a deviation.
 
 Rules that come with the model:
 
@@ -125,21 +189,34 @@ Rules that come with the model:
 6. Row counts, bin sizes, and zoom levels are deliberately **unspecified here**
    — they get measured against real data, then written down (`T-006`).
 
-Open questions for the ratification conversation: PostGIS or plain
-`lat`/`lon` + B-tree? Materialized views or real tables for tier 3? Do we store
-a converted µSv/h column, or convert at read time? Whichever way the team goes,
-**the answer is written into this section** and that is the decision.
+## 5. Ingest (DRAFT for ratification at T-003, with §4)
 
-## 5. Ingest — **PROPOSAL, to be ratified with §4**
+Detail, sizes and the mechanism for each step: [plan §5a](docs/historical/PLAN-2026-10-22-historical-data.md).
 
-1. **Backfill** once from the bulk CSV or the S3 Open Data bucket into tier 1.
-2. **Incremental** pulls from the REST API for recent readings, on a schedule.
-3. Every ingest run is idempotent (`md5sum`) and records what it did: source,
-   window, rows seen, rows inserted, rows rejected and why.
-4. Ingest writes **only** tier 1. Promotion to tier 2 and refresh of tier 3 are
-   separate, separately re-runnable steps.
-5. Ingest runs through the broker's write tools or as a Connect job — never
-   from a laptop holding a database password.
+1. **Initial load, range-chunked.** The archive CSV (~33.8 GB) is read once, in
+   HTTP range-request chunks (~1 GB), each converted to Parquet, uploaded and
+   deleted before the next; progress is recorded in `ingest_runs` so a killed
+   run resumes at the next chunk.
+2. **Refresh reads only the head of the file.** The export is ordered by upload
+   time, newest first; a refresh reads from byte 0 until a row is older than the
+   last run's upload-time watermark. A conditional GET skips the run when
+   upstream did not rebuild. No scheduled job re-reads the whole file.
+3. **Bounded on Connect.** The job runs as a Connect job that shares the server
+   with other apps: DuckDB `memory_limit` at most 1 GB, two threads, temp files on
+   scratch, and a free-disk check before every chunk that stops cleanly if
+   space is under twice the chunk size. If Connect cannot bound the job, the
+   initial load runs on a machine Tim chooses and only the refresh runs there.
+4. **Idempotent by identity.** Archive rows dedupe on `md5sum`; REST captures
+   dedupe on the Safecast measurement `id`. Re-running any step changes nothing.
+5. **REST and archive identities are never merged.** They live in separate
+   namespaces (as `map_observations.source_namespace` already does) until a
+   reconciliation rule is written here.
+6. **Every run records what it did** in `ingest_runs`: source, window, rows
+   seen, inserted, rejected and why.
+7. Ingest writes **only** tier 1 (archive) or the recent tier-2 table; tier-3
+   refresh is a separate, re-runnable step. Ingest runs through the broker's
+   write tools or as a Connect job, never from a laptop holding a database
+   password.
 
 ## 6. Plumber API contract — **PROPOSAL except `/health`**
 
@@ -149,6 +226,7 @@ a converted µSv/h column, or convert at read time? Whichever way the team goes,
 | `GET /tiles` | Aggregate bins for a bounding box + zoom + time window + unit | proposed |
 | `GET /stats` | Dashboard summaries for a filter set | proposed |
 | `GET /devices` | Distinct devices with coverage windows | proposed |
+| `GET /measurements` | Radiation readings in a bounding box (≤ 5°) + UTC date range (≤ 366 days, end exclusive), `limit` ≤ 5000. **One unit per response:** `unit` is `cpm` (default) or `usv`, returned as published, never converted; any other upstream unit (e.g. `status`, device status — not radiation) is `400 unsupported_unit`. Reads Supabase only; `503 supabase_unavailable`, never a file fallback. **T-008 limited development slice** over `public.measurements_slice` (one day, 10 km around 37.42, 141.03), not the archive. | implemented locally, **not applied to Supabase, not deployed** (T-008) |
 
 - `GET /health` returns 200 with a JSON body that names the API, its version,
   and whether its dependencies resolved. It is the only thing that proves a
@@ -158,6 +236,52 @@ a converted µSv/h column, or convert at read time? Whichever way the team goes,
 - Every route that takes a bounding box or a time window **validates and bounds
   it** — an unbounded query against the full archive is a bug, not a feature.
 - Errors are JSON with a machine-readable code and a human sentence.
+
+### 6.1 `GET /measurements` from Supabase Storage — **PROPOSAL, needs team ratification**
+
+> Drafted on `feature/d2-storage-source-Cici`, 2026-10-16. Cici approved local
+> development only; this section is **not ratified** until the team (and Tim,
+> for anything touching Storage policies) accepts it. Until then the database
+> source above is the contract and this is an opt-in development path.
+
+- **Source selection is explicit.** `MEASUREMENTS_SOURCE` is `supabase_db`
+  (the default when unset — the behavior above) or `supabase_storage`. Any
+  other value is `503 source_misconfigured`. Neither source falls back to the
+  other, to the Safecast API, or to a bundled file.
+- **What is read.** CSV objects in the private bucket `safecast` whose columns
+  are the Safecast REST API measurement record plus `ingested_at` and `source`
+  (realtime snapshots, written by a process outside this repo). The searched
+  scope is configured, never inferred from a request: either an explicit list
+  of verified object paths (`SUPABASE_STORAGE_OBJECTS`) or one prefix listed
+  with pagination (`SUPABASE_STORAGE_PREFIX`). Exactly one must be set.
+- **No date-based pruning.** Ingestion-date folders and the gap between
+  `captured_at` and `ingested_at` are not used to skip objects: one sample does
+  not prove a bound. Every object in scope is searched; the time filter is on
+  `captured_at` only.
+- **Bounded.** At most `SUPABASE_STORAGE_MAX_OBJECTS` objects (default 50,
+  hard cap 200), 10 MB per object, 100 MB per request, 20 list calls, and a
+  25 s request budget. A scope that exceeds a bound is `503
+  storage_scope_too_large`; a failed list or download is `503
+  storage_unavailable`. Partial results are never served.
+- **Same parameters, validation, bounds, unit rules and 8 output fields** as
+  the database source. `user_id` and every other column are dropped on read.
+- **Identity and duplicates.** `id` is Safecast's measurement id (the REST API
+  `id`; it equals `original_id` in the inspected snapshot). Rows with the same
+  `id` and identical output fields across objects are one measurement. Rows
+  with the same `id` but different fields are **conflicts**: none of the
+  variants is served, and the response lists them.
+- **Response changes for this source only:** `source = "supabase_storage"`,
+  `table = null`, a different `label`, and a new `coverage` object naming the
+  bucket, the searched objects, rows read / rejected / merged, conflicts, the
+  `captured_at` range present in scope, `complete_for_scope`, and the sentence
+  that results are limited to those objects. The database source's response
+  is unchanged. No React code consumed `/measurements` when this was drafted.
+- **Access requirement, unmet on 2026-10-16.** The API reads with the
+  publishable key (role `anon`). The bucket is private and `storage.objects`
+  has no policies, so `anon` can neither list nor download. Serving this
+  source needs a ratified `SELECT` policy on `storage.objects` for bucket
+  `safecast` (or a decision to use a different read path). That policy is a
+  security decision for the team and Tim, not part of this proposal's code.
 
 ## 7. Data and access invariants
 
@@ -209,3 +333,19 @@ and are never presented as raw Safecast readings.
 Do not volunteer these; adding one starts with a SPEC edit: user accounts and
 saved views, uploading your own measurements, real-time streaming, dose
 modeling or health advice, mobile apps, and any write path back to Safecast.
+
+## Explore Map development slice (T-012)
+
+Explore Map reads the same bounded `GET /measurements` Postgres slice as
+Measurement Insights: 2024-01-15 UTC, 10 km around 37.42, 141.03, CPM only.
+The full day is loaded once, with local six-hour filtering. Pan/zoom does not
+fetch other regions. No upstream or embedded-sample fallback is allowed.
+Values retain published CPM units; no generic dose conversion is applied.
+The UI discloses response truncation/unknown completeness and rejected rows.
+Empty and failed requests are distinct and retryable. Download CSV shares the
+map's loaded rows and scope. Stations retains its separate source. This is a
+historical slice, not a live feed or a completeness claim for the archive.
+
+The complete interface has one map-specific source note, visible only on the
+Explore Map tab. There is no top-right Data chip. Explicit layout rows reserve
+remaining height for the active page even when the note or navigation wraps.

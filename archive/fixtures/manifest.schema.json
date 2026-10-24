@@ -1,0 +1,111 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://safecast.org/schemas/archive/v1/manifest.schema.json",
+  "title": "Archive manifest, archive/v1 (docs/historical/archive-spec.md section 4)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "run_id", "run_mode", "loader_version", "started_at", "finished_at",
+               "source", "upload_watermark", "partitions", "quarantine", "counts", "totals",
+               "superseded", "derived"],
+  "properties": {
+    "_note": {"type": "string", "description": "Fixtures only: FAKE DATA marker."},
+    "schema": {"const": "archive/v1/manifest"},
+    "run_id": {"$ref": "#/$defs/run_id"},
+    "run_mode": {"enum": ["initial", "refresh", "compaction"]},
+    "loader_version": {"type": "string", "pattern": "^[0-9]+[.][0-9]+[.][0-9]+$"},
+    "started_at": {"$ref": "#/$defs/ts"},
+    "finished_at": {"$ref": "#/$defs/ts"},
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["url", "etag", "last_modified", "content_length", "namespace"],
+      "properties": {
+        "url": {"const": "https://api.safecast.org/system/measurements.csv"},
+        "etag": {"type": ["string", "null"]},
+        "last_modified": {"type": ["string", "null"]},
+        "content_length": {"type": "integer", "minimum": 0},
+        "namespace": {"const": "safecast_csv"}
+      }
+    },
+    "upload_watermark": {"$ref": "#/$defs/ts"},
+    "partitions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["partition", "objects"],
+        "properties": {
+          "partition": {"type": "string", "pattern": "^year=20[1-9][0-9]$"},
+          "objects": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/object"}}
+        }
+      }
+    },
+    "quarantine": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["objects", "counts"],
+      "properties": {
+        "objects": {"type": "array", "items": {"$ref": "#/$defs/object"}},
+        "counts": {
+          "type": "object",
+          "propertyNames": {"enum": ["wrong_field_count", "unparseable_captured_at", "unparseable_uploaded_at",
+                                     "unparseable_latlon", "unparseable_value", "missing_unit",
+                                     "captured_before_2011_03_01", "captured_after_upload",
+                                     "latlon_out_of_range", "null_island"]},
+          "additionalProperties": {"type": "integer", "minimum": 0}
+        }
+      }
+    },
+    "counts": {"$ref": "#/$defs/counts"},
+    "totals": {"$ref": "#/$defs/counts"},
+    "superseded": {"type": "array", "items": {"type": "string", "pattern": "^archive/v1/"}},
+    "derived": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["h3_index_sha256", "pmtiles_index_sha256"],
+      "properties": {
+        "h3_index_sha256": {"$ref": "#/$defs/sha256_or_null"},
+        "pmtiles_index_sha256": {"$ref": "#/$defs/sha256_or_null"}
+      }
+    }
+  },
+  "$defs": {
+    "run_id": {"type": "string", "pattern": "^[0-9]{8}T[0-9]{6}Z$"},
+    "ts": {"type": "string", "format": "date-time", "pattern": "Z$"},
+    "sha256_or_null": {"type": ["string", "null"], "pattern": "^[0-9a-f]{64}$"},
+    "object": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["path", "kind", "run_id", "rows", "bytes", "sha256", "min_captured_at",
+                   "max_captured_at", "min_uploaded_at", "max_uploaded_at"],
+      "properties": {
+        "path": {"type": "string",
+                 "pattern": "^archive/v1/(year=20[1-9][0-9]|quarantine)/(chunk-[0-9]{5}|delta-[0-9]{8}T[0-9]{6}Z|compacted-[0-9]{8}T[0-9]{6}Z-[0-9]{5})[.]parquet$"},
+        "kind": {"enum": ["chunk", "delta", "compacted"]},
+        "run_id": {"$ref": "#/$defs/run_id"},
+        "rows": {"type": "integer", "minimum": 0},
+        "bytes": {"type": "integer", "minimum": 0},
+        "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+        "min_captured_at": {"type": ["string", "null"]},
+        "max_captured_at": {"type": ["string", "null"]},
+        "min_uploaded_at": {"type": ["string", "null"]},
+        "max_uploaded_at": {"type": ["string", "null"]}
+      }
+    },
+    "counts": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["rows_read", "rows_archived", "rows_quarantined", "rows_deduped",
+                   "duplicate_row_keys", "surrogate_keys", "non_radiation_unit_rows"],
+      "properties": {
+        "rows_read": {"type": "integer", "minimum": 0},
+        "rows_archived": {"type": "integer", "minimum": 0},
+        "rows_quarantined": {"type": "integer", "minimum": 0},
+        "rows_deduped": {"type": "integer", "minimum": 0},
+        "duplicate_row_keys": {"const": 0},
+        "surrogate_keys": {"type": "integer", "minimum": 0},
+        "non_radiation_unit_rows": {"type": "integer", "minimum": 0}
+      }
+    }
+  }
+}

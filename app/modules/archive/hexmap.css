@@ -1,0 +1,44 @@
+/* modules/archive/hexmap.css — the historical hexagon map's container and MapLibre control skin.
+   Tokens come from design/colors_and_type.css; fallbacks keep the map usable without them. */
+
+.hexmap {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  min-height: 240px;
+  overflow: hidden;
+  border-radius: var(--radius-lg, 12px);
+  background: var(--surface-2, #f4f4f4);
+  font-family: var(--font-body, system-ui, sans-serif);
+}
+
+.hexmap .maplibregl-canvas { outline: none; }
+
+/* Zoom buttons: a card in the prototype's style. */
+.hexmap .maplibregl-ctrl-group {
+  background: var(--card-bg, rgba(255, 255, 255, 0.9));
+  border: 1px solid var(--card-border, rgba(0, 0, 0, 0.08));
+  border-radius: var(--radius-md, 8px);
+  box-shadow: none;
+}
+.hexmap .maplibregl-ctrl-group button + button { border-top: 1px solid var(--card-border, rgba(0, 0, 0, 0.08)); }
+.hexmap .maplibregl-ctrl-group button:not(:disabled):hover { background-color: var(--control-bg-hover, rgba(0, 0, 0, 0.05)); }
+/* The stock icons are dark glyphs; invert them on dark surfaces. The theme lives on the page root (.hist). */
+:root[data-theme='dark'] .hexmap .maplibregl-ctrl-icon,
+.hist[data-theme='dark'] .hexmap .maplibregl-ctrl-icon { filter: invert(1); }
+.hist[data-theme='dark'] .hexmap .maplibregl-ctrl-group { background: var(--surface); border-color: var(--border); }
+.hexmap .maplibregl-ctrl-group button:focus-visible { outline: 2px solid var(--accent-deep, #1e88e5); outline-offset: -2px; box-shadow: none; }
+
+/* Attribution: always expanded (credit on every view), quiet, readable. */
+.hexmap .maplibregl-ctrl-attrib {
+  background: var(--card-bg, rgba(255, 255, 255, 0.9));
+  color: var(--muted, #555);
+  font-family: var(--font-body, system-ui, sans-serif);
+  font-size: 11px;
+  border-radius: var(--radius-sm, 4px) 0 0 0;
+}
+.hexmap .maplibregl-ctrl-attrib a { color: var(--link, #0b5cad); }
+
+@media (prefers-reduced-motion: reduce) {
+  .hexmap .maplibregl-ctrl-group button { transition: none; }
+}

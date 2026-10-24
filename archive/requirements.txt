@@ -1,0 +1,5 @@
+# Pinned 2026-10-22 from the T-024 profiling venv (Python 3.12.10, Windows).
+duckdb==2.0.0
+pyarrow==26.0.0
+h3==4.5.0
+boto3==1.43.118

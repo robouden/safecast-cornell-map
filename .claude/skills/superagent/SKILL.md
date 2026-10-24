@@ -16,12 +16,23 @@ documents and one operating model:
 ## 0. Starting a session — what `/superagent` does before anything else
 
 A session is not one task. Tim routinely rolls through ten in a sitting, and so should
-you. When someone types `/superagent` (or pastes the starter prompt below), do these five
-things **without being asked for each one**:
+you. When someone types `/superagent` (or pastes the starter prompt below), do these
+things **without being asked for each one**, in this order:
 
 0. **Check the broker is connected.** If it is not (no `research-mcp` entries configured,
    or `broker_whoami` fails), load `/research-mcp-setup` first — nothing else in this
-   session will work until it passes.
+   session will work until it passes. Then call `broker_whoami` and say who it names
+   and which scopes you hold.
+   - **Read the newest `docs/HANDOFF-*.md`** (by the date in its filename). It is what
+     the last session left in flight; do not re-derive it.
+   - **Read [`docs/data-registry.md`](../../../docs/data-registry.md)** and say, in
+     one line, which rows (tables, bucket prefixes, routes, Connect items) this
+     session will read or touch. If the answer is "a row that isn't there", that is
+     the first unit of work (see "Where data lives" below).
+   - **State the track**: P (protocol/platform), H (historical archive) or RT
+     (real-time). A session that cannot name its track has not scoped its work.
+   - **Check out a CONTRACT task before any write**: `status: in_progress` + `owner`
+     + `started_at`. The hooks deny broker writes with no task in progress.
 1. **Review the ledger** — `CONTRACT.yaml` at the repo root (the task ledger) and `SPEC.md` (what the system is) — and the spec/memory it points at. Read them; do
    not work from memory of them.
 2. **Say what's next.** In plain words: what is done, what is in flight, what the next
@@ -32,7 +43,7 @@ things **without being asked for each one**:
    once). Never a wall of prose asking "what do you think?"
 4. **Propose an updated plan as a phone-readable artifact.** Modular units of work with
    disjoint file ownership, each with a verifiable definition of done, in the order you'd
-   run them. Publish it (an HTML artifact — Tim reads on his phone), then start.
+   run them. Publish it (an HTML artifact — Tim reads on his phone; this is a plan to read, not a UI deliverable), then start.
 5. **Roll.** Run units in parallel where they don't collide; check each in to the ledger
    as it lands; re-plan when something surprises you. Stop only when the session's units
    are done, the human redirects you, or a gate needs their word.
@@ -45,6 +56,81 @@ The starter prompt — paste this as the first message of a working session:
 
 You may forget to ask for any of these; the skill makes them the default anyway. The
 prompt is here so you can see what a good session opener looks like.
+
+**Facts carry dates.** Every fact you rely on (a row count, "PostGIS is installed",
+a GUID, a scope) is written with the date it was verified and the command that
+verified it. A fact older than 30 days is re-verified before it is relied on; a
+stale "X is not installed" sent two agents in opposite directions
+([plan §3](../../../docs/historical/PLAN-2026-10-22-historical-data.md), cause 6).
+
+## Where data lives (read before designing anything)
+
+Three agents once built three data paths to the same measurements because no
+list said where data lives
+([plan §3](../../../docs/historical/PLAN-2026-10-22-historical-data.md)). Now one does.
+
+- **[`docs/data-registry.md`](../../../docs/data-registry.md) is authoritative**
+  for every table, bucket prefix, route and Connect item. Its fenced `registry:`
+  YAML block is what the hooks and CI read. If it isn't listed, it doesn't exist
+  and you don't create it.
+- **SPEC §4 tiers** (DRAFT until T-003): tier 1 raw = the Parquet archive in
+  Storage (`archive/v1/year=YYYY/`, layout in
+  [archive-spec](../../../docs/historical/archive-spec.md)); tier 2 canonical =
+  recent REST data in Postgres (`map_observations`); tier 3 aggregate = Postgres
+  `h3_agg_coarse` plus static H3 tiles and PMTiles under `tiles/` in Storage,
+  labelled derived. The app never reads tier 1.
+- **Adding a row**: one row in the right registry table plus the name in the
+  `registry:` block, in your feature branch, PR to `dev`, reviewed with the code
+  that creates the object. Steps: the registry's "How to add a row".
+- **The students' existing tables are live** (Cici's, Kelan's, Suprita's). Another
+  track never ALTERs, DROPs, TRUNCATEs, DELETEs from or UPDATEs them (CONTRACT
+  rule 11). A live change applied before its PR was reviewed goes in `progress`
+  as a deviation.
+- **The D2 reconciliation (one table, one API) is a team decision at T-003**, not
+  something an agent executes. Each retirement step is done later by that
+  object's own owner.
+
+## Deliverables are React modules
+
+- A UI deliverable is a **feature folder `app/modules/<feature>/`**, with its data
+  access in **`app/modules/lib/<feature>.js`** and tests in **`app/tests/`**,
+  rendered in the SPA and built by `cd app && npm run build`. The pattern to copy:
+  `app/modules/insights/` + `app/modules/lib/measurements.js` +
+  `app/tests/insights-*.test.*`.
+- **HTML files under `docs/` are sketches, never deliverables.** CI fails a PR
+  that adds one (`no-docs-html`).
+- **The API is R Plumber only.** FastAPI, Flask and Express are denied by the
+  hooks and by CI outside `aggregator/`; a new route goes in `api/plumber.R` and
+  the registry.
+- **Designs follow [`design/`](../../../design/README.md)** and go through
+  [`/design-generate`](../design-generate/SKILL.md) (§7); what ships is still the
+  React module.
+- **Map or hexagon work** (aggregating readings on a map, H3, MapLibre) loads
+  [`/hexagon-maps`](../hexagon-maps/SKILL.md) and reuses `app/modules/archive/`.
+
+## Hooks and CI
+
+Hooks in `.claude/hooks/` (T-021) and CI enforce the CONTRACT header:
+
+- `session-start.mjs` — never blocks; prints branch, in-flight tasks, registry
+  counts and the newest handoff.
+- `guard-git.mjs` — denies commit/push on `main`, a push targeting `main`,
+  `git add -A`/`--all`/`.`, and `--no-verify`.
+- `guard-sql.mjs` — denies `safecast_ddl`/`_execute`/`_storage_put` with no task
+  in progress, a CREATE TABLE not in the registry, a Storage path outside the
+  registry's bucket prefixes, and ALTER/DROP/TRUNCATE/DELETE/UPDATE on a table no
+  in-progress task owns.
+- `guard-storage.mjs` — denies editing an existing migration, a migration that
+  creates an unregistered table, and fastapi/flask/express in a
+  `requirements.txt` or `package.json` outside `aggregator/`.
+- `stop-checklist.mjs` — never blocks; prints the end-of-turn checklist (§9) and
+  the CONTRACT.yaml diff.
+- CI: `.github/workflows/check-contract.yml` runs `scripts/check_contract.py` on
+  PRs into `dev` (ledger shape, reviewed_by, result, migrations + RLS, no docs
+  HTML, no second framework, manifest).
+
+**A denial is a finding to report, never something to route around** (rule 12).
+Quote the denial, name the rule, stop that step.
 
 ## 1. The loop: spec → contract → build → verify → record
 
@@ -61,9 +147,11 @@ prompt is here so you can see what a good session opener looks like.
 4. **Verify, don't claim.** Run the DoD check. Name the command, paste what it
    actually said. "It should work" is not a result; a green deploy workflow is
    not a live app (`/health` answering is).
-5. **Record.** Check the task in — `status: done` + one-line `result` — **in
-   the same commit as the work**. Work that isn't recorded didn't happen and
-   can't be handed off.
+5. **Record.** Check the task in — `status: pending_review` + one-line
+   `result` — **in the same commit as the work**, and update the handoff. Only a
+   human sets `status: done`, with `reviewed_by` set to a reviewer who is not the
+   author (rule 10); an agent never writes either. Work that isn't recorded
+   didn't happen and can't be handed off.
 
 ## 2. The operating model: architect, then fleet
 
@@ -134,13 +222,14 @@ CONTEXT      Repo path + branch. Read first: CLAUDE.md, SPEC.md §<n>,
 OWNS         Explicit file list. Absolute write boundary. Everything else is
              read-only. Need more? Hand it back.
 
-TASK         CONTRACT.yaml id. Check out at start; check in (done + one-line
-             result) in the same commit as the work. Satisfy
-             definition_of_done VERBATIM.
+TASK         CONTRACT.yaml id. Check out at start; check in (pending_review +
+             one-line result; only a human sets done with reviewed_by) in the
+             same commit as the work. Satisfy definition_of_done VERBATIM.
 
 HARD RULES   No credential in any file, log, or output. Stage explicit paths,
              never `git add -A`. RLS never disabled or widened to fix a bug.
              No deploy without the posit-dlc GATE 2 preflight.
+             Create only registry rows; UI = app/modules/, never docs/*.html.
              <unit-specific rails>
 
 VERIFY       The exact commands that must pass and what output proves it.
@@ -221,3 +310,23 @@ personal `builder` (adds write, DDL, storage write/delete, Connect render)
 broker token. A sub-agent chartered to look gets `reader`; only a unit whose
 definition of done is a write needs `builder`, and only for that write. Never
 a shared team token — a shared token cannot be revoked for one person.
+
+## 9. End-of-turn checklist
+
+From [plan §12](../../../docs/historical/PLAN-2026-10-22-historical-data.md); the
+Stop hook prints it too. Answer each yes or no before you report.
+
+1. Is the CONTRACT task I worked on `in_progress` with my name and today's date?
+2. Did every table, bucket path or route I touched already exist in `docs/data-registry.md`?
+3. Did I create any file under `aggregator/`, a `requirements.txt` naming `fastapi`, or an
+   `*.html` under `docs/`? (yes = stop and explain)
+4. Did I run the task's `definition_of_done` command and paste its real output?
+5. Did I run `broker_whoami` before any broker write, and is builder off now?
+6. Did I apply anything to the live database or Storage before its PR was reviewed? (yes =
+   write it into `progress` as a deviation)
+7. Is every number I reported dated and sourced to a command?
+8. Did I mark every placeholder `# FAKE DATA` and every computed value "derived"?
+9. Is Safecast credited (CC0, link) wherever a measurement or aggregate is shown?
+10. Does my branch target `dev`, and did I stage explicit paths only?
+11. Did I update `docs/HANDOFF-<date>.md`?
+12. Did I finish inside the time box, or write a `progress` note at the limit?

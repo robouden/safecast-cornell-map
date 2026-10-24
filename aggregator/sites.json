@@ -1,0 +1,36 @@
+{
+  "note": "Hand-written. Place names are approximate readings of each device's latitude and longitude. They do NOT come from Safecast (the location_name field is empty on these readings). Every name must say (approx.). A device that is not listed here is shown as an unnamed site.",
+  "sites": [
+    {
+      "site_id": "aizuwakamatsu-a",
+      "name": "Aizuwakamatsu, Fukushima (approx.), site A",
+      "device_ids": [
+        100361,
+        100362
+      ]
+    },
+    {
+      "site_id": "aizuwakamatsu-b",
+      "name": "Aizuwakamatsu, Fukushima (approx.), site B",
+      "device_ids": [
+        101
+      ]
+    },
+    {
+      "site_id": "shiga-a",
+      "name": "Shiga (approx.), site A",
+      "device_ids": [
+        100121,
+        100122
+      ]
+    },
+    {
+      "site_id": "kagoshima-a",
+      "name": "Kagoshima (approx.), site A",
+      "device_ids": [
+        100221,
+        100222
+      ]
+    }
+  ]
+}

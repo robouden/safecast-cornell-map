@@ -1,0 +1,534 @@
+<title>Safecast Quick Check</title>
+<style>
+  :root {
+    color-scheme: light;
+    --bg: #f8f9fa;
+    --surface: #ffffff;
+    --surface-2: #f4f4f4;
+    --fg: #333333;
+    --muted: #666666;
+    --fg-inverse: #ffffff;
+    --border: #cccccc;
+    --border-strong: #888888;
+    --accent: #1e88e5;
+    --accent-hover: #1565c0;
+    --accent-muted: rgba(30, 136, 229, 0.14);
+    --track: #e4e8ef;
+    --info: #1e88e5;
+    --info-bg: rgba(30, 136, 229, 0.1);
+    --warning: #ff9800;
+    --warning-bg: rgba(255, 152, 0, 0.12);
+    --card-border: rgba(0, 0, 0, 0.08);
+    --shadow-sm: 0 1px 5px rgba(0, 0, 0, 0.12);
+    --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.10);
+    --font-display: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", system-ui, sans-serif;
+    --font-body: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", system-ui, sans-serif;
+    --font-mono: "SF Mono", Monaco, "Cascadia Code", ui-monospace, Menlo, monospace;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      color-scheme: dark;
+      --bg: #1a1a1a;
+      --surface: #242930;
+      --surface-2: #2e3540;
+      --fg: #ffffff;
+      --muted: #9aa5b4;
+      --fg-inverse: #1a1a1a;
+      --border: #44505f;
+      --border-strong: #5c6b7d;
+      --accent: #64b5f6;
+      --accent-hover: #42a5f5;
+      --accent-muted: rgba(100, 181, 246, 0.18);
+      --track: #333c48;
+      --info: #64b5f6;
+      --info-bg: rgba(100, 181, 246, 0.16);
+      --warning: #ffd700;
+      --warning-bg: rgba(255, 215, 0, 0.14);
+      --card-border: rgba(255, 255, 255, 0.10);
+      --shadow-sm: 0 1px 5px rgba(0, 0, 0, 0.4);
+      --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.35);
+    }
+  }
+
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+    --bg: #1a1a1a;
+    --surface: #242930;
+    --surface-2: #2e3540;
+    --fg: #ffffff;
+    --muted: #9aa5b4;
+    --fg-inverse: #1a1a1a;
+    --border: #44505f;
+    --border-strong: #5c6b7d;
+    --accent: #64b5f6;
+    --accent-hover: #42a5f5;
+    --accent-muted: rgba(100, 181, 246, 0.18);
+    --track: #333c48;
+    --info: #64b5f6;
+    --info-bg: rgba(100, 181, 246, 0.16);
+    --warning: #ffd700;
+    --warning-bg: rgba(255, 215, 0, 0.14);
+    --card-border: rgba(255, 255, 255, 0.10);
+    --shadow-sm: 0 1px 5px rgba(0, 0, 0, 0.4);
+    --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.35);
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--fg);
+    font-family: var(--font-body);
+    padding-inline: 16px;
+    padding-block: 28px;
+    display: flex;
+    justify-content: center;
+  }
+
+  .screen {
+    width: 100%;
+    max-width: 420px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  header.top {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .wordmark {
+    font-family: var(--font-display);
+    font-size: 1.05rem;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+  }
+
+  .wordmark span { color: var(--accent); }
+
+  .top-credit {
+    font-size: 0.7rem;
+    color: var(--muted);
+    text-decoration: none;
+  }
+  .top-credit:hover { color: var(--accent); }
+
+  .prompt {
+    font-size: 0.85rem;
+    color: var(--muted);
+    margin: 0;
+  }
+
+  .chip-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .chip {
+    font-family: var(--font-body);
+    font-size: 0.8rem;
+    padding: 7px 13px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--fg);
+    cursor: pointer;
+    transition: border-color 150ms ease, background 150ms ease, color 150ms ease;
+  }
+  .chip:hover { border-color: var(--border-strong); }
+  .chip:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .chip[aria-pressed="true"] {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: var(--fg-inverse);
+    font-weight: 600;
+  }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--card-border);
+    border-radius: 16px;
+    padding: 22px 20px;
+    box-shadow: var(--shadow-sm);
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .card-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 8px;
+  }
+
+  .place-name {
+    font-family: var(--font-display);
+    font-size: 1.15rem;
+    font-weight: 600;
+    text-wrap: balance;
+  }
+
+  .as-of {
+    font-size: 0.68rem;
+    color: var(--muted);
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .readout {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+  }
+
+  .readout .num {
+    font-family: var(--font-mono);
+    font-size: 2.6rem;
+    font-weight: 700;
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+    color: var(--accent);
+  }
+
+  .readout .ord {
+    font-size: 1.1rem;
+    color: var(--accent);
+    font-weight: 600;
+  }
+
+  .readout .unit-of {
+    font-size: 0.85rem;
+    color: var(--muted);
+    max-width: 11rem;
+    line-height: 1.3;
+  }
+
+  .bar-track {
+    position: relative;
+    height: 10px;
+    border-radius: 999px;
+    background: var(--track);
+    overflow: visible;
+  }
+
+  .bar-fill {
+    position: absolute;
+    inset: 0;
+    width: 0%;
+    border-radius: 999px;
+    background: linear-gradient(90deg, var(--accent-muted), var(--accent));
+    transition: width 500ms cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  .bar-marker {
+    position: absolute;
+    top: -5px;
+    width: 2px;
+    height: 20px;
+    background: var(--fg);
+    left: 0%;
+    transform: translateX(-1px);
+    transition: left 500ms cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  .bar-labels {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.65rem;
+    color: var(--muted);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .meta-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .meta-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 0.72rem;
+    font-family: var(--font-mono);
+    padding: 3px 9px;
+    border-radius: 999px;
+    background: var(--surface-2);
+    color: var(--muted);
+  }
+
+  .disclaimer {
+    display: flex;
+    gap: 8px;
+    align-items: flex-start;
+    background: var(--info-bg);
+    color: var(--fg);
+    border-radius: 10px;
+    padding: 10px 12px;
+    font-size: 0.75rem;
+    line-height: 1.4;
+  }
+  .disclaimer strong { color: var(--info); }
+
+  .low-data {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    align-items: flex-start;
+  }
+
+  .low-data .headline {
+    font-family: var(--font-display);
+    font-size: 1.1rem;
+    font-weight: 600;
+    color: var(--muted);
+  }
+
+  .low-data .explain {
+    font-size: 0.8rem;
+    color: var(--muted);
+    line-height: 1.45;
+  }
+
+  .warn-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.72rem;
+    font-weight: 600;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: var(--warning-bg);
+    color: var(--warning);
+  }
+
+  footer.bottom {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    text-align: center;
+    padding-block: 4px 8px;
+  }
+
+  footer.bottom .credit {
+    font-size: 0.72rem;
+    color: var(--muted);
+  }
+  footer.bottom a { color: var(--accent); text-decoration: none; }
+  footer.bottom a:hover { text-decoration: underline; }
+
+  footer.bottom .sample-flag {
+    font-size: 0.66rem;
+    color: var(--muted);
+    opacity: 0.85;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    * { transition-duration: 0.01ms !important; }
+  }
+</style>
+
+<div class="screen">
+  <header class="top">
+    <div class="wordmark">Quick<span>Check</span></div>
+    <a class="top-credit" href="https://safecast.org" target="_blank" rel="noopener">Data from Safecast (CC0)</a>
+  </header>
+
+  <p class="prompt">Pick a place to see how its radiation readings compare to other places right now.</p>
+
+  <div class="chip-row" id="chipRow" role="group" aria-label="Choose a place"></div>
+
+  <div class="card" id="resultCard"></div>
+
+  <footer class="bottom">
+    <div class="credit">
+      All measurements from <a href="https://safecast.org" target="_blank" rel="noopener">Safecast</a>, CC0 — free to use, always credited.
+    </div>
+    <div class="sample-flag">Demo uses sample numbers, not a live feed of real Safecast measurements.</div>
+  </footer>
+</div>
+
+<script>
+  // SAMPLE DATA for this demo only — not real Safecast measurements.
+  // Shape matches the proposed area_recent_stats row in docs/suprita/03-data-structure.md.
+  var PLACES = [
+    {
+      id: "ithaca",
+      name: "Ithaca, NY, USA",
+      unit: "µSv/h",
+      windowLabel: "last 30 days",
+      percentile: 41,
+      readingCount: 812,
+      isReliable: true,
+      asOf: "sample as of 2026-09-30"
+    },
+    {
+      id: "denver",
+      name: "Denver, CO, USA",
+      unit: "µSv/h",
+      windowLabel: "last 30 days",
+      percentile: 88,
+      readingCount: 456,
+      isReliable: true,
+      asOf: "sample as of 2026-09-30",
+      note: "Naturally high background from altitude and local geology, not an incident."
+    },
+    {
+      id: "fukushima",
+      name: "Fukushima Prefecture, Japan",
+      unit: "µSv/h",
+      windowLabel: "last 30 days",
+      percentile: 63,
+      readingCount: 2104,
+      isReliable: true,
+      asOf: "sample as of 2026-09-30"
+    },
+    {
+      id: "chernobyl",
+      name: "Chernobyl Exclusion Zone, Ukraine",
+      unit: "µSv/h",
+      windowLabel: "last 30 days",
+      percentile: 97,
+      readingCount: 303,
+      isReliable: true,
+      asOf: "sample as of 2026-09-30"
+    },
+    {
+      id: "remote",
+      name: "Remote village, Mongolia",
+      unit: "µSv/h",
+      windowLabel: "last 30 days",
+      percentile: null,
+      readingCount: 2,
+      isReliable: false,
+      asOf: "sample as of 2026-09-30"
+    }
+  ];
+
+  var chipRow = document.getElementById("chipRow");
+  var resultCard = document.getElementById("resultCard");
+  var current = PLACES[0].id;
+
+  function ordinal(n) {
+    var s = ["th", "st", "nd", "rd"];
+    var v = n % 100;
+    return n + (s[(v - 20) % 10] || s[v] || s[0]);
+  }
+
+  function renderChips() {
+    chipRow.innerHTML = "";
+    PLACES.forEach(function (p) {
+      var btn = document.createElement("button");
+      btn.className = "chip";
+      btn.type = "button";
+      btn.textContent = p.name.split(",")[0];
+      btn.setAttribute("aria-pressed", String(p.id === current));
+      btn.addEventListener("click", function () {
+        current = p.id;
+        renderChips();
+        renderCard();
+      });
+      chipRow.appendChild(btn);
+    });
+  }
+
+  function renderCard() {
+    var p = PLACES.filter(function (x) { return x.id === current; })[0];
+    resultCard.innerHTML = "";
+
+    var head = document.createElement("div");
+    head.className = "card-head";
+    var name = document.createElement("div");
+    name.className = "place-name";
+    name.textContent = p.name;
+    var asOf = document.createElement("div");
+    asOf.className = "as-of";
+    asOf.textContent = p.asOf;
+    head.appendChild(name);
+    head.appendChild(asOf);
+    resultCard.appendChild(head);
+
+    if (!p.isReliable) {
+      var low = document.createElement("div");
+      low.className = "low-data";
+      var warn = document.createElement("span");
+      warn.className = "warn-pill";
+      warn.textContent = "Not enough data here";
+      var explain = document.createElement("div");
+      explain.className = "explain";
+      explain.textContent = "Only " + p.readingCount + " reading(s) here in the " + p.windowLabel + ". That is too few to compare fairly, so no number is shown.";
+      low.appendChild(warn);
+      low.appendChild(explain);
+      resultCard.appendChild(low);
+    } else {
+      var readout = document.createElement("div");
+      readout.className = "readout";
+      var num = document.createElement("span");
+      num.className = "num";
+      num.textContent = p.percentile;
+      var ord = document.createElement("span");
+      ord.className = "ord";
+      ord.textContent = ordinal(p.percentile).replace(p.percentile, "");
+      var unitOf = document.createElement("span");
+      unitOf.className = "unit-of";
+      unitOf.textContent = "percentile among other places, " + p.windowLabel;
+      readout.appendChild(num);
+      readout.appendChild(ord);
+      readout.appendChild(unitOf);
+      resultCard.appendChild(readout);
+
+      var track = document.createElement("div");
+      track.className = "bar-track";
+      var fill = document.createElement("div");
+      fill.className = "bar-fill";
+      var marker = document.createElement("div");
+      marker.className = "bar-marker";
+      track.appendChild(fill);
+      track.appendChild(marker);
+      resultCard.appendChild(track);
+
+      var barLabels = document.createElement("div");
+      barLabels.className = "bar-labels";
+      barLabels.innerHTML = "<span>lower</span><span>higher</span>";
+      resultCard.appendChild(barLabels);
+
+      requestAnimationFrame(function () {
+        fill.style.width = p.percentile + "%";
+        marker.style.left = p.percentile + "%";
+      });
+
+      var metaRow = document.createElement("div");
+      metaRow.className = "meta-row";
+      var unitPill = document.createElement("span");
+      unitPill.className = "meta-pill";
+      unitPill.textContent = p.unit;
+      var windowPill = document.createElement("span");
+      windowPill.className = "meta-pill";
+      windowPill.textContent = p.windowLabel;
+      var countPill = document.createElement("span");
+      countPill.className = "meta-pill";
+      countPill.textContent = p.readingCount + " readings";
+      metaRow.appendChild(unitPill);
+      metaRow.appendChild(windowPill);
+      metaRow.appendChild(countPill);
+      resultCard.appendChild(metaRow);
+    }
+
+    var disclaimer = document.createElement("div");
+    disclaimer.className = "disclaimer";
+    disclaimer.innerHTML = "<span>&#9432;</span><span><strong>A comparison, not a safety rating.</strong> " +
+      (p.note ? p.note + " " : "") +
+      "This shows how this place's readings compare to others, it is not a health judgment.</span>";
+    resultCard.appendChild(disclaimer);
+  }
+
+  renderChips();
+  renderCard();
+</script>

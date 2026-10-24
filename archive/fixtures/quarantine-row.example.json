@@ -1,0 +1,21 @@
+{
+  "_note": "FAKE DATA: an invented quarantine row (archive-spec.md section 3.2), shown as JSON with BLOBs as lowercase hex. Illustrates a bad device clock (capture year 2072) with a malformed MD5Sum, so row_key is the surrogate. Would live in archive/v1/quarantine/delta-20261101T020000Z.parquet.",
+  "raw_captured_time": "2072-01-14 03:22:10",
+  "raw_latitude": "37.4210",
+  "raw_longitude": "141.0330",
+  "raw_value": "355",
+  "raw_unit": "cpm",
+  "raw_location_name": "",
+  "raw_device_id": "",
+  "raw_md5sum": "abc123",
+  "raw_height": "",
+  "raw_surface": "",
+  "raw_radiation": "",
+  "raw_uploaded_time": "2026-10-28 06:01:55",
+  "raw_loader_id": "99999",
+  "row_key": "a7ae49711f574082f997b8400284432e",
+  "reason": "captured_after_upload",
+  "reasons": ["captured_after_upload"],
+  "run_id": "20261101T020000Z",
+  "source_chunk": null
+}

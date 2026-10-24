@@ -1,0 +1,511 @@
+<title>Quick Check Data Architecture</title>
+<style>
+  /* Layout: a 6-stage horizontal pipeline, left to right, each stage a column of cards; the whole row scrolls on narrow screens */
+  :root {
+    color-scheme: light;
+    --bg: #f8f9fa;
+    --surface: #ffffff;
+    --surface-2: #f4f4f4;
+    --fg: #2b2f33;
+    --muted: #666666;
+    --border: #d8dce0;
+    --border-strong: #b8c0c8;
+    --accent: #1e88e5;
+    --accent-soft: rgba(30, 136, 229, 0.10);
+    --accent-strong: #1565c0;
+    --built: #0288d1;
+    --built-bg: rgba(2, 136, 209, 0.10);
+    --designed: #8a7000;
+    --designed-bg: rgba(255, 193, 7, 0.14);
+    --paused: #8a4b00;
+    --paused-bg: rgba(255, 152, 0, 0.12);
+    --font-display: "Segoe UI", -apple-system, BlinkMacSystemFont, "Noto Sans", system-ui, sans-serif;
+    --font-body: "Segoe UI", -apple-system, BlinkMacSystemFont, "Noto Sans", system-ui, sans-serif;
+    --font-mono: "SF Mono", Consolas, "Cascadia Code", ui-monospace, Menlo, monospace;
+    --shadow-sm: 0 1px 4px rgba(20, 24, 28, 0.08);
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      color-scheme: dark;
+      --bg: #17191c;
+      --surface: #232629;
+      --surface-2: #2a2e32;
+      --fg: #eef1f3;
+      --muted: #9aa3ab;
+      --border: #383e44;
+      --border-strong: #4c545c;
+      --accent: #5aa6ea;
+      --accent-soft: rgba(90, 166, 234, 0.14);
+      --accent-strong: #7fbcf2;
+      --built: #4fc3f7;
+      --built-bg: rgba(79, 195, 247, 0.14);
+      --designed: #e0c24a;
+      --designed-bg: rgba(224, 194, 74, 0.14);
+      --paused: #f0a35f;
+      --paused-bg: rgba(240, 163, 95, 0.14);
+      --shadow-sm: 0 1px 4px rgba(0, 0, 0, 0.4);
+    }
+  }
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+    --bg: #17191c; --surface: #232629; --surface-2: #2a2e32; --fg: #eef1f3; --muted: #9aa3ab;
+    --border: #383e44; --border-strong: #4c545c; --accent: #5aa6ea; --accent-soft: rgba(90,166,234,.14);
+    --accent-strong: #7fbcf2; --built: #4fc3f7; --built-bg: rgba(79,195,247,.14);
+    --designed: #e0c24a; --designed-bg: rgba(224,194,74,.14); --paused: #f0a35f; --paused-bg: rgba(240,163,95,.14);
+    --shadow-sm: 0 1px 4px rgba(0,0,0,.4);
+  }
+
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--fg);
+    font-family: var(--font-body);
+    padding-inline: 16px;
+    padding-block: 28px 40px;
+  }
+
+  .wrap { max-width: 1400px; margin: 0 auto; }
+
+  header.page {
+    margin-bottom: 20px;
+  }
+  h1 {
+    font-family: var(--font-display);
+    font-size: clamp(1.3rem, 2.4vw, 1.7rem);
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    margin: 0 0 6px;
+    text-wrap: balance;
+  }
+  .subhead {
+    color: var(--muted);
+    font-size: 0.92rem;
+    margin: 0;
+    max-width: 62ch;
+  }
+
+  .legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px;
+    margin-top: 16px;
+    font-size: 0.78rem;
+    color: var(--muted);
+  }
+  .legend .dot {
+    display: inline-block;
+    width: 9px; height: 9px;
+    border-radius: 999px;
+    margin-right: 5px;
+    vertical-align: middle;
+  }
+  .legend .dot.built { background: var(--built); }
+  .legend .dot.designed { background: var(--designed); }
+  .legend .dot.paused { background: var(--paused); }
+
+  .stat-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 16px;
+  }
+  .stat {
+    flex: 1 1 220px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px 14px;
+    box-shadow: var(--shadow-sm);
+  }
+  .stat-num {
+    display: block;
+    font-family: var(--font-mono);
+    font-size: 1.3rem;
+    font-weight: 700;
+    color: var(--accent);
+    font-variant-numeric: tabular-nums;
+  }
+  .stat-label {
+    display: block;
+    font-size: 0.72rem;
+    color: var(--muted);
+    margin-top: 2px;
+    line-height: 1.35;
+  }
+
+  .compare-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.7rem;
+    margin-top: 6px;
+  }
+  .compare-table th, .compare-table td {
+    text-align: left;
+    padding: 4px 6px;
+    border-bottom: 1px solid var(--border);
+    vertical-align: top;
+  }
+  .compare-table th {
+    color: var(--muted);
+    font-weight: 600;
+    font-size: 0.66rem;
+    text-transform: uppercase;
+    letter-spacing: 0.02em;
+  }
+  .compare-table td:first-child { font-weight: 600; color: var(--muted); width: 56px; }
+
+  .pipeline-scroll {
+    overflow-x: auto;
+    padding-bottom: 8px;
+    margin-top: 24px;
+  }
+
+  .pipeline {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: 232px;
+    gap: 0;
+    align-items: start;
+    min-width: max-content;
+  }
+
+  .stage {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding-inline: 12px;
+    position: relative;
+  }
+  .stage:not(:first-child) {
+    border-left: 1px dashed var(--border);
+  }
+
+  .stage-head {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    margin-bottom: 2px;
+  }
+  .stage-num {
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    color: var(--accent);
+    font-weight: 700;
+  }
+  .stage-title {
+    font-family: var(--font-display);
+    font-size: 0.86rem;
+    font-weight: 700;
+    letter-spacing: 0.01em;
+  }
+
+  .arrow-row {
+    height: 18px;
+    position: relative;
+    margin-bottom: 2px;
+  }
+  .arrow-row svg { overflow: visible; }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px 12px;
+    box-shadow: var(--shadow-sm);
+    font-size: 0.78rem;
+    line-height: 1.45;
+  }
+  .card h3 {
+    font-family: var(--font-display);
+    font-size: 0.8rem;
+    font-weight: 700;
+    margin: 0 0 4px;
+  }
+  .card p { margin: 0 0 6px; color: var(--muted); }
+  .card p:last-child { margin-bottom: 0; }
+  .card.accent { border-color: var(--accent); background: var(--accent-soft); }
+
+  .status {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 0.66rem;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    padding: 2px 7px;
+    border-radius: 999px;
+    margin-bottom: 6px;
+  }
+  .status.built { background: var(--built-bg); color: var(--built); }
+  .status.designed { background: var(--designed-bg); color: var(--designed); }
+  .status.paused { background: var(--paused-bg); color: var(--paused); }
+
+  ol.steps, ul.plain {
+    margin: 0;
+    padding-left: 16px;
+    color: var(--fg);
+  }
+  ol.steps li, ul.plain li { margin-bottom: 3px; }
+  ol.steps li::marker { color: var(--accent); font-weight: 700; font-family: var(--font-mono); font-size: 0.72rem; }
+
+  .field-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    margin-top: 4px;
+  }
+  .field {
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 5px;
+    padding: 2px 6px;
+    color: var(--fg);
+  }
+  .field.missing {
+    border-style: dashed;
+    color: var(--muted);
+  }
+  .field.csv-only {
+    border-color: var(--designed);
+    color: var(--designed);
+  }
+
+  .note {
+    font-size: 0.7rem;
+    color: var(--muted);
+    font-style: italic;
+    margin-top: 6px;
+  }
+
+  footer.page {
+    margin-top: 28px;
+    font-size: 0.74rem;
+    color: var(--muted);
+    max-width: 70ch;
+  }
+  footer.page a { color: var(--accent); }
+
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+
+<div class="wrap">
+  <header class="page">
+    <h1>Quick Check: data architecture, source to prototype</h1>
+    <p class="subhead">
+      How a real Safecast reading becomes a citizen-facing percentile comparison.
+      Six stages, left to right. Status badges mark what's actually running today
+      versus what's designed but not yet built.
+    </p>
+    <div class="legend">
+      <span><span class="dot built"></span>Built &amp; running now (this session's pulls, the Open Design prototype)</span>
+      <span><span class="dot designed"></span>Designed in docs/suprita/, not yet built in Supabase</span>
+      <span><span class="dot paused"></span>Paused, waiting on a team decision (CONTRACT.yaml)</span>
+    </div>
+    <div class="stat-row">
+      <div class="stat">
+        <span class="stat-num">268.3M</span>
+        <span class="stat-label">rows in the real archive, confirmed live this week (9.26&nbsp;GB)</span>
+      </div>
+      <div class="stat">
+        <span class="stat-num">2</span>
+        <span class="stat-label">doors into that same archive &mdash; REST API and bulk export, different columns each</span>
+      </div>
+      <div class="stat">
+        <span class="stat-num">16 &rarr; 5</span>
+        <span class="stat-label">fields the REST API returns, vs. the 5 this prototype currently reads</span>
+      </div>
+    </div>
+  </header>
+
+  <div class="pipeline-scroll">
+    <div class="pipeline">
+
+      <!-- STAGE 1: SOURCES -->
+      <div class="stage">
+        <div class="stage-head"><span class="stage-num">01</span><span class="stage-title">Sources</span></div>
+        <div class="arrow-row" aria-hidden="true">
+          <svg viewBox="0 0 200 18" width="100%" height="18"><line x1="4" y1="9" x2="190" y2="9" stroke="currentColor" stroke-width="1.5" opacity="0.35" marker-end="url(#arrowhead)"/></svg>
+        </div>
+        <div class="card">
+          <span class="status built">BULK EXPORT</span>
+          <h3>measurements.tar.gz</h3>
+          <p>Full daily archive, 268.3M rows, 13-column public schema. Confirmed live this week: 9.26 GB, regenerated daily.</p>
+          <p class="note">Historical &middot; batch</p>
+        </div>
+        <div class="card">
+          <span class="status built">LIVE API</span>
+          <h3>measurements.json</h3>
+          <p>api.safecast.org, 16 fields per reading. What every sample pull this session actually used.</p>
+          <p class="note">Current &middot; small pulls</p>
+        </div>
+        <div class="card">
+          <h3>Same table, two different slices</h3>
+          <table class="compare-table">
+            <tr><th></th><th>REST API</th><th>Bulk export</th></tr>
+            <tr><td>Rows/req</td><td>Small batch, paged</td><td>All 268.3M at once</td></tr>
+            <tr><td>Freshness</td><td>Live, queried now</td><td>Daily snapshot</td></tr>
+            <tr><td>Columns</td><td>16 fields</td><td>13 fields</td></tr>
+            <tr><td>Only it has</td><td>id, user_id, sensor_id, station_id, channel_id</td><td>md5sum, surface, radiation, uploaded_at</td></tr>
+          </table>
+          <p class="note">Both query the same real 23-column internal table &mdash; neither alone shows everything.</p>
+        </div>
+      </div>
+
+      <!-- STAGE 2: VALIDATION -->
+      <div class="stage">
+        <div class="stage-head"><span class="stage-num">02</span><span class="stage-title">Validation</span></div>
+        <div class="arrow-row" aria-hidden="true">
+          <svg viewBox="0 0 200 18" width="100%" height="18"><line x1="4" y1="9" x2="190" y2="9" stroke="currentColor" stroke-width="1.5" opacity="0.35" marker-end="url(#arrowhead)"/></svg>
+        </div>
+        <div class="card accent">
+          <span class="status built">DONE ON EVERY PULL</span>
+          <ol class="steps">
+            <li>Validate coordinates, reject 0,0 / bad pairs</li>
+            <li>Parse captured time, tag UTC</li>
+            <li>Validate value + unit</li>
+            <li>Separate <span style="font-family:var(--font-mono)">cpm</span> readings from <span style="font-family:var(--font-mono)">status</span> pings (battery/temp)</li>
+            <li>Deduplicate &mdash; bulk uses md5sum; live API has none, uses row <span style="font-family:var(--font-mono)">id</span> instead</li>
+            <li>Never mix cpm and &micro;Sv/h in one comparison</li>
+          </ol>
+        </div>
+      </div>
+
+      <!-- STAGE 3: STORAGE -->
+      <div class="stage">
+        <div class="stage-head"><span class="stage-num">03</span><span class="stage-title">Storage, tiered</span></div>
+        <div class="arrow-row" aria-hidden="true">
+          <svg viewBox="0 0 200 18" width="100%" height="18"><line x1="4" y1="9" x2="190" y2="9" stroke="currentColor" stroke-width="1.5" opacity="0.35" marker-end="url(#arrowhead)"/></svg>
+        </div>
+        <div class="card">
+          <span class="status designed">HOT / STAGING</span>
+          <h3>raw_measurements</h3>
+          <p>Landed exactly as given, append-only. Never edited, never read by the app.</p>
+        </div>
+        <div class="card">
+          <span class="status designed">WARM / SERVING</span>
+          <h3>readings &middot; devices &middot; device_status</h3>
+          <p>Validated, deduped, split so battery pings never get counted as radiation. This is what the public screen actually reads.</p>
+        </div>
+        <div class="card">
+          <span class="status paused">COLD / ARCHIVE</span>
+          <h3>Full 268M-row archive</h3>
+          <p>Parquet vs. Postgres, ~$10/mo vs. ~$117/mo. Task T-007, paused on Tim's call.</p>
+        </div>
+      </div>
+
+      <!-- STAGE 4: MEASUREMENT DATA -->
+      <div class="stage">
+        <div class="stage-head"><span class="stage-num">04</span><span class="stage-title">Measurement data</span></div>
+        <div class="arrow-row" aria-hidden="true">
+          <svg viewBox="0 0 200 18" width="100%" height="18"><line x1="4" y1="9" x2="190" y2="9" stroke="currentColor" stroke-width="1.5" opacity="0.35" marker-end="url(#arrowhead)"/></svg>
+        </div>
+        <div class="card">
+          <h3>Core fields</h3>
+          <div class="field-grid">
+            <span class="field">captured_at</span>
+            <span class="field">lat</span>
+            <span class="field">lon</span>
+            <span class="field">value</span>
+            <span class="field">unit</span>
+            <span class="field missing">location_name</span>
+            <span class="field missing">device_id</span>
+          </div>
+          <p class="note">missing-style = sparsely populated upstream</p>
+        </div>
+        <div class="card">
+          <h3>Provenance fields</h3>
+          <div class="field-grid">
+            <span class="field csv-only">md5sum</span>
+            <span class="field csv-only">uploaded_at</span>
+            <span class="field csv-only">loader_id</span>
+          </div>
+          <p class="note">Bulk export only &mdash; the live API we pulled from all session never returns these three</p>
+        </div>
+        <div class="card">
+          <h3>Sparse metadata</h3>
+          <div class="field-grid">
+            <span class="field missing">height</span>
+            <span class="field missing">surface</span>
+            <span class="field missing">radiation</span>
+          </div>
+          <p class="note">~40%, ~1%, ~0% populated. Kept for fidelity, not relied on.</p>
+        </div>
+        <div class="card accent">
+          <h3>What this prototype is actually built on</h3>
+          <p><strong>First pulls, still loaded in Open Design:</strong> 5 fields &mdash; lat, lon, value, captured_at, device_id.</p>
+          <p><strong>Newest pulls, 1000 rows &times; 4 eras:</strong> all 16 REST fields, saved, not yet pointed to in Open Design.</p>
+        </div>
+      </div>
+
+      <!-- STAGE 5: DERIVED & AGGREGATED -->
+      <div class="stage">
+        <div class="stage-head"><span class="stage-num">05</span><span class="stage-title">Derived &amp; aggregated</span></div>
+        <div class="arrow-row" aria-hidden="true">
+          <svg viewBox="0 0 200 18" width="100%" height="18"><line x1="4" y1="9" x2="190" y2="9" stroke="currentColor" stroke-width="1.5" opacity="0.35" marker-end="url(#arrowhead)"/></svg>
+        </div>
+        <div class="card">
+          <span class="status designed">area_recent_stats</span>
+          <div class="field-grid">
+            <span class="field">reading_count</span>
+            <span class="field">sensor_count</span>
+            <span class="field">mean_value</span>
+            <span class="field">p50_value</span>
+            <span class="field">min / max</span>
+            <span class="field">percentile_rank</span>
+            <span class="field">is_reliable</span>
+          </div>
+          <p class="note">One row per area &times; unit &times; time window. Rebuilt by pg_cron from the warm tier.</p>
+        </div>
+        <div class="card">
+          <h3>Deliberately left out</h3>
+          <p><span style="font-family:var(--font-mono)">status_label</span>, <span style="font-family:var(--font-mono)">health_info</span> &mdash; would reintroduce a safety verdict. Cut per Azby's direct guidance and SPEC.md &sect;10.</p>
+        </div>
+      </div>
+
+      <!-- STAGE 6: PROTOTYPE -->
+      <div class="stage">
+        <div class="stage-head"><span class="stage-num">06</span><span class="stage-title">Prototype</span></div>
+        <div class="arrow-row" aria-hidden="true">
+          <svg viewBox="0 0 200 18" width="100%" height="18"><line x1="4" y1="9" x2="190" y2="9" stroke="currentColor" stroke-width="1.5" opacity="0.35" marker-end="url(#arrowhead)"/></svg>
+        </div>
+        <div class="card accent">
+          <span class="status built">LIVE IN OPEN DESIGN</span>
+          <h3>Quick Check map</h3>
+          <ul class="plain">
+            <li>Search a place</li>
+            <li>Pins colored by percentile, never by dose</li>
+            <li>Legend, unit + window labeled</li>
+            <li>Click a pin for detail</li>
+            <li>"Not enough data here" when below threshold</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>Still to design</h3>
+          <ul class="plain">
+            <li>Trend over time (better / worse)</li>
+            <li>Coverage shown as its own signal, not just a number</li>
+          </ul>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <footer class="page">
+    Built from <code>docs/suprita/01-user-cases.md</code> through <code>03-data-structure.md</code>,
+    this session's real API pulls, and Tim's hot/warm/cold framing from issue&nbsp;#36.
+    Data from <a href="https://safecast.org" target="_blank" rel="noopener">Safecast</a>, CC0.
+  </footer>
+</div>
+
+<svg width="0" height="0" style="position:absolute">
+  <defs>
+    <marker id="arrowhead" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+      <polygon points="0 0, 7 3, 0 6" fill="currentColor" opacity="0.45" />
+    </marker>
+  </defs>
+</svg>

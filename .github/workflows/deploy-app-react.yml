@@ -53,6 +53,9 @@ on:
     branches: [main, dev]
     paths:
       - 'app/**'
+      # T-010: the prototype page is copied into the bundle (dist/prototype/),
+      # so a change to it alone must deploy too.
+      - 'docs/suprita/_demo/prototype-aizuwakamatsu-oct16.html'
       - '.github/workflows/deploy-app-react.yml'
       - '.github/scripts/connect-publish-static-async.sh'
   workflow_dispatch:
@@ -162,10 +165,26 @@ jobs:
           VITE_SUPABASE_ANON_KEY: ${{ vars.VITE_SUPABASE_ANON_KEY }}
         run: npm run build
 
+      # T-010: the HTML prototype with the real Measurement Insights tab, at
+      # <this tier's web URL>/prototype/, calling this tier's API same-origin.
+      # After the SPA build, which empties dist/. The script takes the API base
+      # from the tier (never from input) and scans the bundle for localhost,
+      # keys and signed URLs. No Supabase build variables are passed: the page
+      # reads data only through the API.
+      - name: Assemble full homepage and standalone Insights
+        working-directory: app
+        run: node scripts/build-insights-preview.mjs --tier ${{ steps.tier.outputs.tier }}
+
       - name: Verify build output
         run: |
           test -f app/dist/index.html
-          echo "Build output present"
+          test -f app/dist/safecast-insights.js
+          test -f app/dist/insights/index.html
+          test -d app/dist/insights/assets
+          cmp app/dist/index.html app/dist/prototype/index.html
+          test -f app/dist/prototype/index.html
+          test -f app/dist/prototype/safecast-insights.js
+          echo "Build output present (full homepage + insights/ + prototype/)"
 
       # Same fail-fast check `rsconnect content describe` did, via the Connect
       # API directly - rsconnect-python is not installed here because the
@@ -300,6 +319,14 @@ jobs:
               -H "Authorization: Key $CONNECT_API_KEY" "$target" || true)
             if [ "$code" = "200" ]; then
               echo "  200 - LIVE. The $TIER SPA is serving at $target"
+              # T-010: the prototype ships in the same bundle; say whether it is there.
+              pcode=$(curl -s -o /dev/null -m 20 -w '%{http_code}'                 -H "Authorization: Key $CONNECT_API_KEY" "${target}prototype/safecast-insights.js" || true)
+              if [ "$pcode" = "200" ]; then
+                echo "  200 - the prototype is serving at ${target}prototype/"
+              else
+                echo "  prototype/safecast-insights.js answered HTTP ${pcode:-none}: NOT LIVE"
+                exit 1
+              fi
               exit 0
             fi
             case "$code" in

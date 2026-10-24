@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "metadata": {
+    "appmode": "static",
+    "primary_html": "index.html"
+  },
+  "files": {
+    "index.html": {
+      "checksum": "cf2580eb2ddbd8e42cfc05178c9c48d8"
+    }
+  }
+}

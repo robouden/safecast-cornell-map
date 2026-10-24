@@ -1,0 +1,14 @@
+# Runtime packages for the Cornell Safecast Aggregator API. Pinned exactly (posit-dlc: pin with ==).
+# Versions are the ones installed and tested on 2026-10-16 with Python 3.12.
+fastapi==0.143.3
+starlette==1.8.0
+pydantic==2.14.1
+pydantic_core==2.50.1
+annotated-types==0.8.0
+typing_extensions==4.16.0
+typing-inspection==0.4.4
+anyio==4.15.1
+idna==3.20
+uvicorn==0.54.0
+click==8.5.0
+h11==0.16.0

@@ -16,6 +16,8 @@ real piece of work (§2 onward).
 | You want | Skill |
 |---|---|
 | Big/multi-unit work, orchestration, parallel subagents, the contract, branches | `/superagent` |
+| Where data lives; adding a table, bucket prefix, route or Connect item | `docs/data-registry.md` first, then `/superagent` "Where data lives" |
+| Building any UI (page, screen, chart, dashboard) | a React module under `app/modules/<feature>/`; `/superagent` "Deliverables are React modules" |
 | What does <term> mean; which framework do we use for X | `/glossary` |
 | Comment on a GitHub issue; a weekly check-in; tag someone | `/rmcp-signed-comment` |
 | A teammate's GitHub handle | `/team-roster` |
@@ -32,7 +34,9 @@ the skills above point into it rather than duplicating it.
 
 ## 2. Session start
 
-1. **`broker_whoami`.** Always first. It tells you who the broker thinks you
+0. **Read the newest `docs/HANDOFF-*.md`** and `docs/data-registry.md` before
+   proposing work; `/superagent` §0 has the full session-start list.
+1. **`broker_whoami`.** Always first among broker calls. It tells you who the broker thinks you
    are and which scopes you actually hold. If it names someone else, or errors,
    stop and say so — do not proceed on an assumption about identity.
 2. **Know which branch you are on.** Feature branch cut from `dev`. If you are
@@ -107,13 +111,22 @@ Safecast and the CC0 dedication, and link to safecast.org. Label derived values
 9. **Comment on issues only through `safecast_github_issue_comment`**, and
    never write your own signature — the tool appends it. See
    `/rmcp-signed-comment`.
+10. **Create only what `docs/data-registry.md` lists**; never alter another
+    track's live table or bucket path (CONTRACT rule 11). Detail: `/superagent`.
+11. **Read the newest handoff at session start and update it at the end.**
+    Detail: `/superagent` §0 and §9.
+12. **A UI deliverable is a tested React module under `app/modules/`**; HTML in
+    `docs/` is a sketch; the API is R Plumber only. Detail: `/superagent`.
+13. **Check in as `status: pending_review` + `result`.** Only a human sets
+    `done`, with `reviewed_by` (CONTRACT rule 10). A hook or CI denial is a
+    finding to report, never to route around (rule 12).
 
 ## 5. Sub-agents
 
 Second-tier models only (**Opus or Sonnet, never Fable**). **15-minute hard
 box** — at the limit, stop and write the partial result into the CONTRACT
 task's `progress:` note. **Launch in parallel, in one message**, with disjoint
-`owns:` lists. `/superagent` §2 has the charter template.
+`owns:` lists. `/superagent` §4 has the charter template.
 
 ## 6. When NOT to plan
 

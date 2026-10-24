@@ -1,0 +1,182 @@
+# contract-blocks-map-demo.yaml — CONTRACT.yaml blocks proposed by
+# docs/historical/PLAN-2026-10-23-historical-map-demo.md. NOT yet in CONTRACT.yaml.
+# Paste after Tim approves the plan. T-042 already exists in the ledger: replace its
+# title, owns, reads and definition_of_done with the block below (status stays todo).
+# Quote every string containing a colon.
+
+tasks:
+
+  - id: T-042
+    track: H
+    title: "M-03 + M-04 Historical hexagon map module: HexMap (MapLibre + h3-js), CellCard, DistributionCard, Legend, SourceNote, HistoricalMapPage, SPA route #historical"
+    status: todo
+    tier: sonnet
+    wave: 3
+    owner: ""
+    started_at: ""
+    blocked_on: "T-044 (data layer); T-043 for the live pointer"
+    reviewed_by: ""
+    owns:
+      - "app/modules/archive/"
+      - "app/app.jsx   # one route line"
+      - "app/package.json   # dependencies only: maplibre-gl, h3-js, motion (pinned)"
+      - "app/tests/archive-cards.test.jsx"
+      - "app/tests/hexmap.test.jsx"
+    reads:
+      - "docs/historical/PLAN-2026-10-23-historical-map-demo.md sections 2, 3, M-03, M-04, 5 (D12-D15)"
+      - "design/DESIGN.md sections 2, 6, 7; design/colors_and_type.css (--dose-*, --card-*, --font-*)"
+      - "app/modules/lib/tiles.js (T-044)"
+      - "app/modules/insights/InsightsPage.jsx (layout and token conventions to match)"
+    definition_of_done: >
+      npm test and npm run build pass. HexMap renders one GeoJSON source with a data-driven
+      fill (quantile rank of p50 over on-screen cells mapped to the Safecast dose tokens),
+      opacity by n, hover feature-state, a 250 ms crossfade on resolution change, lazy-loaded
+      maplibre-gl; the zoom ladder is 0-4 r2, 5-7 r4, 8-10 r6, 11+ r8. CellCard shows id,
+      resolution, unit, n, n_devices, n_device_null, mean, p50, p95, min, max, last reading,
+      the derived label and the Safecast CC0 credit with Motion count-up (off under reduced
+      motion). DistributionCard is a log-x histogram of p50 across on-screen cells with the
+      selected cell highlighted. Loading, empty, error and retry states exist. A Vitest render
+      test with the committed Tokyo fixture asserts 1,402 features and the cell 862f5a32fffffff
+      numbers. Playwright screenshots at 1280x800 and 390x844 in light, dark and colour-safe,
+      no console errors, committed under docs/historical/screenshots/. No FAKE DATA.
+    progress: ""
+    result: ""
+
+  - id: T-043
+    track: H
+    title: "M-01 Tiny pointer current.json and parents.json in the public bucket; builder and spec updated"
+    status: todo
+    tier: sonnet
+    wave: 2
+    owner: ""
+    started_at: ""
+    blocked_on: "Tim approves writing two objects to safecast-tiles (plan section 6)"
+    reviewed_by: ""
+    owns:
+      - "archive/tiles/build_h3_tiles.py   # two new outputs"
+      - "archive/tiles/test_build_h3_tiles.py"
+      - "archive/tiles/make_pointer_from_index.py   # one-off for the existing build"
+      - "archive/fixtures/current.schema.json"
+      - "archive/fixtures/current.example.json"
+      - "docs/historical/archive-spec.md   # section 5.3: two rows"
+      - "docs/data-registry.md   # rows for tiles/h3/v1/current.json and b<run>/parents.json"
+      - "safecast-tiles bucket objects tiles/h3/v1/current.json and tiles/h3/v1/b20261023T174011Z/parents.json"
+    reads:
+      - "docs/historical/PLAN-2026-10-23-historical-map-demo.md M-01 and section 2"
+      - "docs/historical/archive-spec.md section 5"
+      - "archive/local/upload.py"
+    definition_of_done: >
+      Anonymous GET of tiles/h3/v1/current.json returns under 2 KB with current_build,
+      previous_build, built_at, resolutions, windows, parents_path, index_path, total_objects,
+      credit, Cache-Control max-age=60; parents.json for b20261023T174011Z lists 1 / 98 / 2,144 /
+      31,214 parent ids for res 2 / 4 / 6 / 8 and is immutable-cached; both validate against
+      archive/fixtures/current.schema.json; the builder writes both on every run (test added);
+      spec and registry rows merged; current.json uploaded last.
+    progress: ""
+    result: ""
+
+  - id: T-044
+    track: H
+    title: "M-02 Pure data layer app/modules/lib/tiles.js with tests and the committed Tokyo tile fixture"
+    status: todo
+    tier: sonnet
+    wave: 2
+    owner: ""
+    started_at: ""
+    blocked_on: ""
+    reviewed_by: ""
+    owns:
+      - "app/modules/lib/tiles.js"
+      - "app/tests/tiles.test.js"
+      - "app/tests/fixtures/tile-822f5ffffffffff.json"
+      - "app/tests/fixtures/current.json"
+      - "app/package.json   # dependency h3-js only"
+    reads:
+      - "docs/historical/PLAN-2026-10-23-historical-map-demo.md M-02"
+      - "docs/historical/archive-spec.md section 5 (paths, record fields)"
+      - "app/modules/lib/measurements.js (module style, no React)"
+    definition_of_done: >
+      npm test passes with tests for fetchPointer, resForZoom, parentRes, parentsInView,
+      tilePath, the object cache with AbortController, recordsInView, quantileBreaks,
+      histogram, cellPolygon (antimeridian split) and normaliseUnit. The committed real
+      fixture yields 1,402 records and cell 862f5a32fffffff cpm n 521,274 p50 33; a Tokyo bbox
+      at zoom 9 selects parent 822f5ffffffffff only; histogram bin counts sum to n. No React
+      imports. The fixture carries its Safecast CC0 credit and build id.
+    progress: ""
+    result: ""
+
+  - id: T-045
+    track: H
+    title: "M-05 Fold-in: Real-time | Historical toggle in the prototype Explore Map tab; mountHistoricalMap embed export"
+    status: todo
+    tier: sonnet
+    wave: 3
+    owner: ""
+    started_at: ""
+    blocked_on: "T-042; decision D14"
+    reviewed_by: ""
+    owns:
+      - "app/insights-embed.jsx   # one added export"
+      - "app/vite.embed.config.js   # inlineDynamicImports"
+      - "docs/suprita/_demo/prototype-aizuwakamatsu-oct16.html   # ADDITIVE ONLY: one segmented control, one host div, at most 25 lines of JS, one tour line"
+      - "app/scripts/build-insights-preview.mjs   # verify step only"
+    reads:
+      - "docs/historical/PLAN-2026-10-23-historical-map-demo.md M-05 and section 3"
+      - "app/insights-embed.jsx (the mount pattern)"
+      - "docs/suprita/_demo/prototype-aizuwakamatsu-oct16.html lines 436-460 and 1490-1570 (context bar, map, mount, setPage)"
+    definition_of_done: >
+      git diff --numstat on the prototype shows insertions only. npm run build:insights-preview
+      -- --tier dev passes its scans. In Playwright on the local preview: Explore Map ->
+      Historical mounts the React map in a shadow root at the Leaflet centre and zoom with the
+      page theme applied; Real-time restores the Leaflet map and legend unchanged; Measurement
+      Insights still mounts. Reviewed by Suprita or Kelan before merge (their file).
+    progress: ""
+    result: ""
+
+  - id: T-046
+    track: H
+    title: "M-06 Design pass scoped to app/modules/archive (Impeccable) and Playwright screenshots"
+    status: todo
+    tier: opus
+    wave: 4
+    owner: ""
+    started_at: ""
+    blocked_on: "T-045"
+    reviewed_by: ""
+    owns:
+      - "app/modules/archive/   # fixes only"
+      - "docs/historical/screenshots/"
+      - "docs/historical/demo-screenshots.md"
+    reads:
+      - "design/DESIGN.md"
+      - "docs/historical/PLAN-2026-10-23-historical-map-demo.md M-06"
+    definition_of_done: >
+      The Impeccable pass runs against app/modules/archive only; accepted items and changes
+      listed in demo-screenshots.md; screenshots: Japan national zoom, Tokyo city zoom with a
+      selected cell, dark and colour-safe modes, phone width; a 10 s pan/zoom Playwright trace
+      with no long task over 100 ms, or the measured number stated; npm test and npm run
+      build pass.
+    progress: ""
+    result: ""
+
+  - id: T-047
+    track: H
+    title: "M-07 Ledger check-in, handoff, PR into dev, students notified on issue 57"
+    status: todo
+    tier: opus
+    wave: 4
+    owner: ""
+    started_at: ""
+    blocked_on: "T-046"
+    reviewed_by: ""
+    owns:
+      - "CONTRACT.yaml"
+      - "docs/HANDOFF-2026-10-24.md"
+    reads:
+      - "docs/historical/PLAN-2026-10-23-historical-map-demo.md M-07"
+    definition_of_done: >
+      python -I scripts/check_contract.py --base origin/dev reports 0 FAIL; one PR into dev
+      with the screenshots in its description; a broker-signed comment on issue 57 tells the
+      students where the toggle is and where the README for each card lives.
+    progress: ""
+    result: ""

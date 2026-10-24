@@ -1,0 +1,62 @@
+{
+  "version": 1,
+  "locale": "English_India.1252",
+  "metadata": {
+    "appmode": "python-fastapi",
+    "entrypoint": "app:app"
+  },
+  "python": {
+    "version": "3.12.10",
+    "package_manager": {
+      "name": "pip",
+      "version": "25.0.1",
+      "package_file": "requirements.txt"
+    }
+  },
+  "environment": {
+    "python": {
+      "requires": "~=3.12.0"
+    }
+  },
+  "files": {
+    "requirements.txt": {
+      "checksum": "2d89ae27e86320399e8c87d791fcc77e"
+    },
+    ".python-version": {
+      "checksum": "61939823fbcc7e8de3b61ab105331baf"
+    },
+    "app.py": {
+      "checksum": "20ca67861c47a47c4fa8bfbe319b1e17"
+    },
+    "data/2026-10-20/20261020T230600Z.device-100121.json": {
+      "checksum": "619c69ffd3f23a76029ada394156b8a2"
+    },
+    "data/2026-10-20/20261020T230600Z.device-100122.json": {
+      "checksum": "243cdd76ae32fe28ad9fc3ee688338aa"
+    },
+    "data/2026-10-20/20261020T230600Z.device-100221.json": {
+      "checksum": "74f8708101770e664345ad21866d995b"
+    },
+    "data/2026-10-20/20261020T230600Z.device-100222.json": {
+      "checksum": "920b167734727a450e9b1ae3763c5d96"
+    },
+    "data/2026-10-20/20261020T230600Z.device-100361.json": {
+      "checksum": "91e886859bcf4ea97ed09849546eda66"
+    },
+    "data/2026-10-20/20261020T230600Z.device-100362.json": {
+      "checksum": "d0fbc15edaa5eaf246e87cd540fbd9f7"
+    },
+    "data/2026-10-20/20261020T230600Z.device-101.json": {
+      "checksum": "18247260adb83fc7e07f490eaa2b2ade"
+    },
+    "data/latest.json": {
+      "checksum": "1f75bfc931d5a5b9493986c62a130547"
+    },
+    "models.py": {
+      "checksum": "c4f1ba3bad1c077d9536b4cab8fee87d"
+    },
+    "store.py": {
+      "checksum": "c259f7da850934e16aa56ebc4d045993"
+    }
+  }
+}

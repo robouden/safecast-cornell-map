@@ -1,0 +1,8 @@
+.venv/
+# downloaded CSV range samples and any parquet written by the profiler
+*.csv
+*.parquet
+*.part
+sample*/
+safecast_profile_*/
+__pycache__/

@@ -1,0 +1,352 @@
+{
+  "schema_version": 1,
+  "generated_at": "2026-10-20T23:06:00Z",
+  "credit": "Data from Safecast (CC0 1.0), https://safecast.org",
+  "note": "Each device is compared only with its own past; devices are never compared with each other. Values are raw detector counts (cpm, counts per minute), not a dose and not a health measure.",
+  "region": "japan-stations",
+  "settings": {
+    "unit": "cpm",
+    "lookbacks_days": [
+      7,
+      30
+    ],
+    "min_readings": 20,
+    "min_readings_hourly": 6,
+    "hourly_days": 7,
+    "daily_days": 30,
+    "timezone": "UTC"
+  },
+  "sites": [
+    {
+      "site_id": "aizuwakamatsu-a",
+      "name": "Aizuwakamatsu, Fukushima (approx.), site A",
+      "name_is_approximate": true,
+      "device_ids": [
+        100361,
+        100362
+      ]
+    },
+    {
+      "site_id": "aizuwakamatsu-b",
+      "name": "Aizuwakamatsu, Fukushima (approx.), site B",
+      "name_is_approximate": true,
+      "device_ids": [
+        101
+      ]
+    },
+    {
+      "site_id": "shiga-a",
+      "name": "Shiga (approx.), site A",
+      "name_is_approximate": true,
+      "device_ids": [
+        100121,
+        100122
+      ]
+    },
+    {
+      "site_id": "kagoshima-a",
+      "name": "Kagoshima (approx.), site A",
+      "name_is_approximate": true,
+      "device_ids": [
+        100221,
+        100222
+      ]
+    }
+  ],
+  "devices": [
+    {
+      "device_id": 101,
+      "site_id": "aizuwakamatsu-b",
+      "site_name": "Aizuwakamatsu, Fukushima (approx.), site B",
+      "name_is_approximate": true,
+      "latitude": 37.4932,
+      "longitude": 139.93305,
+      "position_fixed": true,
+      "unit": "cpm",
+      "latest": {
+        "captured_at": "2026-10-20T22:56:25Z",
+        "value": 48
+      },
+      "own_history": [
+        {
+          "window_label": "last 7 days",
+          "window_start": "2026-10-13T22:56:25Z",
+          "window_end": "2026-10-20T22:56:25Z",
+          "n_readings": 1961,
+          "median_value": 47,
+          "percentile_rank": 61.5,
+          "is_reliable": true,
+          "covers_full_window": true
+        },
+        {
+          "window_label": "last 30 days",
+          "window_start": "2026-09-20T22:56:25Z",
+          "window_end": "2026-10-20T22:56:25Z",
+          "n_readings": 1961,
+          "median_value": 47,
+          "percentile_rank": 61.5,
+          "is_reliable": true,
+          "covers_full_window": false
+        }
+      ],
+      "data_window": {
+        "first_reading": "2026-10-13T23:01:03Z",
+        "last_reading": "2026-10-20T22:56:25Z",
+        "n_readings": 1962
+      },
+      "chart_file": "2026-10-20/20261020T230600Z.device-101.json"
+    },
+    {
+      "device_id": 100121,
+      "site_id": "shiga-a",
+      "site_name": "Shiga (approx.), site A",
+      "name_is_approximate": true,
+      "latitude": 35.26828,
+      "longitude": 136.2493,
+      "position_fixed": true,
+      "unit": "cpm",
+      "latest": {
+        "captured_at": "2026-10-17T03:46:44Z",
+        "value": 0
+      },
+      "own_history": [
+        {
+          "window_label": "last 7 days",
+          "window_start": "2026-10-10T03:46:44Z",
+          "window_end": "2026-10-17T03:46:44Z",
+          "n_readings": 882,
+          "median_value": 0,
+          "percentile_rank": 50.0,
+          "is_reliable": true,
+          "covers_full_window": false
+        },
+        {
+          "window_label": "last 30 days",
+          "window_start": "2026-09-17T03:46:44Z",
+          "window_end": "2026-10-17T03:46:44Z",
+          "n_readings": 882,
+          "median_value": 0,
+          "percentile_rank": 50.0,
+          "is_reliable": true,
+          "covers_full_window": false
+        }
+      ],
+      "data_window": {
+        "first_reading": "2026-10-13T23:02:00Z",
+        "last_reading": "2026-10-17T03:46:44Z",
+        "n_readings": 883
+      },
+      "chart_file": "2026-10-20/20261020T230600Z.device-100121.json"
+    },
+    {
+      "device_id": 100122,
+      "site_id": "shiga-a",
+      "site_name": "Shiga (approx.), site A",
+      "name_is_approximate": true,
+      "latitude": 35.26828,
+      "longitude": 136.2493,
+      "position_fixed": true,
+      "unit": "cpm",
+      "latest": {
+        "captured_at": "2026-10-17T03:46:59Z",
+        "value": 18
+      },
+      "own_history": [
+        {
+          "window_label": "last 7 days",
+          "window_start": "2026-10-10T03:46:59Z",
+          "window_end": "2026-10-17T03:46:59Z",
+          "n_readings": 879,
+          "median_value": 15,
+          "percentile_rank": 91.5,
+          "is_reliable": true,
+          "covers_full_window": false
+        },
+        {
+          "window_label": "last 30 days",
+          "window_start": "2026-09-17T03:46:59Z",
+          "window_end": "2026-10-17T03:46:59Z",
+          "n_readings": 879,
+          "median_value": 15,
+          "percentile_rank": 91.5,
+          "is_reliable": true,
+          "covers_full_window": false
+        }
+      ],
+      "data_window": {
+        "first_reading": "2026-10-13T23:02:01Z",
+        "last_reading": "2026-10-17T03:46:59Z",
+        "n_readings": 880
+      },
+      "chart_file": "2026-10-20/20261020T230600Z.device-100122.json"
+    },
+    {
+      "device_id": 100221,
+      "site_id": "kagoshima-a",
+      "site_name": "Kagoshima (approx.), site A",
+      "name_is_approximate": true,
+      "latitude": 31.833193,
+      "longitude": 130.301922,
+      "position_fixed": true,
+      "unit": "cpm",
+      "latest": {
+        "captured_at": "2026-10-20T22:50:53Z",
+        "value": 32
+      },
+      "own_history": [
+        {
+          "window_label": "last 7 days",
+          "window_start": "2026-10-13T22:50:53Z",
+          "window_end": "2026-10-20T22:50:53Z",
+          "n_readings": 1915,
+          "median_value": 28,
+          "percentile_rank": 93.1,
+          "is_reliable": true,
+          "covers_full_window": true
+        },
+        {
+          "window_label": "last 30 days",
+          "window_start": "2026-09-20T22:50:53Z",
+          "window_end": "2026-10-20T22:50:53Z",
+          "n_readings": 1915,
+          "median_value": 28,
+          "percentile_rank": 93.1,
+          "is_reliable": true,
+          "covers_full_window": false
+        }
+      ],
+      "data_window": {
+        "first_reading": "2026-10-13T23:02:51Z",
+        "last_reading": "2026-10-20T22:50:53Z",
+        "n_readings": 1916
+      },
+      "chart_file": "2026-10-20/20261020T230600Z.device-100221.json"
+    },
+    {
+      "device_id": 100222,
+      "site_id": "kagoshima-a",
+      "site_name": "Kagoshima (approx.), site A",
+      "name_is_approximate": true,
+      "latitude": 31.833193,
+      "longitude": 130.301922,
+      "position_fixed": true,
+      "unit": "cpm",
+      "latest": {
+        "captured_at": "2026-10-20T22:55:57Z",
+        "value": 13
+      },
+      "own_history": [
+        {
+          "window_label": "last 7 days",
+          "window_start": "2026-10-13T22:55:57Z",
+          "window_end": "2026-10-20T22:55:57Z",
+          "n_readings": 1913,
+          "median_value": 13,
+          "percentile_rank": 49.8,
+          "is_reliable": true,
+          "covers_full_window": true
+        },
+        {
+          "window_label": "last 30 days",
+          "window_start": "2026-09-20T22:55:57Z",
+          "window_end": "2026-10-20T22:55:57Z",
+          "n_readings": 1913,
+          "median_value": 13,
+          "percentile_rank": 49.8,
+          "is_reliable": true,
+          "covers_full_window": false
+        }
+      ],
+      "data_window": {
+        "first_reading": "2026-10-13T23:03:07Z",
+        "last_reading": "2026-10-20T22:55:57Z",
+        "n_readings": 1914
+      },
+      "chart_file": "2026-10-20/20261020T230600Z.device-100222.json"
+    },
+    {
+      "device_id": 100361,
+      "site_id": "aizuwakamatsu-a",
+      "site_name": "Aizuwakamatsu, Fukushima (approx.), site A",
+      "name_is_approximate": true,
+      "latitude": 37.494708,
+      "longitude": 139.92604,
+      "position_fixed": true,
+      "unit": "cpm",
+      "latest": {
+        "captured_at": "2026-10-20T22:59:23Z",
+        "value": 37
+      },
+      "own_history": [
+        {
+          "window_label": "last 7 days",
+          "window_start": "2026-10-13T22:59:23Z",
+          "window_end": "2026-10-20T22:59:23Z",
+          "n_readings": 1940,
+          "median_value": 38,
+          "percentile_rank": 34.0,
+          "is_reliable": true,
+          "covers_full_window": true
+        },
+        {
+          "window_label": "last 30 days",
+          "window_start": "2026-09-20T22:59:23Z",
+          "window_end": "2026-10-20T22:59:23Z",
+          "n_readings": 1940,
+          "median_value": 38,
+          "percentile_rank": 34.0,
+          "is_reliable": true,
+          "covers_full_window": false
+        }
+      ],
+      "data_window": {
+        "first_reading": "2026-10-13T23:05:58Z",
+        "last_reading": "2026-10-20T22:59:23Z",
+        "n_readings": 1941
+      },
+      "chart_file": "2026-10-20/20261020T230600Z.device-100361.json"
+    },
+    {
+      "device_id": 100362,
+      "site_id": "aizuwakamatsu-a",
+      "site_name": "Aizuwakamatsu, Fukushima (approx.), site A",
+      "name_is_approximate": true,
+      "latitude": 37.494708,
+      "longitude": 139.92604,
+      "position_fixed": true,
+      "unit": "cpm",
+      "latest": {
+        "captured_at": "2026-10-20T22:59:23Z",
+        "value": 17
+      },
+      "own_history": [
+        {
+          "window_label": "last 7 days",
+          "window_start": "2026-10-13T22:59:23Z",
+          "window_end": "2026-10-20T22:59:23Z",
+          "n_readings": 1948,
+          "median_value": 14,
+          "percentile_rank": 94.6,
+          "is_reliable": true,
+          "covers_full_window": true
+        },
+        {
+          "window_label": "last 30 days",
+          "window_start": "2026-09-20T22:59:23Z",
+          "window_end": "2026-10-20T22:59:23Z",
+          "n_readings": 1948,
+          "median_value": 14,
+          "percentile_rank": 94.6,
+          "is_reliable": true,
+          "covers_full_window": false
+        }
+      ],
+      "data_window": {
+        "first_reading": "2026-10-13T23:05:58Z",
+        "last_reading": "2026-10-20T22:59:23Z",
+        "n_readings": 1949
+      },
+      "chart_file": "2026-10-20/20261020T230600Z.device-100362.json"
+    }
+  ]
+}

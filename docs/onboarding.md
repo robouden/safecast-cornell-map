@@ -1,8 +1,10 @@
 # Onboarding — week 1
 
+> **New here? Read [`START-HERE.md`](START-HERE.md) first** — five steps, about ten minutes, from a Connect API key to the local stack answering `/health`. This page is the week-1 reference behind it.
+
 > **Your actual checklist is the pinned onboarding issue in this repo.**
-> Open https://github.com/FRASER-LABS/safecast/issues and look for the pinned
-> issue titled *Onboarding — SAFECAST*. That issue is the live checklist; this
+> Open https://github.com/FRASER-LABS/safecast/issues/4 — *Welcome to SAFECAST —
+> start here*. That issue is the live checklist; this
 > page is the reference behind it.
 
 Everything here is task **T-001** and **T-002** in

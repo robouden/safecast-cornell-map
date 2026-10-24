@@ -1,0 +1,33 @@
+{
+  "slice": "fukushima-10km-2024-01-15",
+  "label": "LIMITED DEVELOPMENT SLICE — not coverage of the Safecast archive",
+  "attribution": "Data: Safecast, CC0 1.0 — https://safecast.org",
+  "area": {
+    "center_lat": 37.42,
+    "center_lon": 141.03,
+    "radius_m": 10000,
+    "why": "the 9 October prototype's START_PLACE 'Fukushima' and its LIVE_URL query"
+  },
+  "captured_after": "2024-01-15T00:00:00Z",
+  "captured_before": "2024-01-16T00:00:00Z",
+  "fetched_at": "2026-10-09T13:08:19Z",
+  "total_records": 828,
+  "pages": [
+    {
+      "page": 1,
+      "url": "https://api.safecast.org/measurements.json?latitude=37.42&longitude=141.03&distance=10000&captured_after=2024-01-15T00:00:00Z&captured_before=2024-01-16T00:00:00Z&per_page=1000&page=1",
+      "http_status": 200,
+      "attempts": 2,
+      "upstream_bytes": 301181,
+      "upstream_sha256": "585cb6e1466a27f1ef4ce4a3d45d8fa3d0de6faf1a38a40f5a9d50bb64d97178",
+      "redacted_fields": [
+        "user_id"
+      ],
+      "redaction": "one-time, 2026-10-09, ingest/slice/redact_committed_raw.R (SPEC 7.6)",
+      "bytes": 289589,
+      "sha256": "11ac40d87894a2977119c2fe9f4c300b9405144489e8e33a91dc62082aa4a9cb",
+      "records": 828,
+      "file": "data/slices/fukushima-10km-2024-01-15/raw/page-001.json"
+    }
+  ]
+}

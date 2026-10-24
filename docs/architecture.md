@@ -30,9 +30,13 @@ it — read the SPEC when the two disagree.
                               Student + coding agent
 ```
 
-Upstream, one-way: **Safecast** (`api.safecast.org`, the bulk CSV, and the AWS
-Open Data bucket `safecast-opendata-public-us-east-1`) → our tier-1 raw table.
-We never write back to Safecast.
+Upstream, one-way: **Safecast** (`api.safecast.org` and the bulk CSV) → our
+tier-1 raw table. We never write back to Safecast.
+
+The AWS Open Data bucket `safecast-opendata-public-us-east-1` is **abandoned —
+do not build on it**: it holds only 2019-01-01 to 2019-01-21 (checked
+2026-10-22) and is a different schema from the measurement archive. See
+[`data-architecture.md`](data-architecture.md).
 
 ## Why it is shaped this way
 

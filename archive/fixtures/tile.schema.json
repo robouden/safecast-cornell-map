@@ -1,0 +1,53 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://safecast.org/schemas/tiles/h3/v1/tile.schema.json",
+  "title": "H3 tile object, tiles/h3/v1 (docs/historical/archive-spec.md section 5)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "res", "window", "parent", "built_at", "run_id", "manifest_run_id",
+               "derived", "credit", "credit_url", "note", "records"],
+  "properties": {
+    "_note": {"type": "string", "description": "Fixtures only: FAKE DATA marker. Never present in a built tile."},
+    "schema": {"const": "tiles/h3/v1"},
+    "res": {"enum": [2, 4, 6, 8]},
+    "window": {"type": "string", "pattern": "^(all|recent5y|y20[1-9][0-9])$"},
+    "parent": {"type": "string", "pattern": "^(all-cells|[0-9a-f]{15})$"},
+    "built_at": {"type": "string", "format": "date-time", "pattern": "Z$"},
+    "run_id": {"$ref": "#/$defs/run_id"},
+    "manifest_run_id": {"$ref": "#/$defs/run_id"},
+    "derived": {"const": true},
+    "credit": {"const": "Safecast (CC0)"},
+    "credit_url": {"const": "https://safecast.org"},
+    "note": {"type": "string", "minLength": 1},
+    "records": {
+      "type": "array",
+      "maxItems": 4802,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["h3", "unit", "n", "n_devices", "n_device_null", "mean", "p50", "p95",
+                     "min", "max", "last_captured_at"],
+        "properties": {
+          "h3": {"type": "string", "pattern": "^[0-9a-f]{15}$"},
+          "unit": {"enum": ["cpm", "usv"]},
+          "n": {"type": "integer", "minimum": 1},
+          "n_devices": {"type": "integer", "minimum": 0},
+          "n_device_null": {"type": "integer", "minimum": 0},
+          "mean": {"type": "number", "minimum": 0},
+          "p50": {"type": "number", "minimum": 0},
+          "p95": {"type": "number", "minimum": 0},
+          "min": {"type": "number", "minimum": 0},
+          "max": {"type": "number", "minimum": 0},
+          "last_captured_at": {"type": "string", "format": "date-time", "pattern": "Z$"}
+        }
+      }
+    }
+  },
+  "allOf": [
+    {"if": {"properties": {"res": {"const": 2}}}, "then": {"properties": {"parent": {"const": "all-cells"}}}},
+    {"if": {"properties": {"res": {"enum": [4, 6, 8]}}}, "then": {"properties": {"parent": {"pattern": "^[0-9a-f]{15}$"}}}}
+  ],
+  "$defs": {
+    "run_id": {"type": "string", "pattern": "^[0-9]{8}T[0-9]{6}Z$"}
+  }
+}

@@ -1,11 +1,13 @@
-# CONTRACT.yaml — the Safecast task ledger.
+# CONTRACT.yaml — the Safecast task ledger. Header v2 (2026-10-23, T-017).
 #
 # RULES (enforced by /superagent, honored by every agent and human):
 #   1. Nothing gets built that isn't a task here. Writing the task IS the
 #      first step of the work.
 #   2. Check OUT before starting:  status: in_progress + owner + started_at.
-#   3. Check IN when finished:     status: done + a one-line result,
-#      IN THE SAME COMMIT as the work itself.
+#      Agents and humans may both append task blocks and check them out.
+#   3. Check IN when finished:     status: pending_review + a one-line result,
+#      IN THE SAME COMMIT as the work itself. Only a human then moves it to
+#      status: done (rule 10).
 #   4. Satisfy definition_of_done VERBATIM, not "in spirit."
 #   5. A task whose blocked_on names a human decision STAYS BLOCKED —
 #      do not route around a human gate.
@@ -18,23 +20,49 @@
 #      commit on main.
 #   9. Sub-agents: second-tier models only (Opus/Sonnet, never Fable);
 #      15-minute hard time box; disjoint owns:; launch in parallel.
+#  10. Only a human sets status: done, and only with reviewed_by set to a
+#      human GitHub handle (from team_roster) who is not the author. An agent
+#      finishing a task sets status: pending_review and fills result; it never
+#      writes status: done or reviewed_by. Tasks arriving from Kelan's
+#      unmerged PRs (#46-#51, T-013..T-016) follow this rule when merged:
+#      they land as pending_review until a human reviews them.
+#  11. Create, never clobber: a task may create new tables, columns, bucket
+#      prefixes or routes only if they are listed in docs/data-registry.md
+#      (from T-020 on); it never ALTERs, DROPs, TRUNCATEs, DELETEs from or
+#      UPDATEs a table or bucket path outside its owns. A live database or
+#      Storage change applied before its PR is reviewed is recorded in
+#      progress as a deviation, never silently.
+#  12. Hooks (.claude/hooks/) and CI (.github/workflows/check-contract.yml)
+#      enforce these rules once T-021/T-022 land; a denial is a finding to
+#      report, never something to route around or bypass.
 #
 # Task shape:
 #   - id: T-nnn
+#     track: P                   # P (platform/process) | H (historical) | RT (real-time)
 #     title: one line
-#     status: todo | in_progress | blocked | done
+#     status: todo | in_progress | blocked | pending_review | done
+#     tier: sonnet               # opus | sonnet — model tier for the worker
+#     wave: 0                    # integer; tasks in one wave run in parallel
 #     owner: ""                  # who checked it out (person or agent label)
 #     started_at: ""             # ISO date when checked out
 #     blocked_on: ""             # what/who it waits for (only when blocked)
+#     reviewed_by: ""            # human GitHub handle; empty means not reviewed
 #     owns: []                   # the absolute write boundary for this task
+#     reads: []                  # files a subagent reads first (token budget)
 #     definition_of_done: >
 #       The exact, verifiable finish line — a command that passes, a URL that
 #       answers, a file that exists. Not a vibe.
-#     progress: ""               # written when a time box expires mid-task
+#     progress: ""               # time-box notes, deviations (rule 11), re-labels
 #     result: ""                 # one line, written at check-in
+#
+# Status meanings: todo (not started) · in_progress (checked out) · blocked
+# (waits on blocked_on) · pending_review (agent finished, result filled,
+# awaiting a human) · done (a human reviewed it; reviewed_by is set).
+# Older blocks without track/tier/wave/reads are valid; the fields are added
+# when a block is next touched by its owner.
 
 spec: SPEC.md
-updated: "2026-09-22"
+updated: "2026-10-23"
 
 tasks:
 
@@ -210,3 +238,991 @@ tasks:
       is updated with the figures actually observed, replacing the projections.
     progress: ""
     result: ""
+
+  - id: T-008
+    title: "Deliverable 2 dev slice — one day of real Fukushima-area readings in Supabase, read through one bounded API route"
+    status: in_progress
+    owner: "Cici"
+    started_at: "2026-10-09"
+    blocked_on: ""
+    owns:
+      - supabase/migrations/20261009000000_measurements_slice.sql
+      - ingest/slice/
+      - data/slices/fukushima-10km-2024-01-15/
+      - api/R/measurements.R
+      - api/R/measurements_storage.R   # opt-in Storage source, SPEC §6.1 proposal
+      - api/plumber.R
+      - api/testme.R
+      - api/README.md
+      - api/manifest.json
+      - SPEC.md   # §6 route row and the §6.1 Storage-source PROPOSAL only
+      - .gitattributes   # raw slice files kept byte-exact
+      - .gitignore   # one line: .Renviron
+      - docs/broker-postgres-load.md   # shared broker load guide, from this task's load
+      - CLAUDE.md   # one pointer line to the guide
+      - AGENTS.md   # two pointer lines to the guide
+      - docs/local-dev.md   # two pointer lines to the guide
+    definition_of_done: >
+      A LIMITED DEVELOPMENT SLICE, not coverage of the archive: Safecast REST API
+      records for one documented area (10 km around 37.42, 141.03 — the
+      prototype's "Fukushima" start place) and one UTC day (2024-01-15). Radiation
+      only on the way out: GET /measurements and the database function serve
+      unit cpm (default) or usv, one unit per response, never converted; the 272
+      upstream "status" rows stay in the table as provenance and are not served
+      (400 unsupported_unit). Per SPEC §7.6 no user_id reaches the repo or the
+      table: the raw API responses are committed under
+      data/slices/fukushima-10km-2024-01-15/raw/ with only user_id removed, and
+      query.json records the exact queries plus the sha256 of the original
+      upstream bytes and of the committed file. Every stored row keeps Safecast's
+      id, unit, value, captured_at, coordinates and fetch provenance, with no
+      unit conversion and no inferred stations. One migration in
+      supabase/migrations/ creates public.measurements_slice with RLS enabled in
+      the same file, NO anon/authenticated table access, and one bounded
+      SECURITY DEFINER read function as the only public path. Applied through
+      safecast_ddl and loaded through safecast_execute with a builder token
+      (never a password or service-role key); re-running the load inserts 0
+      rows, shown with both counts. GET /measurements in api/ answers with
+      source "supabase" and returns 503 — never a file fallback — when Supabase
+      is unreachable. Rscript api/testme.R passes offline. A safecast_query
+      count for the same filter matches the API's count, pasted. Not deployed
+      by this task: deploying is T-005 and needs a human GATE 2.
+    progress: "2026-10-09 — implemented and tested locally only (92/92 api tests incl. strict date/limit parsing; migration + double load verified on a throwaway Postgres 17.11). user_id removed from table, SQL and committed raw file (SPEC §7.6). NOT applied to Supabase, NOT deployed; pushed for review as feature/d2-backend-slice-Cici (no PR, not merged). Remaining: regenerate api/manifest.json (rsconnect not installed here), builder-token migration + load via the broker, safecast_query cross-check, Supabase advisors. 2026-10-16 (feature/d2-storage-source-Cici, for review; no PR, not merged, not deployed) — added an opt-in Supabase Storage source (MEASUREMENTS_SOURCE=supabase_storage; default stays supabase_db) per a SPEC §6.1 PROPOSAL that is NOT ratified and is outside this definition_of_done. Offline: 136/136 api tests (FAKE DATA fixtures). Local reference CSV (not committed): API output matches an independent read in 4 queries. Live Storage read NOT achieved: the local publishable key authenticates, but bucket safecast is private and storage.objects has RLS on with 0 policies, so anon lists 0 objects and downloads 404; the full object path above realtime/ is unverified. Dev API on Connect is live but has no /measurements; api/manifest.json is stale. No policy, data or Storage change made. 2026-10-20 — api/manifest.json regenerated and checked against the committed LF files (see T-009 progress). Migration APPLIED, but NOT through safecast_ddl as the DoD requires: safecast_ddl refused the multi-statement file (nothing created), so Cici ran the committed file unchanged in the Supabase SQL Editor (project xnbyvefosvgdnvuxmhir, role postgres); objects are owned by postgres. Read-only checks match the file (table, indexes, function, RLS, 3 policies, grants); the database's own event trigger rmcp_broker_policies also added rmcp_broker_read / rmcp_broker_write policies and gave safecast_mcp_ddl DML grants, not in any migration. LOAD NOT DONE: safecast_execute refused a fingerprint-guarded single INSERT twice and then one verified row in exactly the committed insert-file format ('write tool: DDL is not permitted' each time); table has 0 rows; builder INSERT permission is therefore unverified. Live with 0 rows: anon table read 401, RPC 200, local API GET /measurements 200 count 0. DoD not met: migration path, 828-row load, double-load 0, safecast_query count match. Question for Tim: which statement shapes safecast_execute accepts. Storage test (2026-10-20, not a source change): safecast_storage_put wrote t009-storage-test/2026-10-20/fukushima-10km-2024-01-15-cpm-first10.csv (10 verified cpm rows, 4794 B, sha256 9cf73930...d364) to bucket safecast; reader signed-URL download matches byte for byte; the publishable (anon) key cannot read, list or sign it (NoSuchKey / NoSuchBucket / []). Test object kept. Write-guard diagnostic (2 approved zero-row probes): a plain INSERT with no ON CONFLICT reached Postgres (CHECK violation, nothing stored); the same INSERT plus 'on conflict (id) do nothing' was refused by the broker ('write tool: DDL is not permitted'). The committed load files all end in that clause; no change to them, the load, permissions or the DoD was made. 2026-10-20 first row loaded through safecast_execute (id 233959791, committed row without ON CONFLICT): rows_affected 1, all 14 fields and the fingerprint match the official record; builder INSERT permission is now verified. Remaining 827 rows: ingest/slice/plan_missing_load.R plans batches of missing rows (plain INSERT, rows byte-identical to the committed files, existing rows fingerprint-checked first); batch writes await approval. LOAD COMPLETE 2026-10-20 via the broker: 17 approved batches (plain INSERT, no ON CONFLICT), each verified by reader n and fingerprint; final 828 rows (556 cpm, 272 status), fingerprint 5ff5b80de26eabe196764c1d84853137 = local; measurements_slice_query cpm = 556; planner re-run writes nothing. DoD differences recorded, not waived: migration applied in the SQL Editor, not safecast_ddl; idempotent re-run is enforced by plan_missing_load.R (0 rows written) rather than by ON CONFLICT in the database; the safecast_query count vs API count check passes locally (556 = 556), not yet on a deployed API. 2026-10-20: the load experience is written up as the shared guide docs/broker-postgres-load.md (verified broker behavior, generic procedure, error taxonomy), linked from CLAUDE.md, AGENTS.md, docs/local-dev.md and ingest/slice/README.md; plan_missing_load.R is marked slice-specific. No database, permission or definition-of-done change."
+    result: ""
+
+  - id: T-009
+    title: "Measurement Insights minimal slice — summary statistics, value profile and coverage in the SPA from GET /measurements (T-008 slice)"
+    status: in_progress
+    owner: "Cici"
+    started_at: "2026-10-20"
+    blocked_on: ""
+    owns:
+      - app/app.jsx
+      - app/modules/lib/measurements.js
+      - app/modules/insights/
+      - app/tests/measurements.test.js
+      - app/tests/insights-stats.test.js
+      - app/tests/insights-page.test.jsx
+      - app/tests/sliceResponse.js
+      - app/README.md
+    definition_of_done: >
+      The SPA shows a Measurement Insights section that follows the cards of the
+      Measurement Insights page in docs/suprita/_demo/prototype-aizuwakamatsu-oct16.html
+      (filters, summary statistics, measurement profile, data coverage, about
+      this data) and reads ONLY GET /measurements through app/modules/lib/ —
+      no embedded rows, no Safecast API call from the browser, no fallback to
+      a file or fixture. One set of filters (UTC time window inside the slice
+      day, unit cpm or usv, device) drives every card. Statistics never mix
+      units, never convert cpm to a dose rate, and are computed per device by
+      default because cpm from different detectors is not comparable. Every
+      card names its unit, its computation, and whether it covers all rows
+      matching the filter or a truncated page (the API's truncated flag).
+      Loading, empty, error (with the API's error code) and truncated states
+      are rendered. Safecast is credited with a link to https://safecast.org
+      and the CC0 dedication, and the T-008 slice limits (one UTC day, 10 km
+      around 37.42, 141.03) are shown on the page. Data requests and
+      statistics live in modules testable without React; "cd app && npm test"
+      and "npm run build" pass, with at least one test from a stored-row-shaped
+      API response to rendered numbers. Live verification needs T-008's
+      Supabase load and a dev deploy (T-005 / GATE 2), neither done by this
+      task.
+    progress: "2026-10-20 (feature/d2-storage-source-Cici; origin/dev merged in locally; committed locally, not pushed, not deployed). Code complete for the DoD's SPA part: modules/lib/measurements.js (request, row validation, API error codes; response completeness judged only from the API's truncated flag and count, else 'unknown'; no fallback) and modules/insights/ (stats, value histogram, observed-readings coverage grid, InsightsPage: filters, key observations, per-device summary statistics, measurement profile, data coverage, about this data). Local checks: npm ci; npm test 52/52 (tests use the committed real slice file as an API stand-in); npm run build OK. Local rehearsal only: the real api/plumber.R with supabase_rpc replaced by an uncommitted stand-in over the committed slice served 556 cpm rows and the page rendered them (headless Edge); this exercises SPA to API, not the database. Database connection and query NOT yet verified successfully: the same API using the local .Renviron answered 503 supabase_unavailable (HTTP 404 from the RPC endpoint, consistent with measurements_slice_query not existing; safecast_query shows no measurements_slice table). For T-008: api/manifest.json regenerated (9 files incl. both R/measurements*.R, appmode api, checksums equal the committed LF files). Remaining: T-008 Supabase migration + load (builder token), safecast_query cross-check, Connect Vars on the dev API item, PR into dev, GATE 2, live check of /safecast-dev/ and /safecast-dev-api/measurements. 2026-10-20 source guard: the SPA accepts only source supabase, table public.measurements_slice, the exact measurements_label of api/R/measurements.R, and a query echo equal to the request; anything else (incl. the Storage source) is a source_mismatch error. npm test 61/61. Provenance of the 828 rows re-checked read-only: committed raw sha256 matches query.json; all 828 rows identical to per-device queries of api.safecast.org on 2026-10-20 (the original location+time query returned HTTP 500 four times, so its upstream hash could not be re-checked and area coverage stays unverified). Live check against Supabase with the T-008 table still EMPTY: local API 200, source guard passes on real metadata, page shows the empty state, worded as what the table returned (0 rows), not as missing Safecast readings. npm test 62/62. Rendering real rows from Supabase verified locally 2026-10-20 after the T-008 load: real API -> Vite proxy -> page; full-day and 06-12 / 18-24 UTC per-device statistics equal an independent computation from the raw page; usv empty; source guard passes. Not deployed (T-005 / GATE 2)."
+    result: ""
+
+  - id: T-010
+    title: "Measurement Insights in the HTML prototype — the T-009 page mounted in the prototype's Insights tab, shipped with the SPA bundle at <tier>/prototype/"
+    status: in_progress
+    owner: "Cici"
+    started_at: "2026-10-20"
+    blocked_on: ""
+    owns:
+      - app/insights-embed.jsx
+      - app/vite.embed.config.js
+      - app/scripts/build-insights-preview.mjs
+      - app/modules/insights/insights-embed.css
+      - app/modules/insights/InsightsPage.jsx   # one line: the CSS import moves to the hosts (T-009 file, same owner)
+      - app/app.jsx   # one line: imports insights.css (T-009 file, same owner)
+      - app/tests/insights-embed.test.jsx
+      - app/package.json   # one script: build:insights-preview
+      - app/vitest.config.js   # css: true, for the ?inline CSS import
+      - docs/suprita/_demo/prototype-aizuwakamatsu-oct16.html   # additive edits to the Insights tab hook, a data-source notice and the guide's Insights step only; Suprita's file
+      - .github/workflows/deploy-app-react.yml   # one build step, one verify check, one path filter line
+      - .gitignore   # dist-embed/, dist-preview/, dist-preview-local/
+    definition_of_done: >
+      The prototype page (docs/suprita/_demo/prototype-aizuwakamatsu-oct16.html)
+      shows the T-009 Measurement Insights page in its Insights tab, rendered
+      by the same InsightsPage, data module and source guard as the SPA (no
+      fork), inside a shadow root so neither side's styles reach the other;
+      the other tabs are unchanged and a notice on the page says only
+      Insights reads the project database. If the module is missing the tab
+      says so and does not show the sample-based version. npm test passes.
+      deploy-app-react.yml builds it into the SPA bundle as dist/prototype/
+      with the tier's path-relative API base; no new Connect content and no
+      change to Suprita's own prototype item. After the merge into dev, on
+      https://connect.systems-apps.com/safecast-dev/prototype/ the Insights
+      tab answers from /safecast-dev-api/measurements (count 556 for the full
+      day in cpm, source supabase); its full-day, 06-12 and 18-24 UTC
+      per-device statistics match an independent computation from the raw
+      page; the filters issue new requests; the source is shown. No
+      localhost, credential or signed URL in the page bundle.
+    progress: "2026-10-20: local integration done and verified (headless Edge, local API via vite preview proxy: 22 checks incl. filters, independent statistics, Light/Dark/Colour-safe, style isolation, source guard, missing-module message); npm test 65/65. Route changed the same day at Cici's request: no personal preview; the page ships in the existing dev SPA bundle at /safecast-dev/prototype/ through deploy-app-react.yml. Not pushed, not deployed."
+    result: ""
+
+  - id: T-011
+    title: Serve the complete interface at the Connect content root
+    status: pending_review
+    owner: "Codex"
+    started_at: "2026-10-20"
+    owns: [SPEC.md, app/README.md, app/scripts/build-insights-preview.mjs, .github/workflows/deploy-app-react.yml]
+    definition_of_done: >
+      npm test and the dev-tier build pass. dist/index.html is the complete
+      interface with its Insights module beside it; prototype/ stays available;
+      insights/ preserves the standalone page with working relative assets.
+      Verify the built files and HTTP paths locally. No deployment required.
+    result: "65/65 unit tests pass; dev build passes; local HTTP 200 for root, prototype/, insights/ and relative assets; complete homepage and prototype match, dev API base verified. Not deployed."
+    progress: "2026-10-23: re-labelled pending_review by T-017 (rule 10): marked done by an agent with no human reviewer; a human sets done after review."
+
+  - id: T-012
+    title: Connect Explore Map to the existing real measurement slice
+    status: pending_review
+    owner: "Codex"
+    started_at: "2026-10-22"
+    owns: [app/modules/lib/mapMeasurements.js, app/insights-embed.jsx, app/tests/map-measurements.test.js, docs/suprita/_demo/prototype-aizuwakamatsu-oct16.html, docs/map-data-mvp.md, SPEC.md]
+    definition_of_done: >
+      Map loads the existing bounded CPM slice through the shared measurements
+      client without upstream/sample fallback. Preserve raw units, disclose
+      limits, and show loading, empty, error and retry states. Unit tests and
+      dev build pass; verify browser behavior and record live-access limits.
+      Document storage, schema and MVP scope. No schema write or deploy.
+    result: "69/69 tests pass; dev build passes. Browser verified 556 real API points, 140 in 06-12 UTC, point details, CSV, Insights, empty/error/retry and repaired layout. Reader broker confirmed 556 CPM + 272 status rows. No DB writes or deployment."
+    progress: "2026-10-23: re-labelled pending_review by T-017 (rule 10): marked done by an agent with no human reviewer; a human sets done after review."
+
+  # ============ Track P + Track H, from docs/historical/PLAN-2026-10-22-historical-data.md (PR 52) ============
+
+  # ---------------------------------------------------------------- Track P
+  - id: T-017
+    track: P
+    title: "P-04 CONTRACT.yaml header v2 — tier, wave, track, reads, reviewed_by; humans set done"
+    status: pending_review
+    tier: opus
+    wave: 0
+    owner: "Opus orchestrator (Tim's session)"
+    started_at: "2026-10-23"
+    reviewed_by: ""
+    owns: ["CONTRACT.yaml   # header comment and task-shape comment only"]
+    reads: ["CONTRACT.yaml header", "docs/historical/lab-guardrails.md §(a) rows for scorecard contract.yml and sixsigma contract-ledger"]
+    definition_of_done: >
+      python -c "import yaml; yaml.safe_load(open('CONTRACT.yaml'))" exits 0.
+      The header has rules 1-12 including: only a human sets status done
+      (reviewed_by required); agents may append and check out; a live DB or
+      Storage change applied before PR review is recorded in progress as a
+      deviation. T-011 through T-016 are re-labelled pending_review with a
+      one-line note each. No task block other than those labels is altered.
+    result: "Header v2: rules 10-12 (humans alone set done with reviewed_by; create-never-clobber; hooks/CI enforce), new fields track/tier/wave/reads/reviewed_by, status pending_review. T-011 and T-012 relabelled pending_review. DoD gap for the reviewer: T-013..T-016 exist only in Kelan's unmerged PRs 46-51, so they were not relabelled; rule 10 covers them on merge. yaml.safe_load OK, 30 tasks."
+
+  - id: T-018
+    track: P
+    title: "P-06 Refresh stale facts — PostGIS/pg_cron present, today's archive sizes, supabase-connect rewrite"
+    status: pending_review
+    tier: sonnet
+    wave: 0
+    owner: "Opus orchestrator (Tim's session)"
+    started_at: "2026-10-23"
+    reviewed_by: ""
+    owns: ["docs/data-architecture.md", "docs/architecture.md", ".claude/skills/supabase-connect/SKILL.md", "docs/onboarding.md"]
+    reads: ["docs/historical/PLAN-2026-10-22-historical-data.md §2", "supabase/migrations/20261009000000_measurements_slice.sql"]
+    definition_of_done: >
+      grep -rn "PostGIS is not installed" docs/ .claude/ prints nothing. Every
+      measured number in docs/data-architecture.md carries its date; the live
+      sizes from 2026-10-22 (33,780,286,080 bytes CSV; 9,276,246,032 bytes tar.gz)
+      are added beside the September ones. supabase-connect SKILL.md describes
+      Safecast's actual pattern (broker roles, anon-only bounded RPC, no user
+      tables) and links the slice migration; the user_id/auth.uid() text is gone.
+    result: "data-architecture.md: trap 3 corrected (PostGIS 3.3.7 + pg_cron 1.6.4 installed, 2026-10-22), 2026-10-22 sizes beside 2026-09-12, every number dated; architecture.md: S3 Open Data bucket marked abandoned; supabase-connect skill rewritten to Safecast's real pattern (no user tables, anon-only bounded RPCs, broker roles, rmcp_broker_policies) and client path fixed; onboarding.md needed no change. grep for the false PostGIS line and auth.uid outside docs/historical: none."
+
+  - id: T-019
+    track: P
+    title: "P-07 Session handoff file and template"
+    status: pending_review
+    tier: sonnet
+    wave: 0
+    owner: "Opus orchestrator (Tim's session)"
+    started_at: "2026-10-23"
+    reviewed_by: ""
+    owns: ["docs/HANDOFF-2026-10-22.md", "docs/handoff-template.md", "CLAUDE.md   # one 'First thing every session' pointer line"]
+    reads: ["docs/historical/PLAN-2026-10-22-historical-data.md §1-§3, §9", "docs/historical/lab-guardrails.md (the scorecard handoff structure row)"]
+    definition_of_done: >
+      docs/HANDOFF-2026-10-22.md exists with: branch, PR, UTC datetime, Supabase
+      project ref, prior handoff (none), session type, description, requirements,
+      a checklist with warning-marked outstanding items and exact commands, how to
+      start next session. CLAUDE.md names it as the first read of every session.
+    result: "docs/HANDOFF-2026-10-22.md (674 words) and docs/handoff-template.md written; CLAUDE.md now opens with First thing every session: read the newest docs/HANDOFF-*.md. No NetIDs or emails."
+
+  - id: T-020
+    track: P
+    title: "P-01 Ratify SPEC §4/§5 and create docs/data-registry.md (closes T-003)"
+    status: blocked
+    tier: opus
+    wave: 1
+    owner: "Opus orchestrator (Tim's session)"
+    started_at: "2026-10-23"
+    reviewed_by: ""
+    blocked_on: "Humans: the T-003 meeting (Cici, Kelan, Suprita, Tim) ratifies SPEC 4-5 and fills ratified_by; Tim approves posting the signed summary comment on issue 4"
+    owns: ["SPEC.md   # §4 and §5 only", "docs/data-registry.md", "CONTRACT.yaml   # T-003 block"]
+    reads: ["SPEC.md §4-§6", "docs/historical/PLAN-2026-10-22-historical-data.md §5-§6", "docs/japan-map-storage-plan.md (PR 47)", "docs/suprita/data-architecture-aggregator.md"]
+    definition_of_done: >
+      grep -c PROPOSAL SPEC.md counts none in §4 or §5. SPEC §4 has a
+      'ratified_by:' line with human names and the date, the registry table, and
+      written answers to PostGIS (yes, installed, used), tier-3 shape (real tables
+      plus static objects) and unit conversion (read time, labelled derived, factor
+      from the device registry). docs/data-registry.md lists every table returned
+      by safecast_query on information_schema.tables (public) and every bucket
+      prefix in use, each with tier, owner, writer, reader, status. Signed comment
+      on issue 4 summarises the decision. PR approved by one student and Tim.
+    progress: "2026-10-23: draft committed (98909e9). SPEC 4 and 5 rewritten as DRAFT for ratification with ratified_by pending; decided answers written (PostGIS yes, tier 3 = real tables plus Storage objects, read-time conversion via public.conversion_factors); D1 hybrid and the zoom table written in; D2 as a proposal only. docs/data-registry.md lists tables 20, bucket prefixes 11, routes 7, Connect items 8, every live public table present (live query 2026-10-22); machine block is the fenced yaml registry block. Open questions for the meeting are in the registry and in the orchestrator report: D2 recent-data table; one or two ingest_runs; map_cell_counts vs h3_agg_coarse; history tier 2 as cleaned Parquet or not; Kelan raw-provenance prefixes; owner of rmcp_probe tables; real titles of Suprita three Connect items."
+    result: ""
+
+  - id: T-021
+    track: P
+    title: "P-02 Harness hooks — registry guard, ledger guard, branch guard, session start, stop checklist"
+    status: pending_review
+    tier: sonnet
+    wave: 1
+    owner: "Opus orchestrator (Tim's session)"
+    started_at: "2026-10-23"
+    reviewed_by: ""
+    owns: [".claude/settings.json", ".claude/hooks/"]
+    reads: ["docs/historical/lab-guardrails.md §(c) checks 1,2,4,5,6,8,10,13,15 and the bonus", "docs/historical/PLAN-2026-10-22-historical-data.md P-02 and §12", "scorecard reference: ~/scorecard/.claude/hooks/protect-generated.sh and supabase-sql-guard.sh (read-only)"]
+    definition_of_done: >
+      bash .claude/hooks/tests/run.sh prints ALL PASS. Tests prove: a Write to
+      supabase/migrations/ creating a table not in docs/data-registry.md is denied
+      and the message names the registry; a Write to an existing migration is
+      denied; a Write adding fastapi/flask/express outside aggregator/ is denied; a
+      safecast_ddl/safecast_execute/safecast_storage_put call with no in_progress
+      CONTRACT task covering the target is denied; git commit/push on main and
+      --no-verify are denied; SessionStart prints branch, in-progress tasks,
+      registry and the contract lint; Stop prints the §12 checklist and the
+      CONTRACT.yaml diff. Hooks are wired in .claude/settings.json by event and matcher.
+    result: "Five Node hooks wired in .claude/settings.json (SessionStart, PreToolUse Write|Edit|MultiEdit, PreToolUse broker ddl/execute/storage_put, PreToolUse Bash, Stop) plus lib.mjs; node .claude/hooks/tests/run.mjs -> ALL PASS (37 cases). Orchestrator smoke on the real repo: git add -A denied; explicit-path add allowed; DROP TABLE public.map_observations via safecast_ddl denied naming Kelan's registry row. For the reviewer: DoD names bash .claude/hooks/tests/run.sh, implemented as node run.mjs (Node is cross-platform for Windows and macOS students); broker ddl/execute are denied unless an in_progress task owns the target, which students will meet on first use; not implemented: SPEC-ratified gate, Stop evidence block, PostToolUse RLS feedback; not yet observed in a live session (hooks load on the next session start)."
+
+  - id: T-022
+    track: P
+    title: "P-03 CI check of contract, registry, migrations, manifests, prototypes, frameworks"
+    status: pending_review
+    tier: sonnet
+    wave: 1
+    owner: "Opus orchestrator (Tim's session)"
+    started_at: "2026-10-23"
+    reviewed_by: ""
+    owns: [".github/workflows/check-contract.yml", "scripts/check_contract.py", "scripts/README.md   # one row"]
+    reads: ["docs/historical/lab-guardrails.md §(c) checks 3,5,7,9,10,11,12,13,14", "sixsigma reference: ~/sixsigmahackathon/.claude/skills/superagent/scripts/check.sh (read-only)", ".cursor/BUGBOT.md (the Actions-minutes rule)"]
+    definition_of_done: >
+      Workflow triggers on pull_request to dev only, path-filtered to
+      CONTRACT.yaml, SPEC.md, docs/data-registry.md, supabase/migrations/**,
+      api/**, docs/**/*.html, **/requirements.txt, app/package.json. A PR that
+      marks a task done with empty reviewed_by fails naming the task id; a PR
+      adding a CREATE TABLE not in the registry fails naming the table; a PR
+      adding docs/**/*.html fails; a PR editing an existing migration fails;
+      check-manifest.sh runs when api/** changes. python -I scripts/check_contract.py
+      exits 0 on the current ledger after T-017.
+    result: "scripts/check_contract.py + .github/workflows/check-contract.yml (pull_request to dev, path-filtered, read-only). On this branch with --base origin/dev after the registry landed: 6 PASS, 1 SKIP (no api change), 0 FAIL; check 4 passes for devices and conversion_factors. Negative test (task flipped to done without reviewed_by): FAIL 2 and FAIL 3 naming the task, exit 1. Not yet run on GitHub; modified-migration, docs-html-add and framework-add paths not exercised with real diffs."
+
+  - id: T-023
+    track: P
+    title: "P-05 superagent + safecast-agent skills — registry at session start, React deliverables, dated facts, end-of-turn checklist"
+    status: pending_review
+    tier: opus
+    wave: 2
+    owner: "Opus orchestrator (Tim's session)"
+    started_at: "2026-10-23"
+    reviewed_by: ""
+    owns: [".claude/skills/superagent/SKILL.md", ".claude/skills/safecast-agent/SKILL.md", "CLAUDE.md   # two new sections", "AGENTS.md   # mirror lines"]
+    reads: ["docs/historical/PLAN-2026-10-22-historical-data.md §3, §11, §12", "docs/data-registry.md"]
+    definition_of_done: >
+      superagent §0 lists: read docs/data-registry.md and the newest
+      docs/HANDOFF-*.md; state the track. A rule says a UI deliverable is a tested
+      module under app/modules/<feature>/ rendered in the SPA, and HTML under
+      docs/ is a sketch. The §12 checklist appears verbatim. CLAUDE.md gains
+      'Storage decisions start in the registry' and 'Deliverables are React
+      modules'. A fresh session asked '/superagent what's next' prints registry and
+      handoff before proposing work (transcript pasted in the PR).
+    result: "superagent: session start now reads the newest handoff and docs/data-registry.md, states the track and checks out a task before any write; new sections Where data lives, Deliverables are React modules, Hooks and CI, and the 12-question end-of-turn checklist; check-in is pending_review (rule 10); 330 lines. safecast-agent: router rows and hard rules 10-13. CLAUDE.md: Storage decisions start in the registry; Deliverables are React modules. AGENTS.md: mirror lines; its status: done check-in line corrected. Not done (DoD): the transcript of a fresh /superagent session printing registry and handoff first needs a new session."
+
+  # ---------------------------------------------------------------- Track H
+  - id: T-024
+    track: H
+    title: "H-01 Measure before write — archive profile, H3 cell counts, and the two gates (range requests; tippecanoe/H3 on Connect)"
+    status: blocked
+    tier: sonnet
+    wave: 0
+    owner: "Opus orchestrator (Tim's session)"
+    started_at: "2026-10-23"
+    reviewed_by: ""
+    blocked_on: "Tim: gate (a) run the two signed-URL Range curls in your own terminal (the permission classifier blocked an agent from putting a signed URL on a command line); gate (b) on Connect and gate (c) free disk/RAM need a throwaway Connect item (GATE 3); Connect server version unknown (server_settings returns {})"
+    owns: ["archive/profile/", "archive/requirements.txt", "docs/historical/measurements-2026-10.md", "archive/local/", "docs/historical/full-archive-profile-2026-10.md"]
+    reads: ["docs/historical/PLAN-2026-10-22-historical-data.md §5 and H-01", "docs/data-architecture.md §1 (the 13 columns, the range-request recipe)", "docs/historical/architecture-options.md (the Next action line)"]
+    definition_of_done: >
+      python -I archive/profile/profile_archive.py --sample 2000000 completes and
+      prints: rows, rows per year, rows per unit, share with device_id, distinct
+      md5sum share, non-empty H3 cells at res 2/4/6/8 with estimated object count
+      and mean object bytes per level, Parquet bytes per year (zstd, md5 as 16-byte
+      blob), wall-clock per step. docs/historical/measurements-2026-10.md records
+      every number with date and command, carries over the 2026-10-22 evening
+      head-of-file figures from the plan §2 (206 range support, ~26,900 rows/day,
+      upload-time ordering, late uploads, unit '211'), plus gate (a): raw headers
+      of two curl -I -H "Range: bytes=0-99" calls on a public probe object (status
+      and cf-cache-status); gate (b): whether tippecanoe and DuckDB h3 install
+      locally and in a Connect Python job; gate (c): Connect server version,
+      whether per-content CPU/memory limits exist, and the free disk and RAM a
+      scheduled Python job gets (plan §5a). Each gate ends in PASS or FAIL plus
+      the fallback it selects. No existing table or bucket object is modified.
+    progress: "2026-10-23: profile done. 2,205,390-row range sample at offsets 0/8e9/17e9/26e9 (140 s, ~300 MB downloaded, deleted): Parquet ZSTD with md5 as 16-byte BLOB = 28.7 B/row, so ~7.8 GB for ~273 M rows; H3 non-empty cells (lower bounds) res2 121, res4 727, res6 5,591, res8 40,450 (still growing ~26 percent per 4x rows); tile objects at least 1/21/121/727. Findings for T-026: 0.72 percent of rows lack a usable md5sum (archive key needs a quarantine or surrogate rule); impossible capture years 2072 and 2080; device_id coverage 24-48 percent by era. Gate (a) PENDING (public URL 400 NoSuchBucket behind Cloudflare, CF-Cache-Status DYNAMIC; signed-URL Range test blocked by the classifier, not failed). Gate (b) local DuckDB h3 PASS (h3_latlng_to_cell matches python h3), tippecanoe not installed (WSL2 and Docker available), Connect PENDING. Gate (c) PENDING: Posit docs say memory/CPU limits are server config and only container-enforced under Kubernetes off-host execution. One Storage object written: safecast/tiles/_probe/range-probe.txt. 2026-10-23 later: Tim asked to see the real data before more merges: full archive downloaded to a local folder outside the repo (C drive, keep >= 200 GB free, other work running) and profiled end to end with a local prototype of the loader and aggregator; no upload, no database write. 2026-10-23 full archive built and profiled locally (docs/historical/full-archive-profile-2026-10.md): 268,743,257 rows read = 268,392,167 kept + 350,684 quarantined + 406 deduped; duplicate row_key 0; Parquet 11.48 GB (42.8 B/row, not 7.8 GB); res-8 H3 cells 2,445,341 and 31,209 res-8 objects per window (sample estimate was ~90k / 727); res 2 and 25 res-8 objects exceed 256 KB; unit spellings beyond the allowlist (microsievert 30,094; nSv/h; uSv/h; usv/hr); local Parquet queries 0.04-0.7 s. Build 3.8 h, peak RSS 4.3 GB, free disk >= 350.8 GB. Still blocked on Tim for gate (a) and gates (b)/(c) on Connect."
+    result: ""
+
+  - id: T-025
+    track: H
+    title: "H-05 Device registry and cpm→µSv/h factor table (derived, labelled, awaiting Azby/Rob)"
+    status: pending_review
+    tier: sonnet
+    wave: 0
+    owner: "Opus orchestrator (Tim's session)"
+    started_at: "2026-10-23"
+    reviewed_by: ""
+    blocked_on: "Tim 2026-10-23 morning: apply approved (D10); posting the issue-37 comment still declined"
+    owns: ["archive/devices/", "data/devices/", "supabase/migrations/<ts>_devices.sql", "docs/historical/cpm-conversion.md"]
+    reads: ["docs/historical/upstream-briefing.md §4 (conversion constants found upstream)", "docs/historical/PLAN-2026-10-22-historical-data.md H-05", "docs/broker-postgres-load.md"]
+    definition_of_done: >
+      data/devices/devices.json row count equals the last page of
+      GET /devices.json (paste the page count). data/devices/conversion_factors.csv
+      has sensor, factor, radionuclide assumption, source URL and an empty
+      confirmed_by for every row. The migration creates public.devices and
+      public.conversion_factors with RLS and anon-only SELECT policy in the same
+      file, is in docs/data-registry.md first, and is applied via safecast_ddl one
+      statement per call with the confirm step pasted. A broker-signed comment on
+      issue 37 asks Azby and Rob to confirm the factors. Nothing converts cpm
+      without the factor and the word derived.
+    progress: "2026-10-23: files done, nothing applied or posted. GET /devices.json fetched 12 pages, 285 devices (data/devices/devices.json, fields id/manufacturer/model/sensor only). conversion_factors.csv has 33 sourced rows (file:line in safecastapi, safecast-new-map, Tilemap), disagreements kept as separate rows (bGeigie 330/334/350; LND 7318 334 vs ~145 vs 33.4; LND 712 108 vs 100), confirmed_by empty everywhere; the uploader account id behind the 11000 override is deliberately not copied. Migration creates only public.devices and public.conversion_factors, RLS + policies in the same file, no BEGIN/COMMIT, references no existing table. For the reviewer: this DoD says anon-only SELECT policy, but the migration grants anon nothing (repo pattern: tables closed to anon, reads via broker roles or bounded RPC); decide which wins before applying. Verify: 285 285; 33 True; ENABLE ROW LEVEL SECURITY x2. 2026-10-23 later: Tim approved applying the migration and loading the rows through the broker (mobile prompt); posting the issue-37 comment declined for now."
+    result: "APPLIED 2026-10-23 through the broker (safecast_ddl, 18 statements, one per call, no CONFIRMATION step was requested by the broker for this profile) and loaded with safecast_execute in plain INSERT batches: public.devices 285 rows (285 distinct ids), public.conversion_factors 33 rows, confirmed_by NULL on all 33 (UNCONFIRMED, never used for conversion yet). Orchestrator re-verified read-only: RLS true on both, 10 policies (3 per table from the file + rmcp_broker_read/_write from the event trigger), no grants to anon/authenticated; row fingerprints match the committed files. Generator, batches and ddl-log in data/devices/load/. Issue-37 comment still a draft (Tim declined posting). Deviation vs DoD: the DoD says 'anon-only SELECT policy'; the applied migration grants anon nothing (repo pattern); reviewer to confirm."
+
+  - id: T-026
+    track: H
+    title: "H-02 Archive and tile layout specification (Parquet schema, manifest, H3 and PMTiles object grammar, versioning, dedupe rule)"
+    status: pending_review
+    tier: opus
+    wave: 1
+    owner: "Opus orchestrator (Tim's session)"
+    started_at: "2026-10-23"
+    reviewed_by: ""
+    blocked_on: ""
+    owns: ["docs/historical/archive-spec.md", "archive/fixtures/", "SPEC.md   # §4 archive-tier rows only", "docs/data-registry.md   # append rows only"]
+    reads: ["docs/historical/measurements-2026-10.md", "docs/historical/PLAN-2026-10-22-historical-data.md §5-§6, H-02", "sql/001_safecast_measurements.sql (the 13 columns and the shape decisions)", "docs/japan-map-storage-plan.md (the REST-id vs md5 rule)"]
+    definition_of_done: >
+      archive-spec.md defines: Parquet columns and types (md5sum BLOB(16),
+      captured_at TIMESTAMPTZ, h3_r10 BIGINT, sorted by h3_r10 within year),
+      partition paths archive/v1/year=YYYY/part-NNN.parquet, manifest.json fields,
+      H3 tile object schema and path grammar for res 2/4/6/8, PMTiles path and
+      point properties, window names, size budgets, public-read scope (tiles/
+      only), v1 freeze rule, and the dedupe rule (archive key md5sum; REST rows
+      stay source_namespace safecast_rest, never merged). One example tile object
+      and one manifest are committed under archive/fixtures/ marked FAKE DATA
+      where invented, and a jsonschema file validates both (command pasted).
+      Tim has reviewed it (reviewed_by set).
+    progress: "2026-10-23: Tim answered spec question 3: versioned build folders (tiles/h3/v1/b<run_id>/ and tiles/pmtiles/v1/b<run_id>/, immutable caching, index.json pointer to the current build). Spec revised under this task. Revision done: tiles/h3/v1/b<run_id>/... and tiles/pmtiles/v1/b<run_id>/..., immutable caching, index.json is the only mutable object and is swapped last, unchanged tiles re-referenced by full path, old builds removed only by a human after checking the current index; index.schema.json + example added; validate.py all fixtures valid; check_contract 0 FAIL."
+    result: "docs/historical/archive-spec.md + archive/fixtures/ (tile and manifest JSON Schemas, FAKE DATA examples, validate.py: all fixtures valid incl. the surrogate-key test vector). Decisions: row_key = md5sum when valid else MD5 of the 13 raw fields (md5sum stays NULL, flagged); dedupe on row_key with a zero-duplicates check in every manifest; quarantine/ for pre-2011-03-01, after-upload, out-of-range and (0,0) rows; radiation units cpm and usv only; manifest is the file list; H3 cell ids as hex strings; six PMTiles files (2 units x 3 eras). Rows merged by the orchestrator into SPEC 4 and the registry. Needs Tim's review and answers to 5 questions (pre-2011 readings, near-null-island, caching vs build-segment paths, microsievert unit, UBIGINT vs DoD BIGINT); DoD wording part-NNN and md5sum key superseded by chunk/delta and row_key."
+
+  - id: T-027
+    track: H
+    title: "H-03 Loader — daily CSV to year-partitioned GeoParquet in Storage, idempotent on md5sum"
+    status: todo
+    tier: sonnet
+    wave: 2
+    owner: ""
+    started_at: ""
+    reviewed_by: ""
+    blocked_on: "T-026; Tim provisions the archive job's Connect item and sets the S3 key pair as hidden Connect variables (GATE 3, decision D3)"
+    owns: ["archive/load/", "archive/job/", "archive/requirements.txt", "connect-target.yaml   # one new content block, sentinel GUID"]
+    reads: ["docs/historical/archive-spec.md", "docs/historical/measurements-2026-10.md", "docs/data-architecture.md §3 traps", "aggregator/job/ (Connect Python job precedent, read-only)", "posit-dlc/core/00-workflow.md"]
+    definition_of_done: >
+      python -I -m pytest archive/load passes offline on a 2 M-row real sample,
+      including a restart test (kill after chunk 2, rerun skips chunks 1-2).
+      --initial reads the CSV in 1 GB byte-range chunks with DuckDB memory_limit,
+      threads, temp_directory and preserve_insertion_order=false set from flags
+      (plan 5a), checks free disk before each chunk, logs peak RSS and scratch per
+      chunk, and resumes from ingest_runs progress. --refresh reads 25 MB head
+      blocks only until Uploaded Time is older than the archive watermark and
+      writes delta-<run>.parquet per capture year touched. A dry run prints the
+      chunk plan and settings. The job is deployed to the Connect item Tim
+      provisioned (GATE 2 preflight pasted; GUID pinned by a human, named in
+      result); its first manual run writes archive/v1/year=YYYY/*.parquet and
+      manifest.json last; row count within 2 percent of T-024's estimate or the
+      discrepancy is reported before continuing. A second --initial run against
+      the same source ETag writes zero objects; a --refresh after a one-week gap
+      reads under 50 MB. No credential in any file, log or output; the key pair
+      is read from the Connect variables named in archive/job/README.md. No
+      existing table or bucket object is modified.
+    result: ""
+
+  - id: T-028
+    track: H
+    title: "H-04 Aggregator — H3 overview tiles (res 2/4/6/8) and h3_agg_coarse + ingest_runs tables"
+    status: todo
+    tier: sonnet
+    wave: 2
+    owner: ""
+    started_at: ""
+    reviewed_by: ""
+    blocked_on: "T-027 output for at least one year"
+    owns: ["archive/aggregate/build_h3_tiles.py", "archive/aggregate/test_build_h3_tiles.py", "supabase/migrations/<ts>_h3_agg_coarse.sql", "supabase/migrations/<ts>_ingest_runs.sql"]
+    reads: ["docs/historical/archive-spec.md", "docs/broker-postgres-load.md", "supabase/migrations/20261022144832_map_observations.sql (the RLS and RPC pattern)"]
+    definition_of_done: >
+      pytest archive/aggregate passes. For one res-6 cell the tile values equal
+      an independent DuckDB query pasted into the PR. Tables are in
+      docs/data-registry.md before the migration; the migration enables RLS and
+      creates policies in the same file; anon gets only the bounded RPC
+      h3_agg_query with statement_timeout 5s. safecast_query count of
+      h3_agg_coarse equals the job log. Supabase security advisor shows no new
+      finding. Every tile object has derived true and the Safecast CC0 credit.
+    result: ""
+
+  - id: T-029
+    track: H
+    title: "H-04b Street-level PMTiles per unit (z13+, one point per reading, never thinned)"
+    status: todo
+    tier: sonnet
+    wave: 2
+    owner: ""
+    started_at: ""
+    reviewed_by: ""
+    blocked_on: "T-027; T-024 gates (a) and (b) PASS"
+    owns: ["archive/aggregate/build_pmtiles.sh", "archive/aggregate/test_build_pmtiles.sh", "archive/aggregate/README-pmtiles.md"]
+    reads: ["docs/historical/archive-spec.md", "docs/historical/measurements-2026-10.md (gate results)"]
+    definition_of_done: >
+      One file per unit per era (2011-2015, 2016-2020, 2021-present); pmtiles
+      show {unit}-{era}.pmtiles reports zoom range 13+ and tile count for cpm
+      and usv. A random res-8 cell's reading count from T-028 equals the number of
+      points in that cell's z13 tiles (test script, numbers pasted). Both files
+      answer a range request with 206 from the public tiles/ prefix. If a gate
+      failed, this task is closed as not applicable with the fallback named in
+      result.
+    result: ""
+
+  - id: T-030
+    track: H
+    title: "H-06 API — GET /tiles and GET /archive/manifest in Plumber"
+    status: todo
+    tier: sonnet
+    wave: 3
+    owner: ""
+    started_at: ""
+    reviewed_by: ""
+    blocked_on: "T-028"
+    owns: ["api/R/tiles.R", "api/R/archive.R", "api/plumber.R   # two routes", "api/testme.R   # new tests", "api/manifest.json", "SPEC.md   # §6 two route rows"]
+    reads: ["api/R/measurements.R (the validation and 503 pattern)", "docs/historical/archive-spec.md", "SPEC.md §6"]
+    definition_of_done: >
+      Rscript api/testme.R prints ALL PASS offline. /tiles validates bbox, res,
+      window, unit; for res 6 and below returns cells from h3_agg_coarse via the
+      RPC; for res 8 returns the covering tile object URLs; bbox over 5 degrees at
+      res 8 is 400; errors are JSON with a code; /archive/manifest proxies the
+      manifest with cache headers. After the dev deploy (GATE 2 preflight pasted),
+      GET /safecast-dev-api/tiles for a Fukushima bbox at res 6 returns 200 and
+      matches a safecast_query on h3_agg_coarse (both pasted). Manifest
+      regenerated and check-manifest.sh passes.
+    result: ""
+
+  - id: T-031
+    track: H
+    title: "H-07 SPA — the archive map module (H3 overview + PMTiles street level) under app/modules/archive/"
+    status: todo
+    tier: sonnet
+    wave: 3
+    owner: ""
+    started_at: ""
+    reviewed_by: ""
+    blocked_on: "T-028 tiles in Storage for Japan; T-030; decision D4; the students' Oct 29 demo has happened"
+    owns: ["app/modules/archive/", "app/modules/lib/tiles.js", "app/tests/tiles.test.js", "app/package.json   # dependencies only"]
+    reads: ["design/DESIGN.md", ".claude/skills/safecast-design-system/SKILL.md", "app/modules/lib/mapMeasurements.js (the existing map client, read-only)", "docs/historical/archive-spec.md"]
+    definition_of_done: >
+      cd app && npm test and npm run build pass. One test renders a committed
+      real tile object to a cell count. Zoom selects the layer per the plan §5
+      table; stale fetches are cancelled; legend names unit and window and says
+      derived; no data and not loaded are distinct states; a cell click shows n,
+      p50, p95, device count; Safecast CC0 credit visible. Screenshot at phone
+      width in the PR. grep -rn "FAKE DATA" app/modules/archive prints nothing.
+      Kelan's slice map files are untouched.
+    result: ""
+
+  - id: T-032
+    track: H
+    title: "H-08 Benchmark the dev tier against the adopted targets"
+    status: todo
+    tier: sonnet
+    wave: 4
+    owner: ""
+    started_at: ""
+    reviewed_by: ""
+    blocked_on: "T-030, T-031 deployed to dev"
+    owns: ["archive/bench/", "docs/historical/benchmarks-2026-11.md"]
+    reads: ["docs/japan-map-storage-plan.md (performance targets section)", "docs/historical/PLAN-2026-10-22-historical-data.md H-08"]
+    definition_of_done: >
+      node archive/bench/bench.mjs prints p50 and p95, bytes and object counts
+      for Tokyo street, Fukushima prefecture, Japan national and world, warm and
+      cold, against the dev URLs. The doc records them with date and command and
+      lists every miss of (1 MB compressed, 2000 cells, warm p95 under 1 s, cold
+      p95 under 3 s) as a follow-up task id.
+    result: ""
+
+  - id: T-033
+    track: H
+    title: "H-09 Monthly schedule, ingest_runs bookkeeping and runbook for the archive job"
+    status: todo
+    tier: sonnet
+    wave: 4
+    owner: ""
+    started_at: ""
+    reviewed_by: ""
+    blocked_on: "T-027, T-028, T-029"
+    owns: ["archive/job/schedule.md", "archive/job/run.py   # ingest_runs write and skip-if-unchanged only", "docs/historical/runbook-refresh.md"]
+    reads: ["posit-dlc/core/00-workflow.md", "archive/job/README.md", "docs/historical/archive-spec.md"]
+    definition_of_done: >
+      One scheduled run on Connect completes; its ingest_runs row (source ETag,
+      rows seen, inserted, rejected, duration, outcome) is shown via
+      safecast_query. The run is skipped with a logged reason when the source
+      Last-Modified is unchanged. The previous archive version is kept until the
+      new manifest validates. The schedule a human applied in Connect is recorded
+      in archive/job/schedule.md with the date and who set it.
+    result: ""
+
+  - id: T-034
+    track: H
+    title: "H-10 Bounded export and provenance drill-down (deferred until T-031 is live)"
+    status: todo
+    tier: sonnet
+    wave: 5
+    owner: ""
+    started_at: ""
+    reviewed_by: ""
+    blocked_on: "T-031 live on dev"
+    owns: ["api/R/export.R", "app/modules/archive/Export.jsx", "SPEC.md   # §6 one route row"]
+    reads: ["docs/historical/archive-spec.md", "api/R/tiles.R"]
+    definition_of_done: >
+      GET /archive/export with bbox at most 1 degree, at most 366 days, at most
+      100000 rows runs DuckDB over the Parquet archive and streams CSV with
+      units, timestamps, device and loader ids and the echoed query; limits are
+      disclosed in the UI; a request over a limit is 400 with a code. Rscript
+      api/testme.R and npm test pass.
+    result: ""
+
+  # ============ Track H ship-Japan units, from docs/historical/PLAN-2026-10-23-ship-japan.md ============
+
+  - id: T-035
+    track: H
+    title: "S-02 Manifest for the local archive (archive-spec section 4)"
+    status: pending_review
+    tier: sonnet
+    wave: 2
+    owner: "Opus orchestrator (Tim's session)"
+    started_at: "2026-10-23"
+    blocked_on: ""
+    reviewed_by: ""
+    owns:
+      - "archive/local/manifest_local.py"
+      - "archive/local/README.md   # one section"
+      - "archive/fixtures/validate.py   # --manifest flag only"
+    reads:
+      - "docs/historical/PLAN-2026-10-23-ship-japan.md S-02"
+      - "docs/historical/archive-spec.md section 4"
+      - "archive/fixtures/manifest.schema.json"
+    definition_of_done: >
+      archive/v1/manifest.json and archive/v1/runs/<run_id>/manifest.json written under the local archive root from the files on disk (per object path, bytes, sha256, rows, min and max captured_at; upload watermark; quarantine counts; duplicate_row_keys 0; source URL, ETag, Last-Modified); python -I archive/fixtures/validate.py --manifest <path> says valid; two random sha256 re-computed independently match; row total equals 268,392,167. No upload, no DB write.
+    progress: ""
+    result: "archive/local/manifest_local.py writes the spec manifest from the files on disk (validates against manifest.schema.json; sha256 spot checks match certutil; 268,392,167 rows; watermark 2026-10-22T02:00:01Z; duplicate_row_keys 0 re-checked). Re-run over the 348 split chunks; note text corrected for the split; both copies uploaded last to safecast/archive/v1/ and read back from the bucket (16 partitions, 348 objects, 268,392,167 rows)."
+
+  - id: T-036
+    track: H
+    title: "S-03 H3 tile builder (res 2/4/6 all 18 windows; res 8 all + recent5y; D8 unit normalisation; b<run_id>/ layout)"
+    status: pending_review
+    tier: sonnet
+    wave: 2
+    owner: "Opus orchestrator (Tim's session)"
+    started_at: "2026-10-23"
+    blocked_on: ""
+    reviewed_by: ""
+    owns:
+      - "archive/tiles/"
+    reads:
+      - "docs/historical/PLAN-2026-10-23-ship-japan.md S-03 and section 5 (D7, D8)"
+      - "docs/historical/archive-spec.md section 5"
+      - "archive/fixtures/tile.schema.json"
+      - "archive/fixtures/index.schema.json"
+      - "docs/historical/full-archive-profile-2026-10.md section 6"
+    definition_of_done: >
+      pytest archive/tiles passes; every written object validates against tile.schema.json and the index against index.schema.json; for one res-6 Japan cell n and p50 equal an independent DuckDB query pasted in the report; the Japan all-window run (bbox 24,122,46,146) reports object counts and bytes per resolution; output only under the local data root. No upload.
+    progress: "2026-10-23: builder written, 8 tests pass; Japan all-window run done and shipped (see T-038), exact quantile_cont at every resolution, 13 objects over 256 KB flagged in the index. World all-window run b20261023T174011Z in progress (res 2 and 4 done); a concurrent loop uploads its objects and publishes its index when the build summary appears. Per-year and recent5y windows not built yet."
+    result: "archive/tiles/build_h3_tiles.py + 8 tests. Japan build b20261023T171358Z (1,242 objects) and world build b20261023T174011Z (window all; r2 1, r4 98, r6 2,144, r8 31,214 = 33,457 objects, 497 MB, 45 min; exact quantile_cont at every resolution; 62 objects over 256 KB flagged in the index). Independent check: Tokyo cell 862f5a32fffffff cpm n 521,274 p50 33 equal in both builds and to a direct DuckDB query. All 18 windows built 2026-10-24 as b20261024T023957Z (no --windows: all, y2011..y2026, recent5y; r2 18, r4 928, r6 9,537, r8 39,063 = 49,546 objects, 739 MB, 39 min), uploaded concurrently, index + parents + current.json published last at 03:34Z and verified anonymously (current.json lists 18 windows; y2025 parents r4 41, r6 282)."
+
+  - id: T-037
+    track: H
+    title: "S-04 S3 uploader with dry run, skip-if-same, cache headers"
+    status: pending_review
+    tier: sonnet
+    wave: 2
+    owner: "Opus orchestrator (Tim's session)"
+    started_at: "2026-10-23"
+    blocked_on: ""
+    reviewed_by: ""
+    owns:
+      - "archive/local/upload.py"
+      - "archive/requirements.txt   # append boto3"
+    reads:
+      - "docs/historical/PLAN-2026-10-23-ship-japan.md S-04"
+      - "docs/historical/archive-spec.md section 5.3 (caching)"
+    definition_of_done: >
+      Dry run on the local archive prints the object plan and total bytes; credentials read only from SAFECAST_S3_KEY_ID and SAFECAST_S3_SECRET (optional SAFECAST_S3_REGION, SAFECAST_S3_ENDPOINT) in the environment, never logged; a 3-object test upload to safecast/_upload-test/ round-trips byte-equal and --cleanup-test removes exactly those 3 objects; Cache-Control immutable on b<run_id>/ paths and max-age=60 on index.json and manifest.json.
+    progress: ""
+    result: "archive/local/upload.py (boto3, Supabase S3 endpoint, region us-east-1): skip-if-same by size+sha256 metadata, cache headers per spec, pointers last, --min-age-seconds and --skip-pointers for uploads concurrent with a build; 3-object round-trip passed and was cleaned up. Found: the project rejects objects over ~50 MB (HTTP 413), so multipart parts are 32 MB and the archive was split to <= 45 MB chunks (archive/local/split_years.py). Measured: 11.5 GB archive uploaded in 6 min (~32 MB/s)."
+
+  - id: T-038
+    track: H
+    title: "S-05 Japan res 2/4/6 all-window tiles into bucket safecast-tiles through the broker (no S3 key needed)"
+    status: pending_review
+    tier: sonnet
+    wave: 2
+    owner: "Opus orchestrator (Tim's session)"
+    started_at: "2026-10-23"
+    blocked_on: ""
+    reviewed_by: ""
+    owns:
+      - "safecast-tiles bucket prefix h3/v1/   # objects only"
+      - "docs/historical/drafts/broker-put-log.md"
+    reads:
+      - "docs/historical/PLAN-2026-10-23-ship-japan.md S-05"
+      - "docs/historical/archive-spec.md section 5"
+    definition_of_done: >
+      Gate: one 300 KB JSON object written with safecast_storage_put and read back byte-equal via safecast_storage_sign, limit recorded; then the T-036 Japan all-window objects for res 2, 4, 6 and index.json are in bucket safecast-tiles under h3/v1/; a public URL of one res-6 tile downloads and validates against tile.schema.json; counts pasted. Builder token on for these writes only.
+    progress: "2026-10-23: superseded in method, not in goal. With the S3 key in place (S-01), Japan and world tiles are shipped by archive/local/upload.py to bucket safecast-tiles under h3/v1/ while the builder runs (files older than 60 s, index.json last), instead of text puts through safecast_storage_put. The broker size gate was not needed. Acceptance (public URL of a res-6 tile validates; counts match) still applies."
+    result: "Japan build b20261023T171358Z (res 2/4/6/8, window all; 1,242 objects, 48.6 MB) in public bucket safecast-tiles at tiles/h3/v1/b20261023T171358Z/ with tiles/h3/v1/index.json published last. Verified anonymously: index 200 max-age=60; Tokyo res-6 tile 200 immutable, sha256 equal to the index, valid against tile.schema.json; second fetch CF HIT; Range request 206 from the CDN (gate (a) PASS); cell 862f5a32fffffff cpm n 521,274 p50 33 equals the independent query. Shipped over S3 instead of broker text puts. Known leftover: a duplicate copy under safecast-tiles/h3/ (wrong prefix, first loop); not part of the layout; Tim decides deletion."
+
+  - id: T-039
+    track: H
+    title: "S-06 Upload the archive and manifest to safecast/archive/v1/"
+    status: pending_review
+    tier: sonnet
+    wave: 3
+    owner: ""
+    started_at: ""
+    blocked_on: "T-035, T-037"
+    reviewed_by: ""
+    owns:
+      - "safecast bucket prefix archive/v1/   # objects only"
+      - "docs/historical/measurements-2026-10.md   # upload timing row"
+    reads:
+      - "docs/historical/PLAN-2026-10-23-ship-japan.md S-06"
+      - "archive/local/upload.py"
+    definition_of_done: >
+      S3 listing shows 16 year objects + quarantine + runs/<run_id>/manifest.json + manifest.json with bytes equal to local; safecast_storage_sign archive/v1/manifest.json returns a URL and the JSON validates; DuckDB read_parquet over one signed year URL returns that year profile row count; upload time and MB/s recorded.
+    progress: ""
+    result: "safecast/archive/v1/: 348 chunks + quarantine + runs/20261023T014905Z/manifest.json + manifest.json (351 objects, 11,498,081,528 bytes), sizes equal to local; uploaded in 6 min. Read-back: manifest fetched from the bucket; DuckDB httpfs row counts of year=2011/chunk-00002 (545,160) and year=2024/chunk-00000 (786,432) equal the manifest; Tokyo 2024 cpm across 33 remote chunks 582,608 rows in 0.8 s. safecast_storage_sign mints URLs for the manifest and chunks. Check script: archive/local/check_bucket.py."
+
+  - id: T-040
+    track: H
+    title: "S-07 Upload world tiles to public bucket safecast-tiles; range and CDN gate"
+    status: pending_review
+    tier: sonnet
+    wave: 3
+    owner: "Opus orchestrator (Tim's session)"
+    started_at: "2026-10-23"
+    blocked_on: ""
+    reviewed_by: ""
+    owns:
+      - "safecast-tiles bucket   # all prefixes"
+      - "docs/historical/measurements-2026-10.md   # gate (a) row"
+    reads:
+      - "docs/historical/PLAN-2026-10-23-ship-japan.md S-07"
+    definition_of_done: >
+      All T-036 output uploaded, index.json last; index.json fetchable anonymously; two curl -sI -H Range calls on a public tile record status (206 expected) and cf-cache-status; gate (a) PASS or FAIL recorded with headers; counts and bytes equal local.
+    progress: ""
+    result: "World build uploaded to safecast-tiles/tiles/h3/v1/b20261023T174011Z/ concurrently with the build (33,457 objects, 497,292,439 bytes, remote equals local), index.json published last at 18:40Z: current_build 20261023T174011Z, previous_build 20261023T171358Z. Verified anonymously: index 200 and valid against index.schema.json; res-6 tiles for Berkeley (cpm n 13,792 p50 32), Kyiv (n 72,177 p50 40) and Tokyo fetched with sha256 equal to the index; two world tiles valid against tile.schema.json. Gate (a) range 206 + CDN HIT recorded under T-038."
+
+  - id: T-041
+    track: H
+    title: "S-08 Students read guide, registry rows for safecast-tiles, SPEC unit-normalisation line"
+    status: pending_review
+    tier: sonnet
+    wave: 3
+    owner: "Opus orchestrator (Tim's session)"
+    started_at: "2026-10-23"
+    blocked_on: ""
+    reviewed_by: ""
+    owns:
+      - "docs/historical/README.md"
+      - "docs/data-registry.md   # rows for safecast-tiles, archive/v1/runs/, archive/v1/quarantine/"
+      - "SPEC.md   # one line in section 4 on unit normalisation (D8)"
+    reads:
+      - "docs/historical/PLAN-2026-10-23-ship-japan.md S-08"
+      - "docs/historical/archive-spec.md"
+    definition_of_done: >
+      docs/historical/README.md explains what exists, where, how to read the Parquet from R and Python via a signed URL (snippets run against the real bucket and print the 2024 row count), the tile URL grammar and index pointer, derived vs raw, quarantine, Safecast CC0 credit; registry yaml block parses; check_contract 0 FAIL.
+    progress: ""
+    result: "docs/historical/README.md (945 words): what exists and where, derived vs raw, CC0 credit, broker-signed reads in R and Python, manifest-first chunk selection, tile URL grammar with a JS fetch, quarantine and unit rules, what is not built. Registry: archive/v1 rows, tiles rows and the safecast-tiles bucket live; devices and conversion_factors live. SPEC 4: D8 unit normalisation line. Verified: anonymous index and tile fetches 200, range 206, CDN HIT, Tokyo cell numbers match. NOT verified: the signed-URL R/Python snippets; the permission classifier blocked passing a signed URL to Python (Credential Materialization) and the unit did not route around it. The same read path is proven with the S3 key by archive/local/check_bucket.py; a human should run snippet 2 once."
+
+  - id: T-042
+    track: H
+    title: "M-03 + M-04 Historical hexagon map module: HexMap (MapLibre + h3-js), CellCard, DistributionCard, Legend, SourceNote, HistoricalMapPage, SPA route #historical"
+    status: pending_review
+    tier: sonnet
+    wave: 3
+    owner: "Opus orchestrator (Tim's session), Sonnet unit"
+    started_at: "2026-10-23"
+    blocked_on: ""
+    reviewed_by: ""
+    owns:
+      - "app/modules/archive/"
+      - "app/app.jsx   # one route line"
+      - "app/package.json   # dependencies only: maplibre-gl, h3-js, motion (pinned)"
+      - "app/tests/archive-cards.test.jsx"
+      - "app/tests/hexmap.test.jsx"
+    reads:
+      - "docs/historical/PLAN-2026-10-23-historical-map-demo.md sections 2, 3, M-03, M-04, 5 (D12-D15)"
+      - "design/DESIGN.md sections 2, 6, 7; design/colors_and_type.css (--dose-*, --card-*, --font-*)"
+      - "app/modules/lib/tiles.js (T-044)"
+      - "app/modules/insights/InsightsPage.jsx (layout and token conventions to match)"
+    definition_of_done: >
+      npm test and npm run build pass. HexMap renders one GeoJSON source with a data-driven
+      fill (quantile rank of p50 over on-screen cells mapped to the Safecast dose tokens),
+      opacity by n, hover feature-state, a 250 ms crossfade on resolution change, lazy-loaded
+      maplibre-gl; the zoom ladder is 0-4 r2, 5-7 r4, 8-10 r6, 11+ r8. CellCard shows id,
+      resolution, unit, n, n_devices, n_device_null, mean, p50, p95, min, max, last reading,
+      the derived label and the Safecast CC0 credit with Motion count-up (off under reduced
+      motion). DistributionCard is a log-x histogram of p50 across on-screen cells with the
+      selected cell highlighted. Loading, empty, error and retry states exist. A Vitest render
+      test with the committed Tokyo fixture asserts 1,402 features and the cell 862f5a32fffffff
+      numbers. Playwright screenshots at 1280x800 and 390x844 in light, dark and colour-safe,
+      no console errors, committed under docs/historical/screenshots/. No FAKE DATA.
+    progress: ""
+    result: "app/modules/archive/ (HexMap + useHexTiles + basemaps + maplibreWorker, CellCard, DistributionCard, Legend, SourceNote, HistoricalMapPage, README) and route #historical (hash params theme, lat, lng, z, cell). npm test 140/140, build clean; maplibre-gl, its worker and the page are lazy chunks, main chunk unchanged at 174 kB. Playwright on dev and on the production preview: hexagons draw at res 4, 6 and 8, no console errors; Tokyo cell 862f5a32fffffff card shows n 521,274, p50 33, 11 devices. Screenshots in docs/historical/screenshots/2026-10-23-historical-*.png (Japan, Tokyo selected, Tokyo res 8, Fukushima dark, Fukushima colour-safe, phone 390 px). Fixed in review: MapLibre 6 worker URL via Vite ?worker&url (no hexagons without it), resize re-reads the view, phone legend compact and dock not sticky. Note for M-06: the Tokyo fixture holds 1,305 cpm + 97 usv records (1,402 total); rank colouring spreads a narrow range (29-41 cpm) over the whole ramp, worth a design decision; 10 s pan/zoom trace not yet recorded."
+
+  # ============ Historical map demo units, from docs/historical/PLAN-2026-10-23-historical-map-demo.md (PR 58) ============
+  - id: T-043
+    track: H
+    title: "M-01 Tiny pointer current.json and parents.json in the public bucket; builder and spec updated"
+    status: pending_review
+    tier: sonnet
+    wave: 2
+    owner: "Opus orchestrator (Tim's session), Sonnet unit"
+    started_at: "2026-10-23"
+    blocked_on: ""
+    reviewed_by: ""
+    owns:
+      - "archive/tiles/build_h3_tiles.py   # two new outputs"
+      - "archive/tiles/test_build_h3_tiles.py"
+      - "archive/tiles/make_pointer_from_index.py   # one-off for the existing build"
+      - "archive/fixtures/current.schema.json"
+      - "archive/fixtures/current.example.json"
+      - "docs/historical/archive-spec.md   # section 5.3: two rows"
+      - "docs/data-registry.md   # rows for tiles/h3/v1/current.json and b<run>/parents.json"
+      - "safecast-tiles bucket objects tiles/h3/v1/current.json and tiles/h3/v1/b20261023T174011Z/parents.json"
+    reads:
+      - "docs/historical/PLAN-2026-10-23-historical-map-demo.md M-01 and section 2"
+      - "docs/historical/archive-spec.md section 5"
+      - "archive/local/upload.py"
+    definition_of_done: >
+      Anonymous GET of tiles/h3/v1/current.json returns under 2 KB with current_build,
+      previous_build, built_at, resolutions, windows, parents_path, index_path, total_objects,
+      credit, Cache-Control max-age=60; parents.json for b20261023T174011Z lists 1 / 98 / 2,144 /
+      31,214 parent ids for res 2 / 4 / 6 / 8 and is immutable-cached; both validate against
+      archive/fixtures/current.schema.json; the builder writes both on every run (test added);
+      spec and registry rows merged; current.json uploaded last.
+    progress: ""
+    result: "Builder writes b<run>/parents.json then current.json (last) on every run; make_pointer_from_index.py made both for the world build and uploaded them (parents first). Anonymous GET 2026-10-23: current.json 200, 527 bytes, Cache-Control public max-age=60, CORS *; parents.json 200, 602,535 bytes (87 KB gzip), immutable; counts for window all res 2/4/6/8 = 1 / 98 / 2,144 / 31,214; both remote objects valid against archive/fixtures/current.schema.json. 12 builder tests pass. Spec 5.1/5.3/5.4 and registry rows (live) added. Caveat: parents.json assumes every tile sits in the current build folder; a refresh that re-references older tiles needs a per-parent build field."
+
+  - id: T-044
+    track: H
+    title: "M-02 Pure data layer app/modules/lib/tiles.js with tests and the committed Tokyo tile fixture"
+    status: pending_review
+    tier: sonnet
+    wave: 2
+    owner: "Opus orchestrator (Tim's session), Sonnet unit"
+    started_at: "2026-10-23"
+    blocked_on: ""
+    reviewed_by: ""
+    owns:
+      - "app/modules/lib/tiles.js"
+      - "app/tests/tiles.test.js"
+      - "app/tests/fixtures/tile-822f5ffffffffff.json"
+      - "app/tests/fixtures/current.json"
+      - "app/package.json   # dependency h3-js only"
+    reads:
+      - "docs/historical/PLAN-2026-10-23-historical-map-demo.md M-02"
+      - "docs/historical/archive-spec.md section 5 (paths, record fields)"
+      - "app/modules/lib/measurements.js (module style, no React)"
+    definition_of_done: >
+      npm test passes with tests for fetchPointer, resForZoom, parentRes, parentsInView,
+      tilePath, the object cache with AbortController, recordsInView, quantileBreaks,
+      histogram, cellPolygon (antimeridian split) and normaliseUnit. The committed real
+      fixture yields 1,402 records and cell 862f5a32fffffff cpm n 521,274 p50 33; a Tokyo bbox
+      at zoom 9 selects parent 822f5ffffffffff only; histogram bin counts sum to n. No React
+      imports. The fixture carries its Safecast CC0 credit and build id.
+    progress: ""
+    result: "app/modules/lib/tiles.js (pure, h3-js 4.5.0 pinned) + 50 tests; npm test 119/119, npm run build clean. Real fixtures: Tokyo tile 822f5ffffffffff (1,402 records; cell 862f5a32fffffff cpm n 521,274 p50 33) and the served current.json. Tokyo bbox selects parent 822f5ffffffffff only; res 2 is the single object all-cells; missing tile (HTTP 400/404) = empty tile; fetchParents reads the served window-then-res shape (fixed in review). Open: normaliseUnit labels nSv/h-derived usv only if a record carries normalised_from, which no tile has yet; the tile-level note carries that fact (T-042 to show it)."
+
+  - id: T-045
+    track: H
+    title: "M-05 Fold-in: Real-time | Historical toggle in the prototype Explore Map tab; mountHistoricalMap embed export"
+    status: pending_review
+    tier: sonnet
+    wave: 3
+    owner: "Opus orchestrator (Tim's session), Sonnet unit"
+    started_at: "2026-10-23"
+    blocked_on: ""
+    reviewed_by: ""
+    owns:
+      - "app/insights-embed.jsx   # one added export"
+      - "app/vite.embed.config.js   # inlineDynamicImports"
+      - "docs/suprita/_demo/prototype-aizuwakamatsu-oct16.html   # ADDITIVE ONLY: one segmented control, one host div, at most 25 lines of JS, one tour line"
+      - "app/scripts/build-insights-preview.mjs   # verify step only"
+    reads:
+      - "docs/historical/PLAN-2026-10-23-historical-map-demo.md M-05 and section 3"
+      - "app/insights-embed.jsx (the mount pattern)"
+      - "docs/suprita/_demo/prototype-aizuwakamatsu-oct16.html lines 436-460 and 1490-1570 (context bar, map, mount, setPage)"
+    definition_of_done: >
+      git diff --numstat on the prototype shows insertions only. npm run build:insights-preview
+      -- --tier dev passes its scans. In Playwright on the local preview: Explore Map ->
+      Historical mounts the React map in a shadow root at the Leaflet centre and zoom with the
+      page theme applied; Real-time restores the Leaflet map and legend unchanged; Measurement
+      Insights still mounts. Reviewed by Suprita or Kelan before merge (their file).
+    progress: ""
+    result: "Prototype diff is insertions only (git diff --numstat 21 0): Real-time | Historical segmented control, host main#historical, 15 lines of JS, one Guide step. mountHistoricalMap(host, {center, zoom, theme}) in insights-embed.jsx mounts the page in a shadow root with MapLibre, archive and hexmap CSS injected inline; the MapLibre worker ships as assets/ next to safecast-insights.js (1.77 MB, about 503 kB gzip; worker 520 kB, D14). build:insights-preview --tier dev passes its scans; the public CC0 tile URL is the only exemption from the Supabase-host scan. Playwright on the local preview: Historical draws hexagons over Fukushima, Real-time restores Leaflet and its legend, Insights still mounts. Screenshots docs/historical/screenshots/2026-10-23-prototype-toggle-*.png. STILL NEEDS review by Suprita or Kelan (their file)."
+
+  - id: T-046
+    track: H
+    title: "M-06 Design pass scoped to app/modules/archive (Impeccable) and Playwright screenshots"
+    status: pending_review
+    tier: opus
+    wave: 4
+    owner: "Opus orchestrator (Tim's session), Opus unit"
+    started_at: "2026-10-23"
+    blocked_on: ""
+    reviewed_by: ""
+    owns:
+      - "app/modules/archive/   # fixes only"
+      - "docs/historical/screenshots/"
+      - "docs/historical/demo-screenshots.md"
+    reads:
+      - "design/DESIGN.md"
+      - "docs/historical/PLAN-2026-10-23-historical-map-demo.md M-06"
+    definition_of_done: >
+      The Impeccable pass runs against app/modules/archive only; accepted items and changes
+      listed in demo-screenshots.md; screenshots: Japan national zoom, Tokyo city zoom with a
+      selected cell, dark and colour-safe modes, phone width; a 10 s pan/zoom Playwright trace
+      with no long task over 100 ms, or the measured number stated; npm test and npm run
+      build pass.
+    progress: ""
+    result: "Impeccable pass scoped to app/modules/archive (findings table in docs/historical/demo-screenshots.md): legend options collapsed, histogram bars in map colours, --hex-line outline token, dark zoom control fixed, three-line source note, median-led CellCard, focus rings and 150 ms transitions. Pan/zoom check at Tokyo res 8 (all years): 11.5 s of synthetic drags and wheel zooms, 0 long tasks, 44 fps average, one 502 ms frame gap; synthetic events, not a recorded DevTools trace. npm test 176/176, build clean."
+
+  - id: T-047
+    track: H
+    title: "M-07 Ledger check-in, handoff, PR into dev, students notified on issue 57"
+    status: pending_review
+    tier: opus
+    wave: 4
+    owner: "Opus orchestrator (Tim's session)"
+    started_at: "2026-10-24"
+    blocked_on: ""
+    reviewed_by: ""
+    owns:
+      - "CONTRACT.yaml"
+      - "docs/HANDOFF-2026-10-24.md"
+    reads:
+      - "docs/historical/PLAN-2026-10-23-historical-map-demo.md M-07"
+    definition_of_done: >
+      python -I scripts/check_contract.py --base origin/dev reports 0 FAIL; one PR into dev
+      with the screenshots in its description; a broker-signed comment on issue 57 tells the
+      students where the toggle is and where the README for each card lives.
+    progress: ""
+    result: "docs/HANDOFF-2026-10-24.md written; PR #58 retitled and described with screenshots; prototype toggle split into PR #59 (stacked on #58, needs Suprita or Kelan); students notified on issue #57 through the broker with update steps."
+
+  - id: T-048
+    track: H
+    title: "D16 Historical map: latest full year as the default window (all years in the menu) and a diverging blue-neutral-red colour option centred on the on-screen median"
+    status: pending_review
+    tier: sonnet
+    wave: 3
+    owner: "Opus orchestrator (Tim's session), Sonnet unit"
+    started_at: "2026-10-23"
+    blocked_on: ""
+    reviewed_by: ""
+    owns:
+      - "app/modules/lib/tiles.js"
+      - "app/tests/tiles.test.js"
+      - "app/modules/archive/   # except files T-045 owns"
+      - "app/tests/hexmap.test.jsx"
+      - "app/tests/archive-cards.test.jsx"
+    reads:
+      - "docs/historical/PLAN-2026-10-23-historical-map-demo.md section 5 (D16)"
+      - "current.json windows and parents.json (window then res)"
+    definition_of_done: >
+      The window selector lists the windows current.json publishes; the default is the latest
+      complete calendar year (y2025 on 2026-10-23) and falls back to all when that window is
+      absent; zooms beyond the finest resolution a window has (res 6 for year windows, D7) keep
+      the finest available resolution; a colour-mode control offers Diverging (blue, neutral at
+      the on-screen median, orange-red for hotspots; the default) and Rank; the legend shows the
+      midpoint and ends with the unit; colour-safe theme keeps a colour-safe diverging ramp;
+      npm test and npm run build pass with tests for window choice, resolution clamping and the
+      diverging mapping.
+    progress: ""
+    result: "Default window = latest complete year (y2025) from current.json, menu lists all 18 windows; year windows clamp to res 6. Diverging colour is the default (ColorBrewer RdYlBu, 11 steps, neutral at the on-screen median, log ratio clipped at p5/p95), Rank kept as an option (Legend control, localStorage, &color=). npm test 176/176, build clean. Playwright on the live build b20261024T023957Z: opens on 2025; Tokyo cell 862f5a32fffffff in 2025: n 6,457, p50 30, last reading 2025-12-20; screenshots docs/historical/screenshots/2026-10-24-historical-*.png. Caveat for Tim: the scale is relative to what is on screen, so a calm city (Tokyo 2025: 22.5-37 cpm) still shows red cells; an absolute option is the next decision."
+
+  - id: T-049
+    track: H
+    title: "D17 Historical map: diverging colour only, midpoint and ends fixed to a national (Japan) reference per window and unit; legend minimises to the colour bar"
+    status: pending_review
+    tier: sonnet
+    wave: 4
+    owner: "Opus orchestrator (Tim's session), Sonnet unit"
+    started_at: "2026-10-24"
+    blocked_on: ""
+    reviewed_by: ""
+    owns:
+      - "app/modules/lib/tiles.js"
+      - "app/tests/tiles.test.js"
+      - "app/modules/archive/"
+      - "app/tests/hexmap.test.jsx"
+      - "app/tests/archive-cards.test.jsx"
+    reads:
+      - "docs/historical/PLAN-2026-10-23-historical-map-demo.md section 5 (D17)"
+    definition_of_done: >
+      Rank mode and its control are gone; the diverging scale's midpoint is the Japan median for
+      the active window and unit (median of res-4 cell medians inside a Japan polygon, labelled as
+      such) and its ends the Japan p5 and p95 of the same, so colours no longer change with the
+      viewport; the legend names the reference; a minimise control collapses the legend to the
+      colour bar with its three labels and the choice persists per viewer; npm test and npm run
+      build pass with tests for the Japan polygon (Tokyo, Sapporo, Fukuoka, Naha in; Seoul, Busan,
+      Vladivostok, Shanghai out) and the fixed scale.
+    progress: ""
+    result: "Diverging only (Rank, its control and props removed; &color= ignored). Midpoint and ends are a Japan reference per window and unit: median, p5 and p95 of res-4 cell medians inside JAPAN_POLYGON (28 vertices; Tokyo, Sapporo, Fukuoka, Naha, Fukushima in; Seoul, Busan, Vladivostok, Shanghai, Taipei, Sakhalin out; 709 res-4 cells), cached per build/window/unit, on-screen fallback labelled. Legend minimises to the colour bar (localStorage safecast.historical.legendMin; minimised by default under 720 px). npm test 223/223, build clean. Playwright on the live build: 2025 Japan median 33.3 cpm (ends 25 / 586); Tokyo now mostly neutral-to-blue; Fukushima hotspot red; 0 console errors; screenshots 2026-10-24-final-*.png. A global historical median is the planned replacement (D17)."
+
+  - id: T-050
+    track: H
+    title: "Hexagon-map skill for agents (.claude/skills/hexagon-maps), wired into CLAUDE.md and the superagent skill"
+    status: pending_review
+    tier: sonnet
+    wave: 4
+    owner: "Opus orchestrator (Tim's session), Sonnet unit"
+    started_at: "2026-10-24"
+    blocked_on: ""
+    reviewed_by: ""
+    owns:
+      - ".claude/skills/hexagon-maps/"
+      - "CLAUDE.md   # one skill-router row"
+      - ".claude/skills/superagent/SKILL.md   # one pointer"
+      - "AGENTS.md   # one pointer, if it lists skills"
+    reads:
+      - "app/modules/archive/README.md and source"
+      - "docs/historical/archive-spec.md section 5"
+    definition_of_done: >
+      A skill a student's agent can follow to build a hexagon map for real-time data with the
+      existing module (H3 resolution choice, aggregation in the API or a view not the browser,
+      MapLibre GeoJSON layer, diverging national-reference colour, credit and derived labels,
+      performance and test rules); CLAUDE.md's router and the superagent skill point to it;
+      python -I scripts/check_contract.py reports 0 FAIL.
+    progress: ""
+    result: ".claude/skills/hexagon-maps/SKILL.md (224 lines) + reference.md (129 lines, snippets from the real module); router row in CLAUDE.md, pointers in AGENTS.md and /superagent. Finding: the Postgres h3 extension is not available on SAFECAST (only postgis 3.3.7), so the skill routes cell ids to ingest or the Plumber API (h3jsr). check_contract 0 FAIL."

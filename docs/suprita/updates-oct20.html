@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stations update, Oct 20</title>
+<style>
+  :root { --bg:#fbfaf6; --fg:#1f2328; --muted:#5b6470; --line:#d9d6ca; --card:#ffffff; --accent:#1f5f8b; --note:#f1efe6; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#16181b; --fg:#e8e6df; --muted:#9aa3ad; --line:#3a3f45; --card:#1e2125; --accent:#7db4d8; --note:#23272b; } }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--fg); font:16px/1.55 system-ui,Segoe UI,Roboto,sans-serif; }
+  main { max-width:880px; margin:0 auto; padding:24px 16px 48px; }
+  h1 { font-size:1.6rem; margin:0 0 4px; }
+  h2 { font-size:1.15rem; margin:32px 0 8px; border-bottom:1px solid var(--line); padding-bottom:4px; }
+  p, li { max-width:70ch; }
+  .sub { color:var(--muted); margin:0 0 16px; }
+  .table-wrap { overflow-x:auto; }
+  table { border-collapse:collapse; width:100%; background:var(--card); border:1px solid var(--line); }
+  th, td { text-align:left; padding:8px 10px; border-bottom:1px solid var(--line); vertical-align:top; font-size:.95rem; }
+  th { background:var(--note); font-weight:600; }
+  .tag { display:inline-block; padding:1px 8px; border:1px solid var(--line); border-radius:999px; font-size:.82rem; background:var(--note); white-space:nowrap; }
+  .note { background:var(--note); border:1px solid var(--line); border-radius:8px; padding:10px 14px; margin:12px 0; }
+  code { background:var(--note); padding:1px 5px; border-radius:4px; font-size:.9em; }
+  footer { margin-top:36px; color:var(--muted); font-size:.9rem; }
+  a { color:var(--accent); }
+</style>
+</head>
+<body>
+<main>
+  <h1>Stations update: from 3 devices to 7</h1>
+  <p class="sub">Tuesday 2026-10-20 &middot; Suprita &middot; branch <code>feature/tokyo-api-suprita</code> &middot; draft PR #40</p>
+
+  <div class="note"><strong>Status:</strong> everything below is on this computer only. Nothing has been committed, pushed or deployed. The Connect items stay unchanged until you confirm a deploy.</div>
+
+  <h2>1. The 7 stations in the prototype</h2>
+  <p>Data window: 7 days, ending when each backfill ran (Oct 20, about 05:50 UTC). Unit: cpm (counts per minute, a raw detector count, not a dose). Each device is compared only with its own past.</p>
+  <div class="table-wrap">
+  <table>
+    <thead><tr><th>Device</th><th>Area (approx.)</th><th>Readings (7 days)</th><th>Newest reading (UTC)</th><th>State</th></tr></thead>
+    <tbody>
+      <tr><td>101</td><td>Aizuwakamatsu, Fukushima, site B</td><td>1,966</td><td>Oct 20 05:50</td><td><span class="tag">current</span></td></tr>
+      <tr><td>100361</td><td>Aizuwakamatsu, Fukushima, site A</td><td>1,948</td><td>Oct 20 05:48</td><td><span class="tag">current</span></td></tr>
+      <tr><td>100362</td><td>Aizuwakamatsu, Fukushima, site A</td><td>1,958</td><td>Oct 20 05:48</td><td><span class="tag">current</span></td></tr>
+      <tr><td>100221</td><td>Kagoshima, site A (new)</td><td>1,923</td><td>Oct 20 05:46</td><td><span class="tag">current</span></td></tr>
+      <tr><td>100222</td><td>Kagoshima, site A (new)</td><td>1,919</td><td>Oct 20 05:46</td><td><span class="tag">current</span></td></tr>
+      <tr><td>100121</td><td>Shiga, site A (new)</td><td>1,086</td><td>Oct 17 03:46</td><td><span class="tag">3 days old</span></td></tr>
+      <tr><td>100122</td><td>Shiga, site A (new)</td><td>1,083</td><td>Oct 17 03:46</td><td><span class="tag">3 days old</span></td></tr>
+    </tbody>
+  </table>
+  </div>
+  <p>Place names are approximate readings of each device's coordinates (Safecast's own place-name field is empty). Total: 11,883 readings.</p>
+
+  <h2>2. What changed</h2>
+  <ul>
+    <li>Aizuwakamatsu data refreshed from Oct 16 to Oct 20.</li>
+    <li>Kagoshima and Shiga stations added.</li>
+    <li>Page titles and tour text now say "Japan" instead of "Aizuwakamatsu".</li>
+    <li>Site names added to <code>aggregator/sites.json</code>.</li>
+    <li>New API snapshot in <code>aggregator/api/data/2026-10-20/</code>; the Oct 16 files are kept.</li>
+    <li>4 of my API tests fixed (they assumed only one dated data folder). All API checks pass.</li>
+    <li>Connect copy of the prototype and its manifest checksum updated locally.</li>
+    <li>Headless browser check: with the API address blocked, the page showed "Embedded snapshot" with all 7 devices, snapshot made 2026-10-20 05:53Z.</li>
+  </ul>
+
+  <h2>3. Left out, and things to know</h2>
+  <ul>
+    <li><strong>Device 65002 (Nara/Mie):</strong> a car-mounted detector that reports about once a minute and changes position. It does not fit a fixed-station card.</li>
+    <li><strong>Shiga devices:</strong> last reported on Oct 17. The cards show the real time. The page's top bar reports only the newest device, so a per-device freshness field is a good next step.</li>
+    <li><strong>Device 100121</strong> has a median of 0 cpm. That is a real reading, shown as is.</li>
+    <li>"Live from API" has not been checked against the deployed item for the new data; the deployed API still serves the Oct 16 snapshot.</li>
+  </ul>
+
+  <h2>4. Why requests timed out (for the Slack message to Tim)</h2>
+  <ul>
+    <li>Location + time filter together: <strong>4 tests, 4 failures</strong> (HTTP 500 after 41 s, 500 after 41 s, 504 after 60 s, 500 after 55 s), no data returned.</li>
+    <li>Location only: about 4 s. Time only: about 1.5 s. One device id + time window: about 1 to 1.5 s a page.</li>
+    <li>Workaround: the job fetches by time and clips to Japan itself; the backfill queries one device at a time. A request always has an upper time limit, because some wrong-clock devices upload readings dated up to 2051.</li>
+  </ul>
+
+  <h2>5. Data architecture draft</h2>
+  <p>New file: <code>docs/suprita/data-architecture-aggregator.md</code>. It covers the pipeline, the three tiers (raw, canonical, aggregate), a bucket layout, placeholder <code>suprita_</code> tables, decisions, sizes and 6 questions for Tim, Cici and Kelan. Marked as a proposal, not ratified.</p>
+
+  <h2>6. Waiting on your confirmation</h2>
+  <ol>
+    <li>Commit these local changes?</li>
+    <li>Deploy the prototype and API to their existing items? (The links would stay the same. You run the commands.)</li>
+  </ol>
+
+  <footer>Data from Safecast (CC0 1.0), <a href="https://safecast.org">https://safecast.org</a>. Student prototype, not a safety rating and not endorsed by Safecast.</footer>
+</main>
+</body>
+</html>

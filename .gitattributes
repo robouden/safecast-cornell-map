@@ -11,3 +11,6 @@
 
 *.ico binary
 *.png binary
+
+# Raw API pages: upstream bytes minus user_id only (SPEC 7.6); sha256 in query.json, so never normalize.
+data/slices/**/raw/page-*.json -text

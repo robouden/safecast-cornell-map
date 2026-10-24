@@ -1,0 +1,12 @@
+# Secrets and local settings: never commit
+.env
+
+# Everything the aggregator writes (raw data, Tokyo files, run logs, saved window start)
+output/
+
+# Local Python environment and caches
+.venv/
+__pycache__/
+
+# rsconnect deploy memory (server + content id), written next to manifest.json at deploy time
+rsconnect-python/

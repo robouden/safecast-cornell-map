@@ -1,5 +1,7 @@
 # Local development
 
+> **New here? Read [`START-HERE.md`](START-HERE.md) first** — it is the five-step path to a running stack. This page is the full local-development reference behind it.
+
 Goal of this page: the SPA running in your browser and the API answering
 `/health` on your own machine, with no credential anywhere. That is
 [`CONTRACT.yaml`](../CONTRACT.yaml) task **T-002**.
@@ -73,11 +75,12 @@ which is literally what gets published to Connect — run it before you push.
 
 ## 3. Environment variables
 
-Local overrides go in a **gitignored** `app/.env`, copied from the committed
-`app/.env.example`:
+Local overrides go in a **gitignored** `app/.env.local`, copied from the committed
+`app/.env.example` (that file's own first line says `.env.local`; Vite loads both,
+but use `.env.local` so there is one answer):
 
 ```bash
-cp app/.env.example app/.env
+cp app/.env.example app/.env.local
 ```
 
 Rules:
@@ -109,6 +112,9 @@ safecast_ddl                   # CREATE / ALTER / DROP (builder token)
 
 Keep the `reader` token enabled by default; switch the `builder` entry on for
 one write and back off afterwards. Setup: [onboarding.md](onboarding.md).
+Loading rows: read [broker-postgres-load.md](broker-postgres-load.md) first —
+it records which statement shapes the broker accepted and how to tell its
+errors apart.
 
 ## 5. The loop
 
@@ -133,4 +139,5 @@ one write and back off afterwards. Setup: [onboarding.md](onboarding.md).
 | Deploy fails on manifest | you added an R file or dependency without `Rscript api/manifestme.R` |
 | SPA loads but API calls 404 in the browser | a hard-coded API URL crept in; calls must be path-relative |
 | Broker tool says scope denied | you are on the `reader` token and the tool needs `builder`. Do not ask for a wider grant first — check which token is enabled |
+| `write tool: DDL is not permitted` on an INSERT | the broker refused the text before Postgres saw it — see [broker-postgres-load.md](broker-postgres-load.md#troubleshooting-which-layer-refused-you) |
 | Green CI but the site is old | deploys are fire-and-forget; green means "bundle accepted". Wait and re-check `/health` |

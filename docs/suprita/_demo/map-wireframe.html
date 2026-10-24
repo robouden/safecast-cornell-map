@@ -1,0 +1,586 @@
+<title>Safecast Map Wireframe</title>
+<style>
+  :root {
+    color-scheme: light;
+    --bg: #f8f9fa;
+    --surface: #ffffff;
+    --surface-2: #f4f4f4;
+    --fg: #333333;
+    --muted: #666666;
+    --fg-inverse: #ffffff;
+    --border: #cccccc;
+    --border-strong: #888888;
+    --accent: #1e88e5;
+    --accent-hover: #1565c0;
+    --accent-muted: rgba(30, 136, 229, 0.14);
+    --ocean-a: #eef3f7;
+    --ocean-b: #dce7ef;
+    --land: #d7dee5;
+    --grid-line: rgba(51, 51, 51, 0.08);
+    --info-bg: rgba(30, 136, 229, 0.1);
+    --warning: #ff9800;
+    --warning-bg: rgba(255, 152, 0, 0.12);
+    --card-border: rgba(0, 0, 0, 0.08);
+    --shadow-sm: 0 1px 5px rgba(0, 0, 0, 0.12);
+    --shadow-md: 0 10px 28px rgba(0, 0, 0, 0.14);
+    --font-display: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", system-ui, sans-serif;
+    --font-body: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", system-ui, sans-serif;
+    --font-mono: "SF Mono", Monaco, "Cascadia Code", ui-monospace, Menlo, monospace;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      color-scheme: dark;
+      --bg: #1a1a1a;
+      --surface: #242930;
+      --surface-2: #2e3540;
+      --fg: #ffffff;
+      --muted: #9aa5b4;
+      --fg-inverse: #1a1a1a;
+      --border: #44505f;
+      --border-strong: #5c6b7d;
+      --accent: #64b5f6;
+      --accent-hover: #42a5f5;
+      --accent-muted: rgba(100, 181, 246, 0.18);
+      --ocean-a: #1c242d;
+      --ocean-b: #222c38;
+      --land: #2c3747;
+      --grid-line: rgba(255, 255, 255, 0.07);
+      --info-bg: rgba(100, 181, 246, 0.16);
+      --warning: #ffd700;
+      --warning-bg: rgba(255, 215, 0, 0.14);
+      --card-border: rgba(255, 255, 255, 0.10);
+      --shadow-sm: 0 1px 5px rgba(0, 0, 0, 0.4);
+      --shadow-md: 0 10px 28px rgba(0, 0, 0, 0.4);
+    }
+  }
+
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+    --bg: #1a1a1a;
+    --surface: #242930;
+    --surface-2: #2e3540;
+    --fg: #ffffff;
+    --muted: #9aa5b4;
+    --fg-inverse: #1a1a1a;
+    --border: #44505f;
+    --border-strong: #5c6b7d;
+    --accent: #64b5f6;
+    --accent-hover: #42a5f5;
+    --accent-muted: rgba(100, 181, 246, 0.18);
+    --ocean-a: #1c242d;
+    --ocean-b: #222c38;
+    --land: #2c3747;
+    --grid-line: rgba(255, 255, 255, 0.07);
+    --info-bg: rgba(100, 181, 246, 0.16);
+    --warning: #ffd700;
+    --warning-bg: rgba(255, 215, 0, 0.14);
+    --card-border: rgba(255, 255, 255, 0.10);
+    --shadow-sm: 0 1px 5px rgba(0, 0, 0, 0.4);
+    --shadow-md: 0 10px 28px rgba(0, 0, 0, 0.4);
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--fg);
+    font-family: var(--font-body);
+    padding-inline: 16px;
+    padding-block: 20px;
+    display: flex;
+    justify-content: center;
+  }
+
+  .screen {
+    width: 100%;
+    max-width: 480px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  header.top {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .wordmark {
+    font-family: var(--font-display);
+    font-size: 1.05rem;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+  }
+  .wordmark span { color: var(--accent); }
+
+  .top-credit {
+    font-size: 0.68rem;
+    color: var(--muted);
+    text-decoration: none;
+  }
+  .top-credit:hover { color: var(--accent); }
+
+  .search-row {
+    position: relative;
+  }
+
+  .search-input {
+    width: 100%;
+    font-family: var(--font-body);
+    font-size: 0.9rem;
+    padding: 10px 14px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--fg);
+  }
+  .search-input::placeholder { color: var(--muted); }
+  .search-input:focus {
+    outline: none;
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px var(--accent-muted);
+  }
+
+  .meta-strip {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .meta-pill {
+    font-size: 0.68rem;
+    font-family: var(--font-mono);
+    padding: 3px 9px;
+    border-radius: 999px;
+    background: var(--surface-2);
+    color: var(--muted);
+  }
+
+  .map-shell {
+    position: relative;
+    border-radius: 14px;
+    overflow: hidden;
+    border: 1px solid var(--card-border);
+    box-shadow: var(--shadow-sm);
+    background: linear-gradient(160deg, var(--ocean-a), var(--ocean-b));
+  }
+
+  .map-shell svg {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  .pin {
+    cursor: pointer;
+  }
+  .pin circle.halo {
+    fill: var(--pin-color);
+    opacity: 0.22;
+  }
+  .pin circle.core {
+    fill: var(--pin-color);
+    stroke: var(--surface);
+    stroke-width: 1.5;
+  }
+  .pin.selected circle.core {
+    stroke: var(--fg);
+    stroke-width: 2;
+  }
+  .pin:focus { outline: none; }
+  .pin-label {
+    font-family: var(--font-body);
+    font-size: 8px;
+    fill: var(--fg);
+    paint-order: stroke;
+    stroke: var(--surface);
+    stroke-width: 2px;
+    text-anchor: middle;
+    pointer-events: none;
+  }
+
+  .legend {
+    position: absolute;
+    right: 10px;
+    bottom: 10px;
+    background: var(--surface);
+    border: 1px solid var(--card-border);
+    border-radius: 10px;
+    padding: 8px 10px;
+    box-shadow: var(--shadow-sm);
+    font-size: 0.64rem;
+    color: var(--muted);
+    max-width: 150px;
+  }
+  .legend .legend-title {
+    font-weight: 600;
+    color: var(--fg);
+    margin-bottom: 4px;
+  }
+  .legend-bar {
+    height: 6px;
+    border-radius: 999px;
+    background: linear-gradient(90deg, var(--accent-muted), var(--accent));
+    margin-bottom: 3px;
+  }
+  .legend-ends {
+    display: flex;
+    justify-content: space-between;
+  }
+
+  .scale-note {
+    position: absolute;
+    left: 10px;
+    top: 10px;
+    background: var(--surface);
+    border: 1px solid var(--card-border);
+    border-radius: 999px;
+    padding: 4px 10px;
+    font-size: 0.64rem;
+    color: var(--muted);
+    box-shadow: var(--shadow-sm);
+  }
+
+  .detail-card {
+    background: var(--surface);
+    border: 1px solid var(--card-border);
+    border-radius: 14px;
+    padding: 16px 16px;
+    box-shadow: var(--shadow-sm);
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .detail-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 8px;
+  }
+  .place-name {
+    font-family: var(--font-display);
+    font-size: 1.05rem;
+    font-weight: 600;
+    text-wrap: balance;
+  }
+  .as-of {
+    font-size: 0.64rem;
+    color: var(--muted);
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .readout {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+  }
+  .readout .num {
+    font-family: var(--font-mono);
+    font-size: 2.1rem;
+    font-weight: 700;
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+    color: var(--accent);
+  }
+  .readout .unit-of {
+    font-size: 0.78rem;
+    color: var(--muted);
+    max-width: 11rem;
+    line-height: 1.3;
+  }
+
+  .bar-track {
+    position: relative;
+    height: 8px;
+    border-radius: 999px;
+    background: var(--surface-2);
+  }
+  .bar-fill {
+    position: absolute;
+    inset: 0;
+    width: 0%;
+    border-radius: 999px;
+    background: linear-gradient(90deg, var(--accent-muted), var(--accent));
+    transition: width 450ms cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  .low-data .warn-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.68rem;
+    font-weight: 600;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: var(--warning-bg);
+    color: var(--warning);
+  }
+  .low-data .explain {
+    margin-top: 8px;
+    font-size: 0.76rem;
+    color: var(--muted);
+    line-height: 1.4;
+  }
+
+  .disclaimer {
+    display: flex;
+    gap: 8px;
+    align-items: flex-start;
+    background: var(--info-bg);
+    border-radius: 10px;
+    padding: 9px 11px;
+    font-size: 0.7rem;
+    line-height: 1.4;
+  }
+  .disclaimer strong { color: var(--accent); }
+
+  footer.bottom {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    text-align: center;
+    padding-block: 2px 6px;
+  }
+  footer.bottom .credit { font-size: 0.68rem; color: var(--muted); }
+  footer.bottom a { color: var(--accent); text-decoration: none; }
+  footer.bottom a:hover { text-decoration: underline; }
+  footer.bottom .sample-flag { font-size: 0.62rem; color: var(--muted); opacity: 0.85; }
+
+  @media (prefers-reduced-motion: reduce) {
+    * { transition-duration: 0.01ms !important; }
+  }
+</style>
+
+<div class="screen">
+  <header class="top">
+    <div class="wordmark">Quick<span>Check</span> Map</div>
+    <a class="top-credit" href="https://safecast.org" target="_blank" rel="noopener">Data from Safecast (CC0)</a>
+  </header>
+
+  <div class="search-row">
+    <input class="search-input" id="searchInput" type="text" placeholder="Search a place (try "Japan" or "Mongolia")" autocomplete="off" />
+  </div>
+
+  <div class="meta-strip">
+    <span class="meta-pill">µSv/h</span>
+    <span class="meta-pill">last 30 days</span>
+    <span class="meta-pill" id="pinCount">5 places shown</span>
+  </div>
+
+  <div class="map-shell">
+    <div class="scale-note">Pin color = percentile rank, not dose</div>
+    <svg id="mapSvg" viewBox="0 0 800 400" role="img" aria-label="Wireframe map of sample places"></svg>
+    <div class="legend">
+      <div class="legend-title">Compared to other places</div>
+      <div class="legend-bar"></div>
+      <div class="legend-ends"><span>lower</span><span>higher</span></div>
+    </div>
+  </div>
+
+  <div class="detail-card" id="detailCard"></div>
+
+  <footer class="bottom">
+    <div class="credit">
+      All measurements from <a href="https://safecast.org" target="_blank" rel="noopener">Safecast</a>, CC0 — free to use, always credited.
+    </div>
+    <div class="sample-flag">Wireframe uses sample numbers and an abstract map, not real tiles or live measurements.</div>
+  </footer>
+</div>
+
+<script>
+  // SAMPLE DATA for this wireframe only — not real Safecast measurements.
+  // x/y are a simple equirectangular placement (lon,lat -> x,y on an 800x400 box),
+  // not a real basemap: this is a wireframe, not a finished map.
+  var PLACES = [
+    { id: "ithaca", name: "Ithaca, NY, USA", x: 230, y: 106, unit: "µSv/h", windowLabel: "last 30 days", percentile: 41, readingCount: 812, isReliable: true, asOf: "sample as of 2026-09-30" },
+    { id: "denver", name: "Denver, CO, USA", x: 167, y: 112, unit: "µSv/h", windowLabel: "last 30 days", percentile: 88, readingCount: 456, isReliable: true, asOf: "sample as of 2026-09-30", note: "Naturally high background from altitude and local geology, not an incident." },
+    { id: "fukushima", name: "Fukushima Prefecture, Japan", x: 713, y: 116, unit: "µSv/h", windowLabel: "last 30 days", percentile: 63, readingCount: 2104, isReliable: true, asOf: "sample as of 2026-09-30" },
+    { id: "chernobyl", name: "Chernobyl Exclusion Zone, Ukraine", x: 467, y: 86, unit: "µSv/h", windowLabel: "last 30 days", percentile: 97, readingCount: 303, isReliable: true, asOf: "sample as of 2026-09-30" },
+    { id: "remote", name: "Remote village, Mongolia", x: 631, y: 96, unit: "µSv/h", windowLabel: "last 30 days", percentile: null, readingCount: 2, isReliable: false, asOf: "sample as of 2026-09-30" }
+  ];
+
+  // Rough landmass blobs, purely decorative wireframe context — not real coastlines.
+  var LAND_BLOBS = [
+    { cx: 200, cy: 130, rx: 110, ry: 70 },   // North America
+    { cx: 470, cy: 90,  rx: 90,  ry: 55 },   // Europe / western Russia
+    { cx: 650, cy: 120, rx: 140, ry: 85 }    // Asia
+  ];
+
+  var svg = document.getElementById("mapSvg");
+  var detailCard = document.getElementById("detailCard");
+  var pinCount = document.getElementById("pinCount");
+  var searchInput = document.getElementById("searchInput");
+  var current = PLACES[0].id;
+
+  function pinColor(p) {
+    if (!p.isReliable) return "var(--muted)";
+    var t = p.percentile / 100;
+    var lo = [179, 213, 240];
+    var hi = [30, 136, 229];
+    var r = Math.round(lo[0] + (hi[0] - lo[0]) * t);
+    var g = Math.round(lo[1] + (hi[1] - lo[1]) * t);
+    var b = Math.round(lo[2] + (hi[2] - lo[2]) * t);
+    return "rgb(" + r + "," + g + "," + b + ")";
+  }
+
+  function ns(tag) { return document.createElementNS("http://www.w3.org/2000/svg", tag); }
+
+  function buildMap(filterText) {
+    svg.innerHTML = "";
+
+    var grid = ns("g");
+    grid.setAttribute("stroke", "var(--grid-line)");
+    grid.setAttribute("stroke-width", "1");
+    for (var gx = 0; gx <= 800; gx += 80) {
+      var l1 = ns("line");
+      l1.setAttribute("x1", gx); l1.setAttribute("y1", 0);
+      l1.setAttribute("x2", gx); l1.setAttribute("y2", 400);
+      grid.appendChild(l1);
+    }
+    for (var gy = 0; gy <= 400; gy += 80) {
+      var l2 = ns("line");
+      l2.setAttribute("x1", 0); l2.setAttribute("y1", gy);
+      l2.setAttribute("x2", 800); l2.setAttribute("y2", gy);
+      grid.appendChild(l2);
+    }
+    svg.appendChild(grid);
+
+    LAND_BLOBS.forEach(function (b) {
+      var el = ns("ellipse");
+      el.setAttribute("cx", b.cx); el.setAttribute("cy", b.cy);
+      el.setAttribute("rx", b.rx); el.setAttribute("ry", b.ry);
+      el.setAttribute("fill", "var(--land)");
+      svg.appendChild(el);
+    });
+
+    var shown = 0;
+    PLACES.forEach(function (p) {
+      var match = !filterText || p.name.toLowerCase().indexOf(filterText.toLowerCase()) !== -1;
+      var g = ns("g");
+      g.setAttribute("class", "pin" + (p.id === current ? " selected" : ""));
+      g.setAttribute("tabindex", "0");
+      g.setAttribute("role", "button");
+      g.setAttribute("aria-label", p.name);
+      g.style.setProperty("--pin-color", pinColor(p));
+      g.style.opacity = match ? "1" : "0.18";
+
+      var halo = ns("circle");
+      halo.setAttribute("class", "halo");
+      halo.setAttribute("cx", p.x); halo.setAttribute("cy", p.y); halo.setAttribute("r", 16);
+      g.appendChild(halo);
+
+      var core = ns("circle");
+      core.setAttribute("class", "core");
+      core.setAttribute("cx", p.x); core.setAttribute("cy", p.y);
+      core.setAttribute("r", p.id === current ? 8 : 6.5);
+      g.appendChild(core);
+
+      var label = ns("text");
+      label.setAttribute("class", "pin-label");
+      label.setAttribute("x", p.x);
+      label.setAttribute("y", p.y - 13);
+      label.textContent = p.name.split(",")[0];
+      g.appendChild(label);
+
+      g.addEventListener("click", function (place) {
+        return function () {
+          current = place.id;
+          render();
+        };
+      }(p));
+      g.addEventListener("keydown", function (place) {
+        return function (e) {
+          if (e.key === "Enter" || e.key === " ") { current = place.id; render(); }
+        };
+      }(p));
+
+      svg.appendChild(g);
+      if (match) shown++;
+    });
+
+    pinCount.textContent = shown + (shown === 1 ? " place shown" : " places shown");
+  }
+
+  function ordinalSuffix(n) {
+    var v = n % 100;
+    if (v >= 11 && v <= 13) return "th";
+    switch (n % 10) {
+      case 1: return "st";
+      case 2: return "nd";
+      case 3: return "rd";
+      default: return "th";
+    }
+  }
+
+  function renderDetail() {
+    var p = PLACES.filter(function (x) { return x.id === current; })[0];
+    detailCard.innerHTML = "";
+
+    var head = document.createElement("div");
+    head.className = "detail-head";
+    var name = document.createElement("div");
+    name.className = "place-name";
+    name.textContent = p.name;
+    var asOf = document.createElement("div");
+    asOf.className = "as-of";
+    asOf.textContent = p.asOf;
+    head.appendChild(name);
+    head.appendChild(asOf);
+    detailCard.appendChild(head);
+
+    if (!p.isReliable) {
+      var low = document.createElement("div");
+      low.className = "low-data";
+      var warn = document.createElement("span");
+      warn.className = "warn-pill";
+      warn.textContent = "Not enough data here";
+      var explain = document.createElement("div");
+      explain.className = "explain";
+      explain.textContent = "Only " + p.readingCount + " reading(s) here in the last 30 days. Too few to compare fairly, so no number is shown.";
+      low.appendChild(warn);
+      low.appendChild(explain);
+      detailCard.appendChild(low);
+    } else {
+      var readout = document.createElement("div");
+      readout.className = "readout";
+      var num = document.createElement("span");
+      num.className = "num";
+      num.textContent = p.percentile + ordinalSuffix(p.percentile);
+      var unitOf = document.createElement("span");
+      unitOf.className = "unit-of";
+      unitOf.textContent = "percentile among other places, last 30 days";
+      readout.appendChild(num);
+      readout.appendChild(unitOf);
+      detailCard.appendChild(readout);
+
+      var track = document.createElement("div");
+      track.className = "bar-track";
+      var fill = document.createElement("div");
+      fill.className = "bar-fill";
+      track.appendChild(fill);
+      detailCard.appendChild(track);
+
+      requestAnimationFrame(function () { fill.style.width = p.percentile + "%"; });
+    }
+
+    var disclaimer = document.createElement("div");
+    disclaimer.className = "disclaimer";
+    disclaimer.innerHTML = "<span>&#9432;</span><span><strong>A comparison, not a safety rating.</strong> " +
+      (p.note ? p.note + " " : "") +
+      "Tap another pin to compare a different place.</span>";
+    detailCard.appendChild(disclaimer);
+  }
+
+  function render() {
+    buildMap(searchInput.value);
+    renderDetail();
+  }
+
+  searchInput.addEventListener("input", function () { render(); });
+
+  render();
+</script>

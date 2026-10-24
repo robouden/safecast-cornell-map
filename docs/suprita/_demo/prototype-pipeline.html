@@ -1,0 +1,204 @@
+<title>Prototype Pipeline Diagram</title>
+<style>
+  :root {
+    color-scheme: light;
+    --bg: #f8f9fa; --surface: #ffffff; --surface-2: #f4f4f4;
+    --fg: #2b2f33; --muted: #666666; --border: #d8dce0; --border-strong: #b8c0c8;
+    --accent: #1e88e5; --accent-soft: rgba(30,136,229,.10); --accent-strong: #1565c0;
+    --built: #0288d1; --built-bg: rgba(2,136,209,.10);
+    --flat: #6a4bb5; --flat-bg: rgba(106,75,181,.10);
+    --font-display: "Segoe UI", -apple-system, BlinkMacSystemFont, "Noto Sans", system-ui, sans-serif;
+    --font-body: "Segoe UI", -apple-system, BlinkMacSystemFont, "Noto Sans", system-ui, sans-serif;
+    --font-mono: "SF Mono", Consolas, "Cascadia Code", ui-monospace, Menlo, monospace;
+    --shadow-sm: 0 1px 4px rgba(20,24,28,.08);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      color-scheme: dark;
+      --bg:#17191c; --surface:#232629; --surface-2:#2a2e32; --fg:#eef1f3; --muted:#9aa3ab;
+      --border:#383e44; --border-strong:#4c545c; --accent:#5aa6ea; --accent-soft:rgba(90,166,234,.14);
+      --accent-strong:#7fbcf2; --built:#4fc3f7; --built-bg:rgba(79,195,247,.14);
+      --flat:#b19ae6; --flat-bg:rgba(177,154,230,.14); --shadow-sm:0 1px 4px rgba(0,0,0,.4);
+    }
+  }
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+    --bg:#17191c; --surface:#232629; --surface-2:#2a2e32; --fg:#eef1f3; --muted:#9aa3ab;
+    --border:#383e44; --border-strong:#4c545c; --accent:#5aa6ea; --accent-soft:rgba(90,166,234,.14);
+    --accent-strong:#7fbcf2; --built:#4fc3f7; --built-bg:rgba(79,195,247,.14);
+    --flat:#b19ae6; --flat-bg:rgba(177,154,230,.14); --shadow-sm:0 1px 4px rgba(0,0,0,.4);
+  }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--fg); font-family:var(--font-body);
+    padding-inline:16px; padding-block:28px 40px; }
+  .wrap { max-width: 1400px; margin: 0 auto; }
+  h1 { font-family: var(--font-display); font-size: clamp(1.3rem,2.4vw,1.7rem); font-weight:700;
+    letter-spacing:-0.01em; margin:0 0 6px; text-wrap: balance; }
+  .subhead { color: var(--muted); font-size: .92rem; margin: 0; max-width: 68ch; }
+  .legend { display:flex; flex-wrap:wrap; gap:14px; margin-top:16px; font-size:.78rem; color:var(--muted); }
+  .legend .dot { display:inline-block; width:9px; height:9px; border-radius:999px; margin-right:5px; vertical-align:middle; }
+  .legend .dot.built { background: var(--built); }
+  .legend .dot.flat { background: var(--flat); }
+  .pipeline-scroll { overflow-x:auto; padding-bottom:8px; margin-top:24px; }
+  .pipeline { display:grid; grid-auto-flow:column; grid-auto-columns:240px; gap:0; align-items:start; min-width:max-content; }
+  .stage { display:flex; flex-direction:column; gap:12px; padding-inline:12px; position:relative; }
+  .stage:not(:first-child) { border-left:1px dashed var(--border); }
+  .stage-head { display:flex; align-items:baseline; gap:8px; margin-bottom:2px; }
+  .stage-num { font-family: var(--font-mono); font-size:.72rem; color:var(--accent); font-weight:700; }
+  .stage-title { font-family: var(--font-display); font-size:.86rem; font-weight:700; letter-spacing:.01em; }
+  .arrow-row { height:18px; position:relative; margin-bottom:2px; }
+  .card { background:var(--surface); border:1px solid var(--border); border-radius:10px; padding:10px 12px;
+    box-shadow:var(--shadow-sm); font-size:.78rem; line-height:1.45; }
+  .card h3 { font-family: var(--font-display); font-size:.8rem; font-weight:700; margin:0 0 4px; }
+  .card p { margin:0 0 6px; color:var(--muted); }
+  .card p:last-child { margin-bottom:0; }
+  .card.flat { border-color: var(--flat); background: var(--flat-bg); }
+  .status { display:inline-flex; align-items:center; gap:4px; font-size:.66rem; font-weight:700;
+    letter-spacing:.02em; padding:2px 7px; border-radius:999px; margin-bottom:6px; }
+  .status.built { background:var(--built-bg); color:var(--built); }
+  .status.flat { background:var(--flat-bg); color:var(--flat); }
+  ol.steps, ul.plain { margin:0; padding-left:16px; color:var(--fg); }
+  ol.steps li, ul.plain li { margin-bottom:3px; }
+  ol.steps li::marker { color:var(--accent); font-weight:700; font-family:var(--font-mono); font-size:.72rem; }
+  .field-grid { display:flex; flex-wrap:wrap; gap:4px; margin-top:4px; }
+  .field { font-family: var(--font-mono); font-size:.66rem; background:var(--surface-2); border:1px solid var(--border);
+    border-radius:5px; padding:2px 6px; color:var(--fg); }
+  .note { font-size:.7rem; color:var(--muted); font-style:italic; margin-top:6px; }
+  footer.page { margin-top:28px; font-size:.74rem; color:var(--muted); max-width:70ch; }
+  footer.page code { font-family: var(--font-mono); }
+  @media (prefers-reduced-motion: reduce) { * { transition:none !important; } }
+</style>
+
+<div class="wrap">
+  <header class="page">
+    <h1>What's actually in final-update-9th-october.html</h1>
+    <p class="subhead">
+      Same flow as the production design diagram, but this one draws only what's
+      really implemented in the Oct 9 prototype file, read directly from its code.
+      Purple marks a real difference from the production plan: no database, one
+      flat array, recalculated live in the browser.
+    </p>
+    <div class="legend">
+      <span><span class="dot built"></span>Built and in the file right now</span>
+      <span><span class="dot flat"></span>Different from the production design — flat, in-browser, not persisted</span>
+    </div>
+  </header>
+
+  <div class="pipeline-scroll">
+    <div class="pipeline">
+
+      <!-- 1 SOURCES -->
+      <div class="stage">
+        <div class="stage-head"><span class="stage-num">01</span><span class="stage-title">Sources</span></div>
+        <div class="arrow-row" aria-hidden="true"><svg viewBox="0 0 200 18" width="100%" height="18"><line x1="4" y1="9" x2="190" y2="9" stroke="currentColor" stroke-width="1.5" opacity="0.35" marker-end="url(#ah)"/></svg></div>
+        <div class="card">
+          <span class="status built">TRIED FIRST</span>
+          <h3>Live fetch</h3>
+          <p><code>api.safecast.org/measurements.json</code>, Fukushima, 10km, 9s timeout. Falls back on failure.</p>
+        </div>
+        <div class="card flat">
+          <span class="status flat">EMBEDDED IN THE FILE</span>
+          <h3>3 saved samples</h3>
+          <p>Baked directly into the HTML as <code>&lt;script&gt;</code> blocks: <code>data-2011</code>, <code>data-2016</code>, <code>data-recent</code>. No external file loaded.</p>
+        </div>
+      </div>
+
+      <!-- 2 VALIDATION -->
+      <div class="stage">
+        <div class="stage-head"><span class="stage-num">02</span><span class="stage-title">Prep, already done</span></div>
+        <div class="arrow-row" aria-hidden="true"><svg viewBox="0 0 200 18" width="100%" height="18"><line x1="4" y1="9" x2="190" y2="9" stroke="currentColor" stroke-width="1.5" opacity="0.35" marker-end="url(#ah)"/></svg></div>
+        <div class="card">
+          <ol class="steps">
+            <li>Only <code>cpm</code> rows kept, pre-filtered when embedded</li>
+            <li>Exact duplicate rows removed</li>
+            <li>Each row tagged with a <code>region</code> (city name) when loaded</li>
+            <li>3 periods hard-coded: 2011–2016, 2016–2021, 2021–2026</li>
+          </ol>
+        </div>
+      </div>
+
+      <!-- 3 STORAGE / honestly: flat in-browser -->
+      <div class="stage">
+        <div class="stage-head"><span class="stage-num">03</span><span class="stage-title">Storage</span></div>
+        <div class="arrow-row" aria-hidden="true"><svg viewBox="0 0 200 18" width="100%" height="18"><line x1="4" y1="9" x2="190" y2="9" stroke="currentColor" stroke-width="1.5" opacity="0.35" marker-end="url(#ah)"/></svg></div>
+        <div class="card flat">
+          <span class="status flat">NOT A DATABASE</span>
+          <h3>One flat array, in memory</h3>
+          <p>All rows sit in the browser's own memory (<code>S.all</code>) for as long as the tab is open. No hot/warm/cold tiers exist. No table, no disk, no server.</p>
+          <p class="note">This is the single biggest gap vs. the production design (see 03-data-structure.md).</p>
+        </div>
+      </div>
+
+      <!-- 4 MEASUREMENT DATA -->
+      <div class="stage">
+        <div class="stage-head"><span class="stage-num">04</span><span class="stage-title">Row shape</span></div>
+        <div class="arrow-row" aria-hidden="true"><svg viewBox="0 0 200 18" width="100%" height="18"><line x1="4" y1="9" x2="190" y2="9" stroke="currentColor" stroke-width="1.5" opacity="0.35" marker-end="url(#ah)"/></svg></div>
+        <div class="card">
+          <h3>Embedded, per row</h3>
+          <div class="field-grid">
+            <span class="field">id</span><span class="field">latitude</span><span class="field">longitude</span>
+            <span class="field">value_cpm</span><span class="field">captured_at</span><span class="field">device_id</span>
+            <span class="field">user_id</span><span class="field">measurement_import_id</span>
+          </div>
+          <p class="note">8 values, a compact array, not named fields.</p>
+        </div>
+        <div class="card">
+          <h3>CSV export adds</h3>
+          <div class="field-grid">
+            <span class="field">place</span><span class="field">period</span><span class="field">value_usv_h</span>
+            <span class="field">source_type</span><span class="field">measurement_id</span><span class="field">track_id</span>
+            <span class="field">uploader_id</span>
+          </div>
+          <p class="note">12 columns total, picked per export, computed at download time.</p>
+        </div>
+      </div>
+
+      <!-- 5 DERIVED -->
+      <div class="stage">
+        <div class="stage-head"><span class="stage-num">05</span><span class="stage-title">Computed live</span></div>
+        <div class="arrow-row" aria-hidden="true"><svg viewBox="0 0 200 18" width="100%" height="18"><line x1="4" y1="9" x2="190" y2="9" stroke="currentColor" stroke-width="1.5" opacity="0.35" marker-end="url(#ah)"/></svg></div>
+        <div class="card flat">
+          <span class="status flat">RECALCULATED EVERY TIME</span>
+          <div class="field-grid">
+            <span class="field">percentile_rank</span><span class="field">reliable (n≥20)</span>
+            <span class="field">mean / median / mode</span><span class="field">P95 / min / max</span>
+            <span class="field">trend (↑↓→)</span><span class="field">coverage %</span>
+            <span class="field">source_type (inferred)</span><span class="field">usv = cpm÷334</span>
+          </div>
+          <p class="note">Nothing here is stored. Every one of these is recomputed in JavaScript each time the page needs it.</p>
+        </div>
+      </div>
+
+      <!-- 6 PROTOTYPE -->
+      <div class="stage">
+        <div class="stage-head"><span class="stage-num">06</span><span class="stage-title">Three pages</span></div>
+        <div class="arrow-row" aria-hidden="true"><svg viewBox="0 0 200 18" width="100%" height="18"><line x1="4" y1="9" x2="190" y2="9" stroke="currentColor" stroke-width="1.5" opacity="0.35" marker-end="url(#ah)"/></svg></div>
+        <div class="card">
+          <span class="status built">EXPLORE MAP</span>
+          <p>Search, pins by percentile, Citizen/Technical toggle, coverage overlay.</p>
+        </div>
+        <div class="card">
+          <span class="status built">MEASUREMENT INSIGHTS</span>
+          <p>Trend, coverage score, monthly grid, research extensions, labeled "not conclusions."</p>
+        </div>
+        <div class="card">
+          <span class="status built">DOWNLOAD CSV</span>
+          <p>Pick area, period, columns. Preview before download.</p>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <footer class="page">
+    Read directly from <code>C:\Users\User\Downloads\final-update-9th-october.html</code>, nothing inferred.
+    Compare against the production plan at <code>docs/suprita/03-data-structure.md</code> and the earlier
+    diagram at <a href="https://claude.ai/artifact/LvacfyouvWbXvySFjpzcef" style="color:var(--accent)">claude.ai/artifact/LvacfyouvWbXvySFjpzcef</a>.
+  </footer>
+</div>
+
+<svg width="0" height="0" style="position:absolute">
+  <defs><marker id="ah" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+    <polygon points="0 0, 7 3, 0 6" fill="currentColor" opacity="0.45" />
+  </marker></defs>
+</svg>

@@ -6,5 +6,41 @@
   },
   "enabledPlugins": {
     "open-design@open-design": true
+  },
+  "hooks": {
+    "SessionStart": [
+      {
+        "hooks": [
+          { "type": "command", "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/session-start.mjs\"" }
+        ]
+      }
+    ],
+    "PreToolUse": [
+      {
+        "matcher": "Write|Edit|MultiEdit",
+        "hooks": [
+          { "type": "command", "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/guard-storage.mjs\"" }
+        ]
+      },
+      {
+        "matcher": "mcp__research-mcp__safecast_ddl|mcp__research-mcp__safecast_execute|mcp__research-mcp__safecast_storage_put|mcp__research-mcp-builder__safecast_ddl|mcp__research-mcp-builder__safecast_execute|mcp__research-mcp-builder__safecast_storage_put",
+        "hooks": [
+          { "type": "command", "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/guard-sql.mjs\"" }
+        ]
+      },
+      {
+        "matcher": "Bash",
+        "hooks": [
+          { "type": "command", "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/guard-git.mjs\"" }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          { "type": "command", "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/stop-checklist.mjs\"" }
+        ]
+      }
+    ]
   }
 }

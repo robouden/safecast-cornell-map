@@ -1,0 +1,17 @@
+{
+  "slice": "fukushima-10km-2024-01-15",
+  "label": "LIMITED DEVELOPMENT SLICE — not coverage of the Safecast archive",
+  "fetched_records": 828,
+  "loadable_rows": 828,
+  "rejected_rows": 0,
+  "rejects_by_reason": [],
+  "units": {
+    "cpm": 556,
+    "status": 272
+  },
+  "distinct_device_ids": 13,
+  "rows_without_device_id": 0,
+  "captured_at_min": "2024-01-15T00:00:29.000Z",
+  "captured_at_max": "2024-01-15T23:59:52.000Z",
+  "insert_files": 5
+}

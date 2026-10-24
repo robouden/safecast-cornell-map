@@ -1,0 +1,60 @@
+{
+  "_note": "FAKE DATA: every count, hash, size, ETag and timestamp in this file is invented to illustrate the archive/v1 manifest shape (archive-spec.md section 4). Only the source URL is real.",
+  "schema": "archive/v1/manifest",
+  "run_id": "20261101T020000Z",
+  "run_mode": "refresh",
+  "loader_version": "1.0.0",
+  "started_at": "2026-11-01T02:00:00Z",
+  "finished_at": "2026-11-01T02:04:31Z",
+  "source": {
+    "url": "https://api.safecast.org/system/measurements.csv",
+    "etag": "\"fake-etag-0000\"",
+    "last_modified": "Sat, 01 Nov 2026 01:10:00 GMT",
+    "content_length": 34000000000,
+    "namespace": "safecast_csv"
+  },
+  "upload_watermark": "2026-11-01T00:58:12Z",
+  "partitions": [
+    {
+      "partition": "year=2024",
+      "objects": [
+        {"path": "archive/v1/year=2024/chunk-00003.parquet", "kind": "chunk", "run_id": "20261025T010000Z",
+         "rows": 5000000, "bytes": 143500000,
+         "sha256": "1111111111111111111111111111111111111111111111111111111111111111",
+         "min_captured_at": "2024-01-01T00:00:03Z", "max_captured_at": "2024-12-31T23:59:41Z",
+         "min_uploaded_at": "2024-01-02T09:00:00Z", "max_uploaded_at": "2025-06-30T12:00:00Z"},
+        {"path": "archive/v1/year=2024/delta-20261101T020000Z.parquet", "kind": "delta", "run_id": "20261101T020000Z",
+         "rows": 1200, "bytes": 40100,
+         "sha256": "2222222222222222222222222222222222222222222222222222222222222222",
+         "min_captured_at": "2024-05-03T10:00:00Z", "max_captured_at": "2024-05-03T14:22:10Z",
+         "min_uploaded_at": "2026-10-29T08:15:00Z", "max_uploaded_at": "2026-10-29T08:15:40Z"}
+      ]
+    },
+    {
+      "partition": "year=2026",
+      "objects": [
+        {"path": "archive/v1/year=2026/delta-20261101T020000Z.parquet", "kind": "delta", "run_id": "20261101T020000Z",
+         "rows": 180000, "bytes": 5200000,
+         "sha256": "3333333333333333333333333333333333333333333333333333333333333333",
+         "min_captured_at": "2026-10-20T00:00:10Z", "max_captured_at": "2026-11-01T00:57:59Z",
+         "min_uploaded_at": "2026-10-25T01:00:02Z", "max_uploaded_at": "2026-11-01T00:58:12Z"}
+      ]
+    }
+  ],
+  "quarantine": {
+    "objects": [
+      {"path": "archive/v1/quarantine/delta-20261101T020000Z.parquet", "kind": "delta", "run_id": "20261101T020000Z",
+       "rows": 9, "bytes": 2100,
+       "sha256": "4444444444444444444444444444444444444444444444444444444444444444",
+       "min_captured_at": null, "max_captured_at": null,
+       "min_uploaded_at": "2026-10-26T04:00:00Z", "max_uploaded_at": "2026-10-30T19:20:00Z"}
+    ],
+    "counts": {"captured_after_upload": 8, "null_island": 1}
+  },
+  "counts": {"rows_read": 181209, "rows_archived": 181200, "rows_quarantined": 9, "rows_deduped": 0,
+             "duplicate_row_keys": 0, "surrogate_keys": 1300, "non_radiation_unit_rows": 9100},
+  "totals": {"rows_read": 273181209, "rows_archived": 272900000, "rows_quarantined": 281209, "rows_deduped": 0,
+             "duplicate_row_keys": 0, "surrogate_keys": 1966000, "non_radiation_unit_rows": 15700000},
+  "superseded": [],
+  "derived": {"h3_index_sha256": null, "pmtiles_index_sha256": null}
+}

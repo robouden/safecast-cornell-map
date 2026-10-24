@@ -1,0 +1,67 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://safecast.org/schemas/tiles/v1/current.schema.json",
+  "title": "Tile pointer tiles/h3/v1/current.json and parents list tiles/h3/v1/b<run_id>/parents.json (docs/historical/archive-spec.md section 5.4)",
+  "oneOf": [{"$ref": "#/$defs/current"}, {"$ref": "#/$defs/parents"}],
+  "$defs": {
+    "run_id": {"type": "string", "pattern": "^[0-9]{8}T[0-9]{6}Z$"},
+    "utc": {"type": "string", "format": "date-time", "pattern": "Z$"},
+    "window": {"type": "string", "pattern": "^(all|y20[1-9][0-9]|recent5y)$"},
+    "current": {
+      "title": "current.json: the tiny pointer, Cache-Control public, max-age=60, under 2 KB",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["schema", "current_build", "previous_build", "built_at", "resolutions", "windows",
+                   "parents_path", "index_path", "total_objects", "credit"],
+      "properties": {
+        "_note": {"type": "string", "description": "Fixtures only: FAKE DATA marker. Never present in a built file."},
+        "schema": {"const": "tiles/h3/v1/current"},
+        "current_build": {"$ref": "#/$defs/run_id"},
+        "previous_build": {"oneOf": [{"$ref": "#/$defs/run_id"}, {"type": "null"}]},
+        "built_at": {"$ref": "#/$defs/utc"},
+        "resolutions": {"type": "array", "minItems": 1, "uniqueItems": true,
+                        "items": {"enum": [2, 4, 6, 8]}},
+        "windows": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"$ref": "#/$defs/window"}},
+        "parents_path": {"type": "string", "pattern": "^tiles/h3/v1/b[0-9]{8}T[0-9]{6}Z/parents[.]json$"},
+        "index_path": {"const": "tiles/h3/v1/index.json"},
+        "tile_path": {"type": "string",
+                      "description": "Template: replace {build} (current_build), {res}, {window}, {parent}.",
+                      "pattern": "^tiles/h3/v1/b[{]build[}]/r[{]res[}]/[{]window[}]/[{]parent[}][.]json$"},
+        "total_objects": {"type": "integer", "minimum": 0},
+        "credit": {"type": "string", "minLength": 1},
+        "credit_url": {"const": "https://safecast.org"},
+        "note": {"type": "string"}
+      }
+    },
+    "parents": {
+      "title": "parents.json: parent ids that have a tile object, by window then resolution; immutable",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["schema", "build", "built_at", "derived", "credit", "parents"],
+      "properties": {
+        "_note": {"type": "string", "description": "Fixtures only: FAKE DATA marker. Never present in a built file."},
+        "schema": {"const": "tiles/h3/v1/parents"},
+        "build": {"$ref": "#/$defs/run_id"},
+        "built_at": {"$ref": "#/$defs/utc"},
+        "derived": {"const": true},
+        "credit": {"type": "string", "minLength": 1},
+        "credit_url": {"const": "https://safecast.org"},
+        "note": {"type": "string"},
+        "parents": {
+          "type": "object",
+          "minProperties": 1,
+          "propertyNames": {"$ref": "#/$defs/window"},
+          "additionalProperties": {
+            "type": "object",
+            "propertyNames": {"enum": ["2", "4", "6", "8"]},
+            "additionalProperties": {
+              "type": "array",
+              "uniqueItems": true,
+              "items": {"type": "string", "pattern": "^([0-9a-f]{15}|all-cells)$"}
+            }
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,424 @@
+# contract-blocks.yaml — CONTRACT.yaml task blocks proposed by
+# docs/historical/PLAN-2026-10-22-historical-data.md. NOT yet in CONTRACT.yaml.
+#
+# Paste into CONTRACT.yaml only after Tim approves the plan and the P-04 header
+# upgrade (which adds the fields track, tier, wave, reads, reviewed_by). Until then
+# this file is documentation. Ids continue the ledger after T-016 (the highest id
+# in any open PR on 2026-10-22). Quote every string containing a colon.
+#
+# Field notes (P-04 v2 shape):
+#   track: P (agent protocol) | H (historical archive) | RT (students' real-time)
+#   tier:  opus | sonnet          the model the orchestrator assigns
+#   wave:  0..4                   see the plan §8
+#   reads: the files a subagent reads first, and nothing else (token budget)
+#   reviewed_by: a HUMAN GitHub handle from team_roster; empty = pending_review
+#   status: todo | in_progress | blocked | pending_review | done
+
+tasks:
+
+  # ---------------------------------------------------------------- Track P
+  - id: T-017
+    track: P
+    title: "P-04 CONTRACT.yaml header v2 — tier, wave, track, reads, reviewed_by; humans set done"
+    status: todo
+    tier: opus
+    wave: 0
+    owner: ""
+    started_at: ""
+    reviewed_by: ""
+    owns: ["CONTRACT.yaml   # header comment and task-shape comment only"]
+    reads: ["CONTRACT.yaml header", "docs/historical/lab-guardrails.md §(a) rows for scorecard contract.yml and sixsigma contract-ledger"]
+    definition_of_done: >
+      python -c "import yaml; yaml.safe_load(open('CONTRACT.yaml'))" exits 0.
+      The header has rules 1-12 including: only a human sets status done
+      (reviewed_by required); agents may append and check out; a live DB or
+      Storage change applied before PR review is recorded in progress as a
+      deviation. T-011 through T-016 are re-labelled pending_review with a
+      one-line note each. No task block other than those labels is altered.
+    result: ""
+
+  - id: T-018
+    track: P
+    title: "P-06 Refresh stale facts — PostGIS/pg_cron present, today's archive sizes, supabase-connect rewrite"
+    status: todo
+    tier: sonnet
+    wave: 0
+    owner: ""
+    started_at: ""
+    reviewed_by: ""
+    owns: ["docs/data-architecture.md", "docs/architecture.md", ".claude/skills/supabase-connect/SKILL.md", "docs/onboarding.md"]
+    reads: ["docs/historical/PLAN-2026-10-22-historical-data.md §2", "supabase/migrations/20261009000000_measurements_slice.sql"]
+    definition_of_done: >
+      grep -rn "PostGIS is not installed" docs/ .claude/ prints nothing. Every
+      measured number in docs/data-architecture.md carries its date; the live
+      sizes from 2026-10-22 (33,780,286,080 bytes CSV; 9,276,246,032 bytes tar.gz)
+      are added beside the September ones. supabase-connect SKILL.md describes
+      Safecast's actual pattern (broker roles, anon-only bounded RPC, no user
+      tables) and links the slice migration; the user_id/auth.uid() text is gone.
+    result: ""
+
+  - id: T-019
+    track: P
+    title: "P-07 Session handoff file and template"
+    status: todo
+    tier: sonnet
+    wave: 0
+    owner: ""
+    started_at: ""
+    reviewed_by: ""
+    owns: ["docs/HANDOFF-2026-10-22.md", "docs/handoff-template.md", "CLAUDE.md   # one 'First thing every session' pointer line"]
+    reads: ["docs/historical/PLAN-2026-10-22-historical-data.md §1-§3, §9", "docs/historical/lab-guardrails.md (the scorecard handoff structure row)"]
+    definition_of_done: >
+      docs/HANDOFF-2026-10-22.md exists with: branch, PR, UTC datetime, Supabase
+      project ref, prior handoff (none), session type, description, requirements,
+      a checklist with warning-marked outstanding items and exact commands, how to
+      start next session. CLAUDE.md names it as the first read of every session.
+    result: ""
+
+  - id: T-020
+    track: P
+    title: "P-01 Ratify SPEC §4/§5 and create docs/data-registry.md (closes T-003)"
+    status: todo
+    tier: opus
+    wave: 1
+    owner: ""
+    started_at: ""
+    reviewed_by: ""
+    blocked_on: "Tim decides D1 and D2 in the plan §9; the team meets on T-003"
+    owns: ["SPEC.md   # §4 and §5 only", "docs/data-registry.md", "CONTRACT.yaml   # T-003 block"]
+    reads: ["SPEC.md §4-§6", "docs/historical/PLAN-2026-10-22-historical-data.md §5-§6", "docs/japan-map-storage-plan.md (PR 47)", "docs/suprita/data-architecture-aggregator.md"]
+    definition_of_done: >
+      grep -c PROPOSAL SPEC.md counts none in §4 or §5. SPEC §4 has a
+      'ratified_by:' line with human names and the date, the registry table, and
+      written answers to PostGIS (yes, installed, used), tier-3 shape (real tables
+      plus static objects) and unit conversion (read time, labelled derived, factor
+      from the device registry). docs/data-registry.md lists every table returned
+      by safecast_query on information_schema.tables (public) and every bucket
+      prefix in use, each with tier, owner, writer, reader, status. Signed comment
+      on issue 4 summarises the decision. PR approved by one student and Tim.
+    result: ""
+
+  - id: T-021
+    track: P
+    title: "P-02 Harness hooks — registry guard, ledger guard, branch guard, session start, stop checklist"
+    status: todo
+    tier: sonnet
+    wave: 1
+    owner: ""
+    started_at: ""
+    reviewed_by: ""
+    owns: [".claude/settings.json", ".claude/hooks/"]
+    reads: ["docs/historical/lab-guardrails.md §(c) checks 1,2,4,5,6,8,10,13,15 and the bonus", "docs/historical/PLAN-2026-10-22-historical-data.md P-02 and §12", "scorecard reference: ~/scorecard/.claude/hooks/protect-generated.sh and supabase-sql-guard.sh (read-only)"]
+    definition_of_done: >
+      bash .claude/hooks/tests/run.sh prints ALL PASS. Tests prove: a Write to
+      supabase/migrations/ creating a table not in docs/data-registry.md is denied
+      and the message names the registry; a Write to an existing migration is
+      denied; a Write adding fastapi/flask/express outside aggregator/ is denied; a
+      safecast_ddl/safecast_execute/safecast_storage_put call with no in_progress
+      CONTRACT task covering the target is denied; git commit/push on main and
+      --no-verify are denied; SessionStart prints branch, in-progress tasks,
+      registry and the contract lint; Stop prints the §12 checklist and the
+      CONTRACT.yaml diff. Hooks are wired in .claude/settings.json by event and matcher.
+    result: ""
+
+  - id: T-022
+    track: P
+    title: "P-03 CI check of contract, registry, migrations, manifests, prototypes, frameworks"
+    status: todo
+    tier: sonnet
+    wave: 1
+    owner: ""
+    started_at: ""
+    reviewed_by: ""
+    owns: [".github/workflows/check-contract.yml", "scripts/check_contract.py", "scripts/README.md   # one row"]
+    reads: ["docs/historical/lab-guardrails.md §(c) checks 3,5,7,9,10,11,12,13,14", "sixsigma reference: ~/sixsigmahackathon/.claude/skills/superagent/scripts/check.sh (read-only)", ".cursor/BUGBOT.md (the Actions-minutes rule)"]
+    definition_of_done: >
+      Workflow triggers on pull_request to dev only, path-filtered to
+      CONTRACT.yaml, SPEC.md, docs/data-registry.md, supabase/migrations/**,
+      api/**, docs/**/*.html, **/requirements.txt, app/package.json. A PR that
+      marks a task done with empty reviewed_by fails naming the task id; a PR
+      adding a CREATE TABLE not in the registry fails naming the table; a PR
+      adding docs/**/*.html fails; a PR editing an existing migration fails;
+      check-manifest.sh runs when api/** changes. python -I scripts/check_contract.py
+      exits 0 on the current ledger after T-017.
+    result: ""
+
+  - id: T-023
+    track: P
+    title: "P-05 superagent + safecast-agent skills — registry at session start, React deliverables, dated facts, end-of-turn checklist"
+    status: todo
+    tier: opus
+    wave: 2
+    owner: ""
+    started_at: ""
+    reviewed_by: ""
+    owns: [".claude/skills/superagent/SKILL.md", ".claude/skills/safecast-agent/SKILL.md", "CLAUDE.md   # two new sections", "AGENTS.md   # mirror lines"]
+    reads: ["docs/historical/PLAN-2026-10-22-historical-data.md §3, §11, §12", "docs/data-registry.md"]
+    definition_of_done: >
+      superagent §0 lists: read docs/data-registry.md and the newest
+      docs/HANDOFF-*.md; state the track. A rule says a UI deliverable is a tested
+      module under app/modules/<feature>/ rendered in the SPA, and HTML under
+      docs/ is a sketch. The §12 checklist appears verbatim. CLAUDE.md gains
+      'Storage decisions start in the registry' and 'Deliverables are React
+      modules'. A fresh session asked '/superagent what's next' prints registry and
+      handoff before proposing work (transcript pasted in the PR).
+    result: ""
+
+  # ---------------------------------------------------------------- Track H
+  - id: T-024
+    track: H
+    title: "H-01 Measure before write — archive profile, H3 cell counts, and the two gates (range requests; tippecanoe/H3 on Connect)"
+    status: todo
+    tier: sonnet
+    wave: 0
+    owner: ""
+    started_at: ""
+    reviewed_by: ""
+    owns: ["archive/profile/", "archive/requirements.txt", "docs/historical/measurements-2026-10.md"]
+    reads: ["docs/historical/PLAN-2026-10-22-historical-data.md §5 and H-01", "docs/data-architecture.md §1 (the 13 columns, the range-request recipe)", "docs/historical/architecture-options.md (the Next action line)"]
+    definition_of_done: >
+      python -I archive/profile/profile_archive.py --sample 2000000 completes and
+      prints: rows, rows per year, rows per unit, share with device_id, distinct
+      md5sum share, non-empty H3 cells at res 2/4/6/8 with estimated object count
+      and mean object bytes per level, Parquet bytes per year (zstd, md5 as 16-byte
+      blob), wall-clock per step. docs/historical/measurements-2026-10.md records
+      every number with date and command, carries over the 2026-10-22 evening
+      head-of-file figures from the plan §2 (206 range support, ~26,900 rows/day,
+      upload-time ordering, late uploads, unit '211'), plus gate (a): raw headers
+      of two curl -I -H "Range: bytes=0-99" calls on a public probe object (status
+      and cf-cache-status); gate (b): whether tippecanoe and DuckDB h3 install
+      locally and in a Connect Python job; gate (c): Connect server version,
+      whether per-content CPU/memory limits exist, and the free disk and RAM a
+      scheduled Python job gets (plan §5a). Each gate ends in PASS or FAIL plus
+      the fallback it selects. No existing table or bucket object is modified.
+    result: ""
+
+  - id: T-025
+    track: H
+    title: "H-05 Device registry and cpm→µSv/h factor table (derived, labelled, awaiting Azby/Rob)"
+    status: todo
+    tier: sonnet
+    wave: 0
+    owner: ""
+    started_at: ""
+    reviewed_by: ""
+    owns: ["archive/devices/", "data/devices/", "supabase/migrations/<ts>_devices.sql", "docs/historical/cpm-conversion.md"]
+    reads: ["docs/historical/upstream-briefing.md §4 (conversion constants found upstream)", "docs/historical/PLAN-2026-10-22-historical-data.md H-05", "docs/broker-postgres-load.md"]
+    definition_of_done: >
+      data/devices/devices.json row count equals the last page of
+      GET /devices.json (paste the page count). data/devices/conversion_factors.csv
+      has sensor, factor, radionuclide assumption, source URL and an empty
+      confirmed_by for every row. The migration creates public.devices and
+      public.conversion_factors with RLS and anon-only SELECT policy in the same
+      file, is in docs/data-registry.md first, and is applied via safecast_ddl one
+      statement per call with the confirm step pasted. A broker-signed comment on
+      issue 37 asks Azby and Rob to confirm the factors. Nothing converts cpm
+      without the factor and the word derived.
+    result: ""
+
+  - id: T-026
+    track: H
+    title: "H-02 Archive and tile layout specification (Parquet schema, manifest, H3 and PMTiles object grammar, versioning, dedupe rule)"
+    status: todo
+    tier: opus
+    wave: 1
+    owner: ""
+    started_at: ""
+    reviewed_by: ""
+    blocked_on: "T-024 numbers; decision D1"
+    owns: ["docs/historical/archive-spec.md", "archive/fixtures/", "SPEC.md   # §4 archive-tier rows only", "docs/data-registry.md   # append rows only"]
+    reads: ["docs/historical/measurements-2026-10.md", "docs/historical/PLAN-2026-10-22-historical-data.md §5-§6, H-02", "sql/001_safecast_measurements.sql (the 13 columns and the shape decisions)", "docs/japan-map-storage-plan.md (the REST-id vs md5 rule)"]
+    definition_of_done: >
+      archive-spec.md defines: Parquet columns and types (md5sum BLOB(16),
+      captured_at TIMESTAMPTZ, h3_r10 BIGINT, sorted by h3_r10 within year),
+      partition paths archive/v1/year=YYYY/part-NNN.parquet, manifest.json fields,
+      H3 tile object schema and path grammar for res 2/4/6/8, PMTiles path and
+      point properties, window names, size budgets, public-read scope (tiles/
+      only), v1 freeze rule, and the dedupe rule (archive key md5sum; REST rows
+      stay source_namespace safecast_rest, never merged). One example tile object
+      and one manifest are committed under archive/fixtures/ marked FAKE DATA
+      where invented, and a jsonschema file validates both (command pasted).
+      Tim has reviewed it (reviewed_by set).
+    result: ""
+
+  - id: T-027
+    track: H
+    title: "H-03 Loader — daily CSV to year-partitioned GeoParquet in Storage, idempotent on md5sum"
+    status: todo
+    tier: sonnet
+    wave: 2
+    owner: ""
+    started_at: ""
+    reviewed_by: ""
+    blocked_on: "T-026; Tim provisions the archive job's Connect item and sets the S3 key pair as hidden Connect variables (GATE 3, decision D3)"
+    owns: ["archive/load/", "archive/job/", "archive/requirements.txt", "connect-target.yaml   # one new content block, sentinel GUID"]
+    reads: ["docs/historical/archive-spec.md", "docs/historical/measurements-2026-10.md", "docs/data-architecture.md §3 traps", "aggregator/job/ (Connect Python job precedent, read-only)", "posit-dlc/core/00-workflow.md"]
+    definition_of_done: >
+      python -I -m pytest archive/load passes offline on a 2 M-row real sample,
+      including a restart test (kill after chunk 2, rerun skips chunks 1-2).
+      --initial reads the CSV in 1 GB byte-range chunks with DuckDB memory_limit,
+      threads, temp_directory and preserve_insertion_order=false set from flags
+      (plan 5a), checks free disk before each chunk, logs peak RSS and scratch per
+      chunk, and resumes from ingest_runs progress. --refresh reads 25 MB head
+      blocks only until Uploaded Time is older than the archive watermark and
+      writes delta-<run>.parquet per capture year touched. A dry run prints the
+      chunk plan and settings. The job is deployed to the Connect item Tim
+      provisioned (GATE 2 preflight pasted; GUID pinned by a human, named in
+      result); its first manual run writes archive/v1/year=YYYY/*.parquet and
+      manifest.json last; row count within 2 percent of T-024's estimate or the
+      discrepancy is reported before continuing. A second --initial run against
+      the same source ETag writes zero objects; a --refresh after a one-week gap
+      reads under 50 MB. No credential in any file, log or output; the key pair
+      is read from the Connect variables named in archive/job/README.md. No
+      existing table or bucket object is modified.
+    result: ""
+
+  - id: T-028
+    track: H
+    title: "H-04 Aggregator — H3 overview tiles (res 2/4/6/8) and h3_agg_coarse + ingest_runs tables"
+    status: todo
+    tier: sonnet
+    wave: 2
+    owner: ""
+    started_at: ""
+    reviewed_by: ""
+    blocked_on: "T-027 output for at least one year"
+    owns: ["archive/aggregate/build_h3_tiles.py", "archive/aggregate/test_build_h3_tiles.py", "supabase/migrations/<ts>_h3_agg_coarse.sql", "supabase/migrations/<ts>_ingest_runs.sql"]
+    reads: ["docs/historical/archive-spec.md", "docs/broker-postgres-load.md", "supabase/migrations/20261022144832_map_observations.sql (the RLS and RPC pattern)"]
+    definition_of_done: >
+      pytest archive/aggregate passes. For one res-6 cell the tile values equal
+      an independent DuckDB query pasted into the PR. Tables are in
+      docs/data-registry.md before the migration; the migration enables RLS and
+      creates policies in the same file; anon gets only the bounded RPC
+      h3_agg_query with statement_timeout 5s. safecast_query count of
+      h3_agg_coarse equals the job log. Supabase security advisor shows no new
+      finding. Every tile object has derived true and the Safecast CC0 credit.
+    result: ""
+
+  - id: T-029
+    track: H
+    title: "H-04b Street-level PMTiles per unit (z13+, one point per reading, never thinned)"
+    status: todo
+    tier: sonnet
+    wave: 2
+    owner: ""
+    started_at: ""
+    reviewed_by: ""
+    blocked_on: "T-027; T-024 gates (a) and (b) PASS"
+    owns: ["archive/aggregate/build_pmtiles.sh", "archive/aggregate/test_build_pmtiles.sh", "archive/aggregate/README-pmtiles.md"]
+    reads: ["docs/historical/archive-spec.md", "docs/historical/measurements-2026-10.md (gate results)"]
+    definition_of_done: >
+      One file per unit per era (2011-2015, 2016-2020, 2021-present); pmtiles
+      show {unit}-{era}.pmtiles reports zoom range 13+ and tile count for cpm
+      and usv. A random res-8 cell's reading count from T-028 equals the number of
+      points in that cell's z13 tiles (test script, numbers pasted). Both files
+      answer a range request with 206 from the public tiles/ prefix. If a gate
+      failed, this task is closed as not applicable with the fallback named in
+      result.
+    result: ""
+
+  - id: T-030
+    track: H
+    title: "H-06 API — GET /tiles and GET /archive/manifest in Plumber"
+    status: todo
+    tier: sonnet
+    wave: 3
+    owner: ""
+    started_at: ""
+    reviewed_by: ""
+    blocked_on: "T-028"
+    owns: ["api/R/tiles.R", "api/R/archive.R", "api/plumber.R   # two routes", "api/testme.R   # new tests", "api/manifest.json", "SPEC.md   # §6 two route rows"]
+    reads: ["api/R/measurements.R (the validation and 503 pattern)", "docs/historical/archive-spec.md", "SPEC.md §6"]
+    definition_of_done: >
+      Rscript api/testme.R prints ALL PASS offline. /tiles validates bbox, res,
+      window, unit; for res 6 and below returns cells from h3_agg_coarse via the
+      RPC; for res 8 returns the covering tile object URLs; bbox over 5 degrees at
+      res 8 is 400; errors are JSON with a code; /archive/manifest proxies the
+      manifest with cache headers. After the dev deploy (GATE 2 preflight pasted),
+      GET /safecast-dev-api/tiles for a Fukushima bbox at res 6 returns 200 and
+      matches a safecast_query on h3_agg_coarse (both pasted). Manifest
+      regenerated and check-manifest.sh passes.
+    result: ""
+
+  - id: T-031
+    track: H
+    title: "H-07 SPA — the archive map module (H3 overview + PMTiles street level) under app/modules/archive/"
+    status: todo
+    tier: sonnet
+    wave: 3
+    owner: ""
+    started_at: ""
+    reviewed_by: ""
+    blocked_on: "T-028 tiles in Storage for Japan; T-030; decision D4; the students' Oct 29 demo has happened"
+    owns: ["app/modules/archive/", "app/modules/lib/tiles.js", "app/tests/tiles.test.js", "app/package.json   # dependencies only"]
+    reads: ["design/DESIGN.md", ".claude/skills/safecast-design-system/SKILL.md", "app/modules/lib/mapMeasurements.js (the existing map client, read-only)", "docs/historical/archive-spec.md"]
+    definition_of_done: >
+      cd app && npm test and npm run build pass. One test renders a committed
+      real tile object to a cell count. Zoom selects the layer per the plan §5
+      table; stale fetches are cancelled; legend names unit and window and says
+      derived; no data and not loaded are distinct states; a cell click shows n,
+      p50, p95, device count; Safecast CC0 credit visible. Screenshot at phone
+      width in the PR. grep -rn "FAKE DATA" app/modules/archive prints nothing.
+      Kelan's slice map files are untouched.
+    result: ""
+
+  - id: T-032
+    track: H
+    title: "H-08 Benchmark the dev tier against the adopted targets"
+    status: todo
+    tier: sonnet
+    wave: 4
+    owner: ""
+    started_at: ""
+    reviewed_by: ""
+    blocked_on: "T-030, T-031 deployed to dev"
+    owns: ["archive/bench/", "docs/historical/benchmarks-2026-11.md"]
+    reads: ["docs/japan-map-storage-plan.md (performance targets section)", "docs/historical/PLAN-2026-10-22-historical-data.md H-08"]
+    definition_of_done: >
+      node archive/bench/bench.mjs prints p50 and p95, bytes and object counts
+      for Tokyo street, Fukushima prefecture, Japan national and world, warm and
+      cold, against the dev URLs. The doc records them with date and command and
+      lists every miss of (1 MB compressed, 2000 cells, warm p95 under 1 s, cold
+      p95 under 3 s) as a follow-up task id.
+    result: ""
+
+  - id: T-033
+    track: H
+    title: "H-09 Monthly schedule, ingest_runs bookkeeping and runbook for the archive job"
+    status: todo
+    tier: sonnet
+    wave: 4
+    owner: ""
+    started_at: ""
+    reviewed_by: ""
+    blocked_on: "T-027, T-028, T-029"
+    owns: ["archive/job/schedule.md", "archive/job/run.py   # ingest_runs write and skip-if-unchanged only", "docs/historical/runbook-refresh.md"]
+    reads: ["posit-dlc/core/00-workflow.md", "archive/job/README.md", "docs/historical/archive-spec.md"]
+    definition_of_done: >
+      One scheduled run on Connect completes; its ingest_runs row (source ETag,
+      rows seen, inserted, rejected, duration, outcome) is shown via
+      safecast_query. The run is skipped with a logged reason when the source
+      Last-Modified is unchanged. The previous archive version is kept until the
+      new manifest validates. The schedule a human applied in Connect is recorded
+      in archive/job/schedule.md with the date and who set it.
+    result: ""
+
+  - id: T-034
+    track: H
+    title: "H-10 Bounded export and provenance drill-down (deferred until T-031 is live)"
+    status: todo
+    tier: sonnet
+    wave: 5
+    owner: ""
+    started_at: ""
+    reviewed_by: ""
+    blocked_on: "T-031 live on dev"
+    owns: ["api/R/export.R", "app/modules/archive/Export.jsx", "SPEC.md   # §6 one route row"]
+    reads: ["docs/historical/archive-spec.md", "api/R/tiles.R"]
+    definition_of_done: >
+      GET /archive/export with bbox at most 1 degree, at most 366 days, at most
+      100000 rows runs DuckDB over the Parquet archive and streams CSV with
+      units, timestamps, device and loader ids and the echoed query; limits are
+      disclosed in the UI; a request over a limit is 400 with a code. Rscript
+      api/testme.R and npm test pass.
+    result: ""

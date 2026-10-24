@@ -1,5 +1,9 @@
 # Safecast — Claude Instructions
 
+## First thing every session
+
+Read the newest `docs/HANDOFF-*.md` (by the date in its filename) before anything else, then load [/safecast-agent](.claude/skills/safecast-agent/SKILL.md).
+
 **The product:** a public map + dashboard for
 [Safecast](https://safecast.org) radiation measurements. Vite + React SPA
 (`app/`), R Plumber API (`api/`), Supabase Postgres 17 with RLS
@@ -57,6 +61,7 @@ Load the skill; don't work from memory of it.
 | Supabase auth, RLS, keys, schema, migrations | [/supabase-connect](.claude/skills/supabase-connect/SKILL.md) |
 | What a script should print; how a failure should read | [/console-messaging](.claude/skills/console-messaging/SKILL.md) |
 | UI quality; React component/perf patterns | [/web-design-guidelines](.claude/skills/web-design-guidelines/SKILL.md) · [/vercel-react-best-practices](.claude/skills/vercel-react-best-practices/SKILL.md) |
+| Hexagon (H3) maps, aggregating readings on a map | [/hexagon-maps](.claude/skills/hexagon-maps/SKILL.md) |
 
 The deployment methodology's single source of truth is
 [posit-dlc/core/](posit-dlc/core/00-workflow.md) at the repo root; the committed
@@ -103,6 +108,9 @@ token and a personal `builder` token — never a shared team token.
 - An agent that gets a permission error must **not** ask the user to widen a
   scope as its first move. Report exactly which tool and scope were refused.
 
+Before loading rows into Postgres through the broker, read
+[docs/broker-postgres-load.md](docs/broker-postgres-load.md).
+
 First call in every session: `broker_whoami`. It tells you who the broker
 thinks you are and which scopes you actually hold.
 
@@ -144,6 +152,22 @@ Full method: [/superagent](.claude/skills/superagent/SKILL.md).
   from the lab template. Do not fork it locally; propose changes upstream.
 - [old/](old/README.md) — retired material. Nothing in this repo is deleted;
   it moves here with a note.
+
+## Storage decisions start in the registry
+
+[docs/data-registry.md](docs/data-registry.md) is the one list of every table,
+bucket prefix, route and Connect item. Nothing is created unless its row is
+there first (PR to `dev`, reviewed with the code); another track's live tables
+are never altered (CONTRACT rule 11), and the hooks deny it. Detail:
+[/superagent](.claude/skills/superagent/SKILL.md) "Where data lives".
+
+## Deliverables are React modules
+
+A UI deliverable is a tested feature module: `app/modules/<feature>/`, data
+access in `app/modules/lib/<feature>.js`, tests in `app/tests/`, built by
+`npm run build`. HTML under `docs/` is a sketch and CI fails a PR that adds
+one; the API is R Plumber only. Detail:
+[/superagent](.claude/skills/superagent/SKILL.md) "Deliverables are React modules".
 
 ## Deployment model
 

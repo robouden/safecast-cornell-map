@@ -1,0 +1,56 @@
+# Check the ledger (CONTRACT.yaml) and the data registry on pull requests into dev.
+#
+# WHY THIS EXISTS: rules 10-12 in the CONTRACT.yaml header (only a human sets
+# status: done, create-never-clobber, no second API framework) are only real if
+# something fails the PR when they are broken. scripts/check_contract.py is that
+# something. It reads files and git history only; it needs no secret.
+#
+# MINUTES: pull_request to dev ONLY, path-filtered to the files the script
+# checks (see .cursor/BUGBOT.md - no unfiltered on-push workflows). No push,
+# no schedule. Reproduce locally:
+#   python -I scripts/check_contract.py --base origin/dev
+
+name: Check contract and registry
+
+on:
+  pull_request:
+    branches: [dev]
+    paths:
+      - 'CONTRACT.yaml'
+      - 'SPEC.md'
+      - 'docs/data-registry.md'
+      - 'supabase/migrations/**'
+      - 'api/**'
+      - 'docs/**/*.html'
+      - '**/requirements*.txt'
+      - 'app/package.json'
+      - 'scripts/check_contract.py'
+      - '.github/workflows/check-contract.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: check-contract-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout (full history, so the merge-base with dev exists)
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install PyYAML
+        run: pip install pyyaml
+
+      - name: Lint ledger, registry, migrations, prototypes, frameworks, manifest
+        run: python -I scripts/check_contract.py --base origin/${{ github.base_ref }}

@@ -1,0 +1,46 @@
+{
+  "_note": "FAKE DATA: every value in this file is invented to illustrate the tiles/h3/v1 index (archive-spec.md section 5.3). Digests are SHA-256 of the path text, not of any real file. Two objects are re-referenced from the previous build folder (b20260801T030000Z) and not rewritten. Path it would live at: tiles/h3/v1/index.json",
+  "schema": "tiles/h3/v1/index",
+  "current_build": "20261101T030000Z",
+  "previous_build": "20260801T030000Z",
+  "built_at": "2026-11-01T03:12:44Z",
+  "manifest_run_id": "20261101T020000Z",
+  "objects": [
+    {
+      "path": "tiles/h3/v1/b20261101T030000Z/r2/all/all-cells.json",
+      "sha256": "e3f16af598607598e16a9ef0d2efade666dd98c8ae97339caaa716b72880731e",
+      "bytes": 25410,
+      "records": 812,
+      "built_at": "2026-11-01T03:12:40Z"
+    },
+    {
+      "path": "tiles/h3/v1/b20261101T030000Z/r4/recent5y/8029fffffffffff.json",
+      "sha256": "38459d987c4f4ccec41f975ae78792f243b2406a732986d461f75c5cf7ad4c9f",
+      "bytes": 6102,
+      "records": 190,
+      "built_at": "2026-11-01T03:12:41Z"
+    },
+    {
+      "path": "tiles/h3/v1/b20261101T030000Z/r8/all/842e2b9ffffffff.json",
+      "sha256": "8b48bc76e3b77148fd318202bdc4722af4bbf62e34f3dd3e7d8cb50c7849f7f0",
+      "bytes": 9020,
+      "records": 3,
+      "built_at": "2026-11-01T03:12:44Z"
+    },
+    {
+      "path": "tiles/h3/v1/b20260801T030000Z/r6/y2013/842e2b9ffffffff.json",
+      "sha256": "d81ec53836c338a2d8cf760c9df5e9c696e5b6535d4f66dafb4c09242ec862bf",
+      "bytes": 8110,
+      "records": 240,
+      "built_at": "2026-08-01T03:10:12Z"
+    },
+    {
+      "path": "tiles/h3/v1/b20260801T030000Z/r8/y2013/8029fffffffffff.json",
+      "sha256": "1d2f56720de8d635e6af9d30279f9c11f52675c09e81d0697101f7353c15f58b",
+      "bytes": 262500,
+      "records": 4300,
+      "built_at": "2026-08-01T03:10:55Z",
+      "over_budget": true
+    }
+  ]
+}

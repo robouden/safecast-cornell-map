@@ -1,6 +1,13 @@
 # safecast/scripts
 
-Operator scripts. Nothing here runs in CI; CI lives in `.github/workflows/`.
+Operator scripts. Only `check_contract.py` runs in CI (from `.github/workflows/check-contract.yml`); the rest are run by hand.
+
+## `check_contract.py`
+
+Lints `CONTRACT.yaml`, the data registry, migrations, `docs/*.html` and the
+manifest; run by `.github/workflows/check-contract.yml` on PRs into `dev`.
+Locally: `python -I scripts/check_contract.py --base origin/dev` (needs PyYAML).
+Reads only, no credentials.
 
 ## `provision_connect_content.sh`
 

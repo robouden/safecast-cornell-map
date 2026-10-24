@@ -1,0 +1,130 @@
+<title>Prototype Data Architecture</title>
+<style>
+  :root {
+    color-scheme: light;
+    --bg: #f8f9fa; --surface: #ffffff; --surface-2: #f4f4f4;
+    --fg: #2b2f33; --muted: #666666; --border: #d8dce0;
+    --accent: #1e88e5; --accent-soft: rgba(30,136,229,.10);
+    --font-display: "Segoe UI", -apple-system, BlinkMacSystemFont, "Noto Sans", system-ui, sans-serif;
+    --font-body: "Segoe UI", -apple-system, BlinkMacSystemFont, "Noto Sans", system-ui, sans-serif;
+    --font-mono: "SF Mono", Consolas, "Cascadia Code", ui-monospace, Menlo, monospace;
+    --shadow-sm: 0 1px 4px rgba(20,24,28,.08);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      color-scheme: dark;
+      --bg: #17191c; --surface: #232629; --surface-2: #2a2e32;
+      --fg: #eef1f3; --muted: #9aa3ab; --border: #383e44;
+      --accent: #5aa6ea; --accent-soft: rgba(90,166,234,.14);
+      --shadow-sm: 0 1px 4px rgba(0,0,0,.4);
+    }
+  }
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+    --bg: #17191c; --surface: #232629; --surface-2: #2a2e32;
+    --fg: #eef1f3; --muted: #9aa3ab; --border: #383e44;
+    --accent: #5aa6ea; --accent-soft: rgba(90,166,234,.14);
+    --shadow-sm: 0 1px 4px rgba(0,0,0,.4);
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--fg); font-family: var(--font-body);
+    padding-inline: 16px; padding-block: 28px 48px; }
+  .wrap { max-width: 760px; margin: 0 auto; }
+  h1 { font-family: var(--font-display); font-size: clamp(1.4rem, 3vw, 1.9rem); font-weight: 700;
+    letter-spacing: -0.01em; margin: 0 0 8px; text-wrap: balance; }
+  .lede { color: var(--muted); font-size: 0.95rem; line-height: 1.5; max-width: 62ch; margin: 0 0 28px; }
+  h2 { font-family: var(--font-display); font-size: 1.05rem; font-weight: 700; margin: 32px 0 10px;
+    padding-top: 14px; border-top: 1px solid var(--border); }
+  h2:first-of-type { border-top: none; padding-top: 0; }
+  p { line-height: 1.6; font-size: 0.9rem; max-width: 65ch; }
+  code { font-family: var(--font-mono); font-size: 0.85em; background: var(--surface-2);
+    padding: 1px 5px; border-radius: 4px; }
+  pre { background: var(--surface); border: 1px solid var(--border); border-radius: 10px;
+    padding: 14px 16px; overflow-x: auto; font-family: var(--font-mono); font-size: 0.8rem;
+    line-height: 1.6; box-shadow: var(--shadow-sm); }
+  table { width: 100%; border-collapse: collapse; font-size: 0.85rem; margin: 10px 0; }
+  th, td { text-align: left; padding: 7px 10px; border-bottom: 1px solid var(--border); vertical-align: top; }
+  th { color: var(--muted); font-weight: 600; font-size: 0.78rem; text-transform: uppercase; letter-spacing: .02em; }
+  .table-wrap { overflow-x: auto; }
+  ul { padding-left: 20px; font-size: 0.9rem; line-height: 1.6; }
+  li { margin-bottom: 4px; }
+  .callout { background: var(--accent-soft); border: 1px solid var(--accent); border-radius: 10px;
+    padding: 14px 16px; margin-top: 18px; font-size: 0.88rem; line-height: 1.55; }
+  .callout b { color: var(--accent); }
+  footer { margin-top: 36px; font-size: 0.75rem; color: var(--muted); }
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+<div class="wrap">
+  <h1>The data architecture inside final-update-9th-october.html</h1>
+  <p class="lede">
+    What's really implemented in the Oct 9 prototype, read directly from its code.
+    A client-side, in-browser architecture, everything happens in JavaScript in the
+    visitor's own browser. There is no real database behind it yet, different from,
+    and simpler than, the production tiered design.
+  </p>
+
+  <h2>1. Where the data comes from</h2>
+  <p>Two sources, tried in order:</p>
+  <ul>
+    <li><b>Live attempt first:</b> <code>api.safecast.org/measurements.json</code>, Fukushima, 10km, 9-second timeout</li>
+    <li><b>Embedded sample data:</b> three <code>&lt;script&gt;</code> blocks baked directly into the HTML file (<code>data-2011</code>, <code>data-2016</code>, <code>data-recent</code>), used if the live call fails</li>
+  </ul>
+
+  <h2>2. The row shape, as stored</h2>
+  <p>Each embedded row is a compact array, 8 values, not named fields. Exact duplicates were removed when the file was built.</p>
+  <pre>[id, latitude, longitude, value_cpm, captured_at_epoch_seconds, device_id, user_id, measurement_import_id]</pre>
+
+  <h2>3. The three periods, hard-coded</h2>
+  <pre>2021 to 2026   (p21)
+2016 to 2021   (p16)
+2011 to 2016   (p11)</pre>
+
+  <h2>4. How a row becomes "a place"</h2>
+  <p>Rows are grouped by a <code>region</code> field (the city name). There is no separate areas table, the grouping happens live, every time the page recalculates.</p>
+
+  <h2>5. What's computed live, nothing pre-stored</h2>
+  <ul>
+    <li><b>Percentile rank</b> — binary search against sorted values, within a region or across everything loaded</li>
+    <li><b>Reliable flag</b> — true only at 20+ readings in the current window (<code>MIN_MEASUREMENTS</code>)</li>
+    <li><b>Mean, median, mode, P95, min, max</b> — per place, per window</li>
+    <li><b>Trend direction</b> — first half vs. second half of the period, Higher / Lower / Stable</li>
+    <li><b>Data coverage score</b> — % of weeks in the window with at least one reading</li>
+    <li><b>Source type</b> (mobile / fixed / not classified) — inferred from pattern, not a real column</li>
+    <li><b>µSv/h value</b> — cpm ÷ 334, one named constant, never hard-coded inline</li>
+  </ul>
+
+  <h2>6. What Download CSV exports</h2>
+  <div class="table-wrap">
+  <table>
+    <tr><th>Column</th><th>What it is</th></tr>
+    <tr><td><code>place</code></td><td>Area name</td></tr>
+    <tr><td><code>period</code></td><td>Which 5-year period</td></tr>
+    <tr><td><code>captured_at</code></td><td>ISO date/time</td></tr>
+    <tr><td><code>latitude</code> / <code>longitude</code></td><td>Decimal degrees</td></tr>
+    <tr><td><code>value_cpm</code></td><td>Raw value, as stored</td></tr>
+    <tr><td><code>value_usv_h</code></td><td>Derived, cpm ÷ 334, labeled "approx."</td></tr>
+    <tr><td><code>source_type</code></td><td>Inferred, explicitly labeled as such</td></tr>
+    <tr><td><code>measurement_id</code></td><td>Safecast's own row ID</td></tr>
+    <tr><td><code>device_id</code></td><td>Empty where the real data has none</td></tr>
+    <tr><td><code>track_id</code></td><td>The upload batch ID</td></tr>
+    <tr><td><code>uploader_id</code></td><td>Numeric user ID only, no names</td></tr>
+  </table>
+  </div>
+
+  <h2>7. Governing constants, all named, all in one place</h2>
+  <pre>CPM_PER_USV = 334        // the only place the unit conversion is defined
+GAP_MIN = 3               // fewer readings than this in a cell = "not enough data"
+MIN_MEASUREMENTS = 20     // fewer than this for a place = no percentile shown
+START_PLACE = 'Fukushima' // where the map opens</pre>
+
+  <div class="callout">
+    <b>How this differs from the production design:</b> <code>03-data-structure.md</code>
+    designs a real, persisted, tiered database, raw → devices/readings/device_status →
+    area_recent_stats, refreshed on a schedule. None of that exists in this file. This
+    prototype embeds a small real sample and recalculates every statistic live in the
+    browser. That's correct for a prototype, it proves the idea without needing the
+    database work to happen first.
+  </div>
+
+  <footer>Source: <code>C:\Users\User\Downloads\final-update-9th-october.html</code>, read directly, nothing inferred.</footer>
+</div>

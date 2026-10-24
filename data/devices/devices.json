@@ -1,0 +1,1719 @@
+{
+ "source": "https://api.safecast.org/devices.json",
+ "fetched_at": "2026-10-23T00:23:27Z",
+ "pages": 12,
+ "count": 285,
+ "attribution": "Data: Safecast (CC0 1.0), https://safecast.org",
+ "devices": [
+  {
+   "id": 4,
+   "manufacturer": "Quarta",
+   "model": "Radex",
+   "sensor": "RD1503"
+  },
+  {
+   "id": 5,
+   "manufacturer": "Medcom",
+   "model": "Inspector Alert",
+   "sensor": "LND 7317"
+  },
+  {
+   "id": 6,
+   "manufacturer": "Medcom",
+   "model": "CRM100",
+   "sensor": "LND712"
+  },
+  {
+   "id": 7,
+   "manufacturer": "Medcom",
+   "model": "Radalert 100",
+   "sensor": "LND712"
+  },
+  {
+   "id": 8,
+   "manufacturer": "Wright_Simons",
+   "model": "01",
+   "sensor": "MQ-6"
+  },
+  {
+   "id": 9,
+   "manufacturer": "Ekotest",
+   "model": "TERRA-P",
+   "sensor": "Single Geiger-Muller tube (Beta and Gamma)"
+  },
+  {
+   "id": 10,
+   "manufacturer": "SOEKS",
+   "model": "01M",
+   "sensor": "SB20"
+  },
+  {
+   "id": 11,
+   "manufacturer": "Gamma-Scout",
+   "model": "w/Alert, Firmware 6.05",
+   "sensor": "LND 712"
+  },
+  {
+   "id": 12,
+   "manufacturer": "MightyOhm",
+   "model": "Geiger Counter",
+   "sensor": "SBM-20"
+  },
+  {
+   "id": 13,
+   "manufacturer": "Aware Electronics",
+   "model": "RM-60 Pro",
+   "sensor": "LND 712"
+  },
+  {
+   "id": 14,
+   "manufacturer": "123",
+   "model": "123",
+   "sensor": "213"
+  },
+  {
+   "id": 15,
+   "manufacturer": "Medcom",
+   "model": "Onyz",
+   "sensor": "LND 7313"
+  },
+  {
+   "id": 16,
+   "manufacturer": "Medcom",
+   "model": "Onyx",
+   "sensor": "LND 7313"
+  },
+  {
+   "id": 17,
+   "manufacturer": "Medcom",
+   "model": "Onyx - Kickstarter Model",
+   "sensor": "LND 7313"
+  },
+  {
+   "id": 18,
+   "manufacturer": "Medcom",
+   "model": "Onyx - Kickstarter Edition",
+   "sensor": "7317"
+  },
+  {
+   "id": 19,
+   "manufacturer": "GQ Electronics",
+   "model": "GMC-300",
+   "sensor": "M4011"
+  },
+  {
+   "id": 20,
+   "manufacturer": "International Medcom, Inc",
+   "model": "Onyx",
+   "sensor": "LND712"
+  },
+  {
+   "id": 21,
+   "manufacturer": "Bee Research",
+   "model": "GS-1100R",
+   "sensor": "Ludlum 44-2"
+  },
+  {
+   "id": 22,
+   "manufacturer": "Medcom",
+   "model": "bGeigie Nano",
+   "sensor": "LND 7313"
+  },
+  {
+   "id": 23,
+   "manufacturer": "Creative Electron",
+   "model": "IRad Alpha",
+   "sensor": "LND 712"
+  },
+  {
+   "id": 24,
+   "manufacturer": "Eigyo-shientai　（Fukushima)",
+   "model": "Geiger　Fukushima",
+   "sensor": "STS-5"
+  },
+  {
+   "id": 25,
+   "manufacturer": "Quarta-Rad",
+   "model": "RADEX 1706",
+   "sensor": "GM-20"
+  },
+  {
+   "id": 26,
+   "manufacturer": "Quarta-Rad",
+   "model": "RADEX 1212",
+   "sensor": "GM-20"
+  },
+  {
+   "id": 27,
+   "manufacturer": "Quarta-Rad",
+   "model": "RADEX 1503+",
+   "sensor": "GM-20"
+  },
+  {
+   "id": 28,
+   "manufacturer": "Quarta-Rad",
+   "model": "Radex 1008",
+   "sensor": "Beta-2M-1 / Beta-2-1"
+  },
+  {
+   "id": 29,
+   "manufacturer": "rte",
+   "model": "rtrytr",
+   "sensor": "ytryrt"
+  },
+  {
+   "id": 30,
+   "manufacturer": "Safecast",
+   "model": "NetRad",
+   "sensor": "LND712"
+  },
+  {
+   "id": 31,
+   "manufacturer": "International Medcom",
+   "model": "bGeigie Nano kit",
+   "sensor": "LND 7317"
+  },
+  {
+   "id": 32,
+   "manufacturer": "Medcom",
+   "model": "RadAlert",
+   "sensor": "LND-712"
+  },
+  {
+   "id": 33,
+   "manufacturer": "DIY Geiger",
+   "model": "GK-B5",
+   "sensor": "SBM-20"
+  },
+  {
+   "id": 34,
+   "manufacturer": "Joho Technology",
+   "model": "i-Sotope 50-2",
+   "sensor": "2x CN22R"
+  },
+  {
+   "id": 35,
+   "manufacturer": "Kalin KOZHUHAROV",
+   "model": "NetRAD-THS",
+   "sensor": "SBM-20"
+  },
+  {
+   "id": 36,
+   "manufacturer": "Mazur Instruments",
+   "model": "PRM-9000",
+   "sensor": "LND 7317"
+  },
+  {
+   "id": 39,
+   "manufacturer": "FJ",
+   "model": "X1387-001",
+   "sensor": "SDN-31"
+  },
+  {
+   "id": 40,
+   "manufacturer": "SAFECAST",
+   "model": "ngeigie",
+   "sensor": "LND 7318"
+  },
+  {
+   "id": 41,
+   "manufacturer": "SAFECAST",
+   "model": "nGeigie 002",
+   "sensor": "Hawk 7313"
+  },
+  {
+   "id": 42,
+   "manufacturer": "Safecast",
+   "model": "nGeigie",
+   "sensor": "LND 7317"
+  },
+  {
+   "id": 43,
+   "manufacturer": "Safecast",
+   "model": "bGeigie nano 2162",
+   "sensor": "pancake 2.5"
+  },
+  {
+   "id": 44,
+   "manufacturer": "Realtime Upload test",
+   "model": "Eyes-Japan",
+   "sensor": "LND7318"
+  },
+  {
+   "id": 45,
+   "manufacturer": "GQ-Electronics",
+   "model": "GMC-320",
+   "sensor": "M4011"
+  },
+  {
+   "id": 46,
+   "manufacturer": "SOEKS",
+   "model": "Quantum",
+   "sensor": "GMS-20 x 2"
+  },
+  {
+   "id": 47,
+   "manufacturer": "Safecast",
+   "model": "nGeigie test dual sensor",
+   "sensor": "LND7813 and LND712"
+  },
+  {
+   "id": 48,
+   "manufacturer": "S.E. International, Inc.",
+   "model": "Inspector USB",
+   "sensor": "Pancake"
+  },
+  {
+   "id": 49,
+   "manufacturer": "Safecast",
+   "model": "nGeigie V2.1.2",
+   "sensor": "LND7318"
+  },
+  {
+   "id": 50,
+   "manufacturer": "Safecast",
+   "model": "bGeigieBlee for Marathon Tokyo",
+   "sensor": "LND7318"
+  },
+  {
+   "id": 51,
+   "manufacturer": "Safecast",
+   "model": "bGeigie Nano",
+   "sensor": "LND 7313"
+  },
+  {
+   "id": 52,
+   "manufacturer": "Safecast",
+   "model": "bGeigieBLee (Sean's nano #2666)",
+   "sensor": "LND7318"
+  },
+  {
+   "id": 53,
+   "manufacturer": "Soeks",
+   "model": "Quantum",
+   "sensor": "SBM-20-01"
+  },
+  {
+   "id": 54,
+   "manufacturer": "Robin Scheibler",
+   "model": "NetRAD",
+   "sensor": "LND712"
+  },
+  {
+   "id": 55,
+   "manufacturer": "Safecast",
+   "model": "bGeigienano kit #2090",
+   "sensor": "LND7317"
+  },
+  {
+   "id": 57,
+   "manufacturer": "Safecast",
+   "model": "BGeigie nano 2208",
+   "sensor": " LND 7317"
+  },
+  {
+   "id": 58,
+   "manufacturer": "Safecast",
+   "model": "nGeigie 58 V2.1.5",
+   "sensor": "LND7317"
+  },
+  {
+   "id": 59,
+   "manufacturer": "Safecast",
+   "model": "nGeigie 59 V2.1.5",
+   "sensor": "LND7317"
+  },
+  {
+   "id": 60,
+   "manufacturer": "Safecast",
+   "model": "nGeigie 60 V2.1.5",
+   "sensor": "LND7317"
+  },
+  {
+   "id": 61,
+   "manufacturer": "Safecast",
+   "model": "nGeigie 61 V2.1.5",
+   "sensor": "LND7317"
+  },
+  {
+   "id": 62,
+   "manufacturer": "Safecast",
+   "model": "nGeigie 62 V2.1.5",
+   "sensor": "LND7317"
+  },
+  {
+   "id": 63,
+   "manufacturer": "Lifepatch",
+   "model": "NetRAD",
+   "sensor": "LND712"
+  },
+  {
+   "id": 64,
+   "manufacturer": "Safecast",
+   "model": "bGeigie nano #2210",
+   "sensor": "LND7317"
+  },
+  {
+   "id": 65,
+   "manufacturer": "gammaSpectacular",
+   "model": "GS-1515",
+   "sensor": "NaI(Tl) Gamma Scintillation detector"
+  },
+  {
+   "id": 66,
+   "manufacturer": "DIY Geiger",
+   "model": "GK-Plus",
+   "sensor": "SBM-19"
+  },
+  {
+   "id": 67,
+   "manufacturer": "bGeigie",
+   "model": "nano#",
+   "sensor": "2248"
+  },
+  {
+   "id": 68,
+   "manufacturer": "International Medcom",
+   "model": "bGeigie nano#",
+   "sensor": "2248"
+  },
+  {
+   "id": 69,
+   "manufacturer": "International Medcom",
+   "model": "Blue Onyx",
+   "sensor": "LND7317"
+  },
+  {
+   "id": 70,
+   "manufacturer": "International Medcom",
+   "model": "Blue Onyx-2",
+   "sensor": "LND7317"
+  },
+  {
+   "id": 71,
+   "manufacturer": "Safecast",
+   "model": "nGeigie 71 V2.1.5",
+   "sensor": "LND7317"
+  },
+  {
+   "id": 72,
+   "manufacturer": "Safecast",
+   "model": "nGeigie 72 V2.1.5",
+   "sensor": "LND7317"
+  },
+  {
+   "id": 73,
+   "manufacturer": "Safecast",
+   "model": "nGeigie 73 V2.1.5",
+   "sensor": "LND7317"
+  },
+  {
+   "id": 74,
+   "manufacturer": "Safecast",
+   "model": "nGeigie 3G 74 V2.3.0",
+   "sensor": "LND7317"
+  },
+  {
+   "id": 75,
+   "manufacturer": "Safecast",
+   "model": "nGeigie 75 V2.1.5",
+   "sensor": "LND7317"
+  },
+  {
+   "id": 76,
+   "manufacturer": "Safecast",
+   "model": "bGeigie Nano 2164 (Tim#2)",
+   "sensor": "Pancake"
+  },
+  {
+   "id": 77,
+   "manufacturer": "Kalin KOZHUHAROV",
+   "model": "NetRAD",
+   "sensor": "LND-712"
+  },
+  {
+   "id": 78,
+   "manufacturer": "Safecast",
+   "model": "nGeigie 78 V2.1.5",
+   "sensor": "LND7317"
+  },
+  {
+   "id": 79,
+   "manufacturer": "Safecast",
+   "model": "nGeigie 79 V2.1.5",
+   "sensor": "LND7317"
+  },
+  {
+   "id": 80,
+   "manufacturer": "Kalin KOZHUHAROV",
+   "model": "whatever",
+   "sensor": "SI-180G"
+  },
+  {
+   "id": 81,
+   "manufacturer": "ST Corporattion",
+   "model": "Air Counter S",
+   "sensor": "Cs-137"
+  },
+  {
+   "id": 82,
+   "manufacturer": "ST Corporation",
+   "model": "AIR Counter S",
+   "sensor": "Cs-137"
+  },
+  {
+   "id": 83,
+   "manufacturer": "Kalin KOZHUHAROV",
+   "model": "NetRAD #83",
+   "sensor": "LND-712"
+  },
+  {
+   "id": 84,
+   "manufacturer": "Kalin KOZHUHAROV",
+   "model": "NetRAD #84",
+   "sensor": "LND-712"
+  },
+  {
+   "id": 85,
+   "manufacturer": "Safecast",
+   "model": "bGeigie2048",
+   "sensor": "LND7318"
+  },
+  {
+   "id": 86,
+   "manufacturer": "Medcom",
+   "model": "Kickstarter Onyx",
+   "sensor": "LND 7317"
+  },
+  {
+   "id": 87,
+   "manufacturer": "HORIBA",
+   "model": "PA-1100",
+   "sensor": "CsI + Silicon Photo Diode"
+  },
+  {
+   "id": 88,
+   "manufacturer": "Safecast",
+   "model": "nGeigie 3G 88 V2.3.0",
+   "sensor": "LND7318"
+  },
+  {
+   "id": 89,
+   "manufacturer": "International Medcom",
+   "model": "Inspector BLE",
+   "sensor": "LND7317"
+  },
+  {
+   "id": 90,
+   "manufacturer": "Safecast",
+   "model": "nGeigie3G 90 V2.3.9",
+   "sensor": "LND7317"
+  },
+  {
+   "id": 91,
+   "manufacturer": "IMI",
+   "model": "Inspector Alert",
+   "sensor": "Pancaque"
+  },
+  {
+   "id": 92,
+   "manufacturer": "Safecast",
+   "model": "nGeigie3G 92a V3.0.6_3G",
+   "sensor": "LND712"
+  },
+  {
+   "id": 93,
+   "manufacturer": "Safecast",
+   "model": "nGeigie3G 92b V3.0.6_3G",
+   "sensor": "LND7317"
+  },
+  {
+   "id": 94,
+   "manufacturer": "Safecast",
+   "model": "nGeigie3G 94a V3.0.10_3G",
+   "sensor": "LND712"
+  },
+  {
+   "id": 95,
+   "manufacturer": "Safecast",
+   "model": "nGeigie3G 94b V3.0.10_3G",
+   "sensor": "LND712"
+  },
+  {
+   "id": 96,
+   "manufacturer": "Medcom",
+   "model": "Hawk Radius Beta sensor",
+   "sensor": "LND73126"
+  },
+  {
+   "id": 97,
+   "manufacturer": "Medcom",
+   "model": "Hawk Radius Gama sensor",
+   "sensor": "LND7128"
+  },
+  {
+   "id": 98,
+   "manufacturer": "DIY Geiger GK-B5",
+   "model": "GK-B5",
+   "sensor": "STS-5"
+  },
+  {
+   "id": 99,
+   "manufacturer": "Medcom",
+   "model": "C-10 Office",
+   "sensor": "LND 73126"
+  },
+  {
+   "id": 100,
+   "manufacturer": "Safecast",
+   "model": "nGeigie 100 V2.1.5",
+   "sensor": "LND7318"
+  },
+  {
+   "id": 101,
+   "manufacturer": "Safecast",
+   "model": "nGeigie 101 V2.1.5",
+   "sensor": "LND7318"
+  },
+  {
+   "id": 102,
+   "manufacturer": "Safecast",
+   "model": "nGeigie 102 V2.1.5",
+   "sensor": "LND7318"
+  },
+  {
+   "id": 103,
+   "manufacturer": "Safecast",
+   "model": "bGeigie nano",
+   "sensor": "LND 7317"
+  },
+  {
+   "id": 104,
+   "manufacturer": "International Medcom Inc.",
+   "model": "IA-V2   Inspector Alert-V2",
+   "sensor": "Geiger-Mueller tube"
+  },
+  {
+   "id": 105,
+   "manufacturer": "IMI",
+   "model": "Blue Onyx",
+   "sensor": "LND7317"
+  },
+  {
+   "id": 106,
+   "manufacturer": "Medcom - Palo Alto",
+   "model": "Hawk Radius, Gamma",
+   "sensor": "LND7128"
+  },
+  {
+   "id": 107,
+   "manufacturer": "Medcom - Palo Alto",
+   "model": "Hawk Radius, Alpha/Beta",
+   "sensor": "LND73126"
+  },
+  {
+   "id": 108,
+   "manufacturer": "GQ Electronics",
+   "model": "GMC-300E Plus",
+   "sensor": "M4011"
+  },
+  {
+   "id": 109,
+   "manufacturer": "Polimaster Ltd.",
+   "model": "PM1904A",
+   "sensor": "J707"
+  },
+  {
+   "id": 110,
+   "manufacturer": "Medcom",
+   "model": "Hawk Radius",
+   "sensor": "LND 73126"
+  },
+  {
+   "id": 111,
+   "manufacturer": "Medcom",
+   "model": "Digital Garage 1",
+   "sensor": "LND 7128 (Hawk Radius) "
+  },
+  {
+   "id": 112,
+   "manufacturer": "Medcom",
+   "model": "Blue Onxy #008",
+   "sensor": "2\" Pancake"
+  },
+  {
+   "id": 113,
+   "manufacturer": "International Medcom",
+   "model": "Blue Onyx 016",
+   "sensor": "LND7317"
+  },
+  {
+   "id": 114,
+   "manufacturer": "IMI",
+   "model": "Blue Onyx REVA-014",
+   "sensor": "LND7317"
+  },
+  {
+   "id": 115,
+   "manufacturer": "Safecast",
+   "model": "bGeigie Nano 2148",
+   "sensor": "LND7317"
+  },
+  {
+   "id": 116,
+   "manufacturer": "GQ",
+   "model": "GMC-320Plus V4",
+   "sensor": "M4011"
+  },
+  {
+   "id": 117,
+   "manufacturer": "Alexander Stintzing",
+   "model": "1",
+   "sensor": "SI-8B"
+  },
+  {
+   "id": 118,
+   "manufacturer": "Safecast",
+   "model": "bGeigie Nano 2",
+   "sensor": "LND7317"
+  },
+  {
+   "id": 119,
+   "manufacturer": "Safecast",
+   "model": "nGeigie V2.0 3G ",
+   "sensor": "LND7317"
+  },
+  {
+   "id": 120,
+   "manufacturer": "Safecast",
+   "model": "nGeigie V2.0 3G",
+   "sensor": "LND712"
+  },
+  {
+   "id": 121,
+   "manufacturer": "International Medcom",
+   "model": "Blue Onyx RevA-004",
+   "sensor": "LND7317"
+  },
+  {
+   "id": 122,
+   "manufacturer": "International Medcom ",
+   "model": "Blue Onyx RevA-009",
+   "sensor": "LND7317"
+  },
+  {
+   "id": 123,
+   "manufacturer": "SAFECAST",
+   "model": "bGeigie Nano #2414",
+   "sensor": "Pancake Tube-LND 7317"
+  },
+  {
+   "id": 124,
+   "manufacturer": "Medcom",
+   "model": "SeaWater Probe",
+   "sensor": "78017 EC Gamma "
+  },
+  {
+   "id": 125,
+   "manufacturer": "International Medcom Inc.",
+   "model": "ONYX-NX10",
+   "sensor": "LND%7317%“Pancake”% Halogen C Quenched%Geiger C Mueller%tube;"
+  },
+  {
+   "id": 126,
+   "manufacturer": "Safecast",
+   "model": "Pointcast 1001",
+   "sensor": "LND712"
+  },
+  {
+   "id": 127,
+   "manufacturer": "IMI",
+   "model": "Onyx",
+   "sensor": "Pancake"
+  },
+  {
+   "id": 128,
+   "manufacturer": "Safecast",
+   "model": "bGeigie Nano #2431",
+   "sensor": "LND 7317"
+  },
+  {
+   "id": 129,
+   "manufacturer": "Safecast",
+   "model": "Pointcast_LND7317",
+   "sensor": "LND7317"
+  },
+  {
+   "id": 130,
+   "manufacturer": "Safecast",
+   "model": "Pointcast_LND712",
+   "sensor": "LND712"
+  },
+  {
+   "id": 131,
+   "manufacturer": "SAFECAST Int. Medcom",
+   "model": "bGeigie Nano Kit",
+   "sensor": "2\" Pancake tube- LND 7317"
+  },
+  {
+   "id": 132,
+   "manufacturer": "Safecast",
+   "model": "Onyx+Wizkers",
+   "sensor": "LND7313"
+  },
+  {
+   "id": 133,
+   "manufacturer": "AngioScan",
+   "model": "RadiaScan 701",
+   "sensor": "Beta 1-1 pancake"
+  },
+  {
+   "id": 134,
+   "manufacturer": "Lifepatch NetRAD",
+   "model": "NetRAD",
+   "sensor": "LND712"
+  },
+  {
+   "id": 135,
+   "manufacturer": "medcom",
+   "model": "NX10",
+   "sensor": "Pancake"
+  },
+  {
+   "id": 136,
+   "manufacturer": "International medcom",
+   "model": "bGeigie 2245",
+   "sensor": "nano#"
+  },
+  {
+   "id": 137,
+   "manufacturer": "SOEKS",
+   "model": "01M-II",
+   "sensor": "SBM-20"
+  },
+  {
+   "id": 138,
+   "manufacturer": "Polimaster",
+   "model": "PM1704A",
+   "sensor": "N/A"
+  },
+  {
+   "id": 139,
+   "manufacturer": "SOEKS",
+   "model": "01-M Prime",
+   "sensor": "SBM-20-01"
+  },
+  {
+   "id": 140,
+   "manufacturer": "Ray Ozzie",
+   "model": "lGeigie",
+   "sensor": "LND7138"
+  },
+  {
+   "id": 141,
+   "manufacturer": "Safecast",
+   "model": "bGegie nano 1076",
+   "sensor": "BNRDD"
+  },
+  {
+   "id": 142,
+   "manufacturer": "ToMaS",
+   "model": "ToMaS_1",
+   "sensor": "STS-5"
+  },
+  {
+   "id": 143,
+   "manufacturer": "Safecast",
+   "model": "bGeigie Nano #2729",
+   "sensor": "LND 7317"
+  },
+  {
+   "id": 144,
+   "manufacturer": "Test",
+   "model": "Test",
+   "sensor": "Test"
+  },
+  {
+   "id": 145,
+   "manufacturer": "Radiation Watch",
+   "model": "Pocket Geiger Type 5",
+   "sensor": "FirstSensor X100-7 SMD"
+  },
+  {
+   "id": 146,
+   "manufacturer": "safeCast",
+   "model": "bGeigie Nano #1095",
+   "sensor": "LND7317"
+  },
+  {
+   "id": 147,
+   "manufacturer": "myfood",
+   "model": "myfood radiation kit",
+   "sensor": "ArduinoYun+GeigerJ305"
+  },
+  {
+   "id": 148,
+   "manufacturer": "DIY",
+   "model": "PiGi-Pi",
+   "sensor": "SBM-20"
+  },
+  {
+   "id": 149,
+   "manufacturer": "bGeigie",
+   "model": "nano",
+   "sensor": "LND 7317"
+  },
+  {
+   "id": 150,
+   "manufacturer": "DIY Geiger",
+   "model": "RadiationD-v1.1(CAJOE)",
+   "sensor": "M4011"
+  },
+  {
+   "id": 151,
+   "manufacturer": "SafeCast",
+   "model": "bGeigie Nano",
+   "sensor": "712"
+  },
+  {
+   "id": 152,
+   "manufacturer": "Safecast",
+   "model": "bGeigie Nano 2476",
+   "sensor": "LND-7317"
+  },
+  {
+   "id": 153,
+   "manufacturer": "Safecast",
+   "model": "bGeigie Nano ASIJ 5",
+   "sensor": "LND 7317 pancake"
+  },
+  {
+   "id": 154,
+   "manufacturer": "SafeCast",
+   "model": "bGeigie Nano 2809",
+   "sensor": "LND-7317"
+  },
+  {
+   "id": 155,
+   "manufacturer": "TERRA",
+   "model": "MKS-05",
+   "sensor": "unknown"
+  },
+  {
+   "id": 156,
+   "manufacturer": "International Medcom Kit",
+   "model": "bGeigie Nano 2113",
+   "sensor": "LND-7317"
+  },
+  {
+   "id": 157,
+   "manufacturer": "Safecast ",
+   "model": "NGeigie 157",
+   "sensor": "LND7318"
+  },
+  {
+   "id": 158,
+   "manufacturer": "sparkfun",
+   "model": "SEN-11345",
+   "sensor": "LND-712"
+  },
+  {
+   "id": 159,
+   "manufacturer": "IMI Kit",
+   "model": "bGeigie nano #2193",
+   "sensor": "LND-7317"
+  },
+  {
+   "id": 160,
+   "manufacturer": "Gamma Scout GMBH",
+   "model": "Gamma Scout Alert",
+   "sensor": "LND-712"
+  },
+  {
+   "id": 161,
+   "manufacturer": "SE International",
+   "model": "MC1K Analog Radiation Detector",
+   "sensor": "LND71313"
+  },
+  {
+   "id": 162,
+   "manufacturer": "Safecast",
+   "model": "bGeigieNano",
+   "sensor": "LND7317"
+  },
+  {
+   "id": 163,
+   "manufacturer": "IMI-International Medcom, Inc.",
+   "model": "bGeigie Nano # 2479",
+   "sensor": "LND 7317"
+  },
+  {
+   "id": 164,
+   "manufacturer": "Safecast",
+   "model": "bGeigie",
+   "sensor": "Pancake"
+  },
+  {
+   "id": 165,
+   "manufacturer": "Safecast",
+   "model": "bGeiger nano 2274",
+   "sensor": "LDN7317"
+  },
+  {
+   "id": 166,
+   "manufacturer": "Safecast",
+   "model": "bGeiger nano 2740",
+   "sensor": "LDN7317"
+  },
+  {
+   "id": 167,
+   "manufacturer": "Safecast",
+   "model": "Solarcast-Air-AlphaSensor",
+   "sensor": "OPC-N2"
+  },
+  {
+   "id": 168,
+   "manufacturer": "Safecast",
+   "model": "Solarcast-Air-Pantower1",
+   "sensor": "PMS5003"
+  },
+  {
+   "id": 169,
+   "manufacturer": "Safecast",
+   "model": "Solarcast-Air-Pantower2",
+   "sensor": "PMS7003"
+  },
+  {
+   "id": 170,
+   "manufacturer": "GQ Electronics GMC-300",
+   "model": "GMC-300",
+   "sensor": "M4011"
+  },
+  {
+   "id": 171,
+   "manufacturer": "SafeCast",
+   "model": "bGeigie ThinkerSpatz",
+   "sensor": "RD3024"
+  },
+  {
+   "id": 172,
+   "manufacturer": "bG",
+   "model": "Atiq",
+   "sensor": "Ahad"
+  },
+  {
+   "id": 173,
+   "manufacturer": "Ahad",
+   "model": "bGeigieAhad",
+   "sensor": "Ahad"
+  },
+  {
+   "id": 174,
+   "manufacturer": "4N-GALAXY",
+   "model": "R42",
+   "sensor": "SBM-20"
+  },
+  {
+   "id": 175,
+   "manufacturer": "suro",
+   "model": "bGeigeie nano",
+   "sensor": "geiger"
+  },
+  {
+   "id": 176,
+   "manufacturer": "Safecast",
+   "model": "bGeigie Nano 2873",
+   "sensor": "LND 7317"
+  },
+  {
+   "id": 177,
+   "manufacturer": "Safecast",
+   "model": "bGeigie Nano #1207",
+   "sensor": "LND7317"
+  },
+  {
+   "id": 178,
+   "manufacturer": "Safecast",
+   "model": "nGeigie 178",
+   "sensor": "LND7318"
+  },
+  {
+   "id": 179,
+   "manufacturer": "LU6FPJ DIY",
+   "model": "DIY",
+   "sensor": "SI-29BG"
+  },
+  {
+   "id": 180,
+   "manufacturer": "Safecast",
+   "model": "bGeigie nano 2964",
+   "sensor": "LND 7317"
+  },
+  {
+   "id": 181,
+   "manufacturer": "medcom",
+   "model": "Blue Onyx",
+   "sensor": "LND7127"
+  },
+  {
+   "id": 182,
+   "manufacturer": "SAFECAST",
+   "model": "bGeiger nano 2417",
+   "sensor": "LND7317"
+  },
+  {
+   "id": 183,
+   "manufacturer": "Safecast",
+   "model": "bGeige Nano",
+   "sensor": "1247"
+  },
+  {
+   "id": 184,
+   "manufacturer": "Safecast",
+   "model": "bGeigie Nano with Bluetooth",
+   "sensor": "LND 7317 sensor"
+  },
+  {
+   "id": 185,
+   "manufacturer": "Quarta-Rad",
+   "model": "RD1212-BT",
+   "sensor": "Beta Gamma X-Ray"
+  },
+  {
+   "id": 186,
+   "manufacturer": "KGHS",
+   "model": "bGeigie",
+   "sensor": "nano1304"
+  },
+  {
+   "id": 187,
+   "manufacturer": "Safecast",
+   "model": "Pointcast LND78017",
+   "sensor": "LND78017"
+  },
+  {
+   "id": 188,
+   "manufacturer": "safecast",
+   "model": "bgeiger nano",
+   "sensor": "geiger tube"
+  },
+  {
+   "id": 189,
+   "manufacturer": "safecast bgeiger nano",
+   "model": "bGeiger nano",
+   "sensor": "LND 7317"
+  },
+  {
+   "id": 190,
+   "manufacturer": "TMSL Limited",
+   "model": "7003313",
+   "sensor": "LND 712"
+  },
+  {
+   "id": 191,
+   "manufacturer": "DIY Geiger\t",
+   "model": "V0.1",
+   "sensor": "SBM-20"
+  },
+  {
+   "id": 192,
+   "manufacturer": "DIY ",
+   "model": "uradmonitor kit1 si8b",
+   "sensor": "SI8B"
+  },
+  {
+   "id": 193,
+   "manufacturer": "bGeigie Nano",
+   "model": "3009",
+   "sensor": "Pancake"
+  },
+  {
+   "id": 194,
+   "manufacturer": "GQ Electronics",
+   "model": "GMC-600+",
+   "sensor": "LND 7317"
+  },
+  {
+   "id": 195,
+   "manufacturer": "Safecast",
+   "model": "BGeigie Nano #3003",
+   "sensor": "LND 7317, 2”"
+  },
+  {
+   "id": 196,
+   "manufacturer": "GQ Electronics LLC",
+   "model": "GQ GMC-500 ",
+   "sensor": "M4011"
+  },
+  {
+   "id": 197,
+   "manufacturer": "Medcom",
+   "model": "Blue Onyx",
+   "sensor": "LND7317"
+  },
+  {
+   "id": 198,
+   "manufacturer": "Tobias Bonetti",
+   "model": "bgeigie007",
+   "sensor": "LND 7317"
+  },
+  {
+   "id": 199,
+   "manufacturer": "BioZone",
+   "model": "test",
+   "sensor": "test"
+  },
+  {
+   "id": 200,
+   "manufacturer": "Safecast",
+   "model": "BGeigie nano",
+   "sensor": "Lnd 7317"
+  },
+  {
+   "id": 201,
+   "manufacturer": "GQ Electronics",
+   "model": "GMC-300E",
+   "sensor": "M4011"
+  },
+  {
+   "id": 202,
+   "manufacturer": "save",
+   "model": "save",
+   "sensor": "save 5 mV*"
+  },
+  {
+   "id": 203,
+   "manufacturer": "set & save",
+   "model": "set",
+   "sensor": "usb"
+  },
+  {
+   "id": 204,
+   "manufacturer": "GO ",
+   "model": "GMC-300E-plus",
+   "sensor": "CPM"
+  },
+  {
+   "id": 205,
+   "manufacturer": "GQ Electronics",
+   "model": "GMC-320 V4",
+   "sensor": "1"
+  },
+  {
+   "id": 206,
+   "manufacturer": "GQ Electronics",
+   "model": "GMC-320Plus V4",
+   "sensor": "N003"
+  },
+  {
+   "id": 207,
+   "manufacturer": "GQ Electronics LLC",
+   "model": "GMC-300RE",
+   "sensor": "M4011"
+  },
+  {
+   "id": 208,
+   "manufacturer": "International Medcom",
+   "model": "Inspector",
+   "sensor": "LND712"
+  },
+  {
+   "id": 209,
+   "manufacturer": "GMC",
+   "model": "320 Plus V4",
+   "sensor": "SBM-20"
+  },
+  {
+   "id": 210,
+   "manufacturer": "GQ",
+   "model": "GMC-300",
+   "sensor": "M4011"
+  },
+  {
+   "id": 211,
+   "manufacturer": "4N-GALAXY",
+   "model": "r42",
+   "sensor": "SBM-20"
+  },
+  {
+   "id": 212,
+   "manufacturer": "Technonia",
+   "model": "Smart Geiger Pro",
+   "sensor": "SGP-001"
+  },
+  {
+   "id": 213,
+   "manufacturer": "testy",
+   "model": "test",
+   "sensor": "test"
+  },
+  {
+   "id": 214,
+   "manufacturer": "ICOHUP",
+   "model": "RIUM for everyone",
+   "sensor": "CsI:Tl crystal"
+  },
+  {
+   "id": 215,
+   "manufacturer": "GQ Electronics",
+   "model": "GMC 320+ V5",
+   "sensor": "M4011"
+  },
+  {
+   "id": 216,
+   "manufacturer": "GQ Electronics",
+   "model": "GMC 320+",
+   "sensor": "M4011"
+  },
+  {
+   "id": 217,
+   "manufacturer": "S.E. International",
+   "model": "Ranger USB",
+   "sensor": "Ludlum pancake"
+  },
+  {
+   "id": 218,
+   "manufacturer": "MightyOhm",
+   "model": "Geiger Counter 1.0",
+   "sensor": "SBM-20"
+  },
+  {
+   "id": 219,
+   "manufacturer": "Safecast BGeigie",
+   "model": "BGeigie Nano",
+   "sensor": "1392"
+  },
+  {
+   "id": 220,
+   "manufacturer": "PhC",
+   "model": "bGeigerNalo",
+   "sensor": "LD7317"
+  },
+  {
+   "id": 221,
+   "manufacturer": "GMC",
+   "model": "500+",
+   "sensor": "M4011"
+  },
+  {
+   "id": 222,
+   "manufacturer": "GQ",
+   "model": "GMC-500+",
+   "sensor": "M4011"
+  },
+  {
+   "id": 223,
+   "manufacturer": "GMC",
+   "model": "GMC 300",
+   "sensor": "Radiation"
+  },
+  {
+   "id": 224,
+   "manufacturer": "GMC",
+   "model": "GMC-320 PLUS v4",
+   "sensor": "M4011"
+  },
+  {
+   "id": 225,
+   "manufacturer": "IMI",
+   "model": "IA-V2",
+   "sensor": "106784"
+  },
+  {
+   "id": 226,
+   "manufacturer": "Pimoroni",
+   "model": "Enviro+",
+   "sensor": "PMS5003, BME280, LTR-559, MICS6814,"
+  },
+  {
+   "id": 227,
+   "manufacturer": "dreamy1 / KNX-User-Forum",
+   "model": ">>BURLI<< No.001",
+   "sensor": "SBM-20"
+  },
+  {
+   "id": 228,
+   "manufacturer": "dreamy1 / KNX-User-Forum",
+   "model": ">>BURLI<< No. 008",
+   "sensor": "SBM-20"
+  },
+  {
+   "id": 229,
+   "manufacturer": "Safecast \t \t",
+   "model": "bGeigie Nano #101",
+   "sensor": "LND 7317 "
+  },
+  {
+   "id": 230,
+   "manufacturer": "Safecast",
+   "model": "bGeigie Nano #5056",
+   "sensor": "LND 7317"
+  },
+  {
+   "id": 231,
+   "manufacturer": "GQ",
+   "model": "GMC-320+",
+   "sensor": "J305Br"
+  },
+  {
+   "id": 232,
+   "manufacturer": "CAJOE",
+   "model": "RadiationD-v1.1",
+   "sensor": "M4011"
+  },
+  {
+   "id": 233,
+   "manufacturer": "homebrew",
+   "model": "esp32",
+   "sensor": "SBM-20"
+  },
+  {
+   "id": 234,
+   "manufacturer": "DIY",
+   "model": "RadiationD-v1.1 and ESP8266",
+   "sensor": "J305Br"
+  },
+  {
+   "id": 235,
+   "manufacturer": "Scan electronics",
+   "model": "RadiaCode - 101",
+   "sensor": "Scintillator crystal CsI (Tl) 10x10x10 mm"
+  },
+  {
+   "id": 236,
+   "manufacturer": "USSR",
+   "model": "DP - 5V",
+   "sensor": "SBM - 20 & SI - 3BG"
+  },
+  {
+   "id": 237,
+   "manufacturer": "Apple ",
+   "model": "Xr",
+   "sensor": "https://api.safecast.org/.json"
+  },
+  {
+   "id": 238,
+   "manufacturer": "GQ Electronics",
+   "model": "GMC-320",
+   "sensor": "M4011"
+  },
+  {
+   "id": 239,
+   "manufacturer": "Safecast",
+   "model": "bGeigie nano 3289",
+   "sensor": "LND7317"
+  },
+  {
+   "id": 240,
+   "manufacturer": "Planète Sciences",
+   "model": "Kit OpenRadiation n°189",
+   "sensor": "SBM 20 GM tube"
+  },
+  {
+   "id": 241,
+   "manufacturer": "DIY",
+   "model": "-",
+   "sensor": "SBM20"
+  },
+  {
+   "id": 242,
+   "manufacturer": "GeoNuclear",
+   "model": "BGNanoBT",
+   "sensor": "3"
+  },
+  {
+   "id": 243,
+   "manufacturer": "Jhewitt_net",
+   "model": "OutdoorAQ",
+   "sensor": "Nova sds011 PM10/2.5"
+  },
+  {
+   "id": 244,
+   "manufacturer": "jhewitt_net",
+   "model": "outdoorAQ",
+   "sensor": "nova sds011 PM10/2.5"
+  },
+  {
+   "id": 245,
+   "manufacturer": "jhewitt_net",
+   "model": "indoors CPM",
+   "sensor": "SBM-20 GM Tube"
+  },
+  {
+   "id": 246,
+   "manufacturer": "olimex",
+   "model": "esp32-poe",
+   "sensor": "PMS5003, BME280"
+  },
+  {
+   "id": 247,
+   "manufacturer": "Scan Electronics",
+   "model": "RadiaCode 101",
+   "sensor": "\tScintillator crystal CsI (Tl) 10x10x10 mm"
+  },
+  {
+   "id": 248,
+   "manufacturer": "GQ",
+   "model": "GMC-320 plus",
+   "sensor": "M4011"
+  },
+  {
+   "id": 249,
+   "manufacturer": "DF Robot",
+   "model": "Gravity: Geiger Counter Module Ionizing Radiation Detector SEN0463",
+   "sensor": "M4011"
+  },
+  {
+   "id": 250,
+   "manufacturer": "SwitchDoc Labs",
+   "model": "WS Solar Geiger Counter",
+   "sensor": "M4011"
+  },
+  {
+   "id": 251,
+   "manufacturer": "DFRobot",
+   "model": "SEN0463",
+   "sensor": "M4011 "
+  },
+  {
+   "id": 252,
+   "manufacturer": "Safecast IMI International Medcom",
+   "model": "Kickstarter Onyx #011",
+   "sensor": "LND 7317"
+  },
+  {
+   "id": 253,
+   "manufacturer": "Safecast",
+   "model": "bGeigieNanov1.1r5a",
+   "sensor": "LND 7317"
+  },
+  {
+   "id": 254,
+   "manufacturer": "Gamma-Scout",
+   "model": "w/Alert",
+   "sensor": "LND 712"
+  },
+  {
+   "id": 255,
+   "manufacturer": "DIY",
+   "model": "CP1",
+   "sensor": "SBM-19"
+  },
+  {
+   "id": 256,
+   "manufacturer": "IoT-devices, LLC",
+   "model": "GGreg20_V3",
+   "sensor": "SBM-20"
+  },
+  {
+   "id": 257,
+   "manufacturer": "Radiascan",
+   "model": "Radiacode 101",
+   "sensor": "CsI (Tl) crystal"
+  },
+  {
+   "id": 258,
+   "manufacturer": "GQ Electronics USA Seattle",
+   "model": "GMC 320+ V5",
+   "sensor": "M4011"
+  },
+  {
+   "id": 259,
+   "manufacturer": "GMC",
+   "model": "320 Plus V5",
+   "sensor": "SBM-20"
+  },
+  {
+   "id": 260,
+   "manufacturer": "SAFECAST",
+   "model": "bGeigie nano #20620",
+   "sensor": "LND7317"
+  },
+  {
+   "id": 261,
+   "manufacturer": "SAFECAST",
+   "model": "bGeigie nano #20621",
+   "sensor": "LND7317"
+  },
+  {
+   "id": 262,
+   "manufacturer": "SAFECAST",
+   "model": "bGeigie nano #20622",
+   "sensor": "LND7317"
+  },
+  {
+   "id": 263,
+   "manufacturer": "SAFECAST",
+   "model": "bGeigie nano #20623",
+   "sensor": "LND7317"
+  },
+  {
+   "id": 264,
+   "manufacturer": "FS2011",
+   "model": "FS2011",
+   "sensor": "HH614"
+  },
+  {
+   "id": 265,
+   "manufacturer": "Bosean",
+   "model": "FS-600",
+   "sensor": "HH614"
+  },
+  {
+   "id": 266,
+   "manufacturer": "oop",
+   "model": "test",
+   "sensor": "test"
+  },
+  {
+   "id": 267,
+   "manufacturer": "SAFECAST",
+   "model": "BGNanoBT-20620",
+   "sensor": "Geiger-Müller"
+  },
+  {
+   "id": 268,
+   "manufacturer": "Bosean",
+   "model": "FS-1000",
+   "sensor": "HH614"
+  },
+  {
+   "id": 269,
+   "manufacturer": "GQ",
+   "model": "GMC-300S",
+   "sensor": "GMC-300S"
+  },
+  {
+   "id": 270,
+   "manufacturer": "Radiacode",
+   "model": "103",
+   "sensor": "scintillation detector cesium iodide"
+  },
+  {
+   "id": 271,
+   "manufacturer": "FNIRSI",
+   "model": "GC-01",
+   "sensor": "J321"
+  },
+  {
+   "id": 272,
+   "manufacturer": "Motorola",
+   "model": "moto g power (2022)",
+   "sensor": "Magnetic field"
+  },
+  {
+   "id": 273,
+   "manufacturer": "RadiaCode",
+   "model": "102",
+   "sensor": "CsI(Tl) detector"
+  },
+  {
+   "id": 274,
+   "manufacturer": "Thermo Fisher Scientific",
+   "model": "RadEye B20-ER",
+   "sensor": "Pancake GM-tube, window dia. 44 mm (1.7 in.), 1.8 to 2.0mg/cm2"
+  },
+  {
+   "id": 275,
+   "manufacturer": "ArrowTek",
+   "model": "OppenFlipper v0.4",
+   "sensor": "J305Br"
+  },
+  {
+   "id": 276,
+   "manufacturer": "Bosean",
+   "model": "FS5000",
+   "sensor": "J321"
+  },
+  {
+   "id": 277,
+   "manufacturer": "FNIRSI",
+   "model": "GC01",
+   "sensor": "M4011"
+  },
+  {
+   "id": 278,
+   "manufacturer": "Safecast",
+   "model": "Nano 61376",
+   "sensor": "LND7317"
+  },
+  {
+   "id": 279,
+   "manufacturer": "CAJOE",
+   "model": "Radiation D-v1.1",
+   "sensor": "J315"
+  },
+  {
+   "id": 280,
+   "manufacturer": "CAJOE - ESP32",
+   "model": "RadiationD-v1.1",
+   "sensor": "J315"
+  },
+  {
+   "id": 281,
+   "manufacturer": "DIY",
+   "model": "Raspberry/Gps-Breakout",
+   "sensor": "GMC-500+"
+  },
+  {
+   "id": 282,
+   "manufacturer": "SEI",
+   "model": "Radiation Alert Inspector ",
+   "sensor": "Halogen-quenched, uncompensated GM tube with a thin mica window (1.4-2.0 density). Window Size: 45 mm"
+  },
+  {
+   "id": 283,
+   "manufacturer": "Sei",
+   "model": "SEI Radiation Alert Inspector ",
+   "sensor": "Halogen quenched Geiger Mueller tube"
+  },
+  {
+   "id": 284,
+   "manufacturer": "Safecast",
+   "model": "bGeigieZen",
+   "sensor": "LND-7317"
+  },
+  {
+   "id": 285,
+   "manufacturer": "ESPGeiger",
+   "model": "ESPGeiger-HW",
+   "sensor": "J305"
+  },
+  {
+   "id": 286,
+   "manufacturer": "ESPGeiger",
+   "model": "Pulse",
+   "sensor": "Pulse"
+  },
+  {
+   "id": 287,
+   "manufacturer": "ESPGeiger",
+   "model": "Serial",
+   "sensor": "Serial"
+  },
+  {
+   "id": 288,
+   "manufacturer": "CAJOE",
+   "model": "1",
+   "sensor": "M4011"
+  },
+  {
+   "id": 289,
+   "manufacturer": "IoT-devices ",
+   "model": "GGreg20_V3 ",
+   "sensor": "SBM-20 "
+  },
+  {
+   "id": 290,
+   "manufacturer": "GQ",
+   "model": "GMC-320",
+   "sensor": "M4011"
+  },
+  {
+   "id": 291,
+   "manufacturer": "GQ",
+   "model": "GMC-800",
+   "sensor": "J321/J321BY (M4011 family)"
+  }
+ ]
+}

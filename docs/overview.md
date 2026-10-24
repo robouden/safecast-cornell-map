@@ -1,5 +1,7 @@
 # Overview — orientation
 
+> **New here? Read [`START-HERE.md`](START-HERE.md) first** — five steps, about ten minutes, to a connected agent and a running stack. This page is the repo map you want straight after it.
+
 > **Moved from README on 2026-09-11.** The README is now a short facts-and-links
 > page; the orientation material that used to live there is here.
 
