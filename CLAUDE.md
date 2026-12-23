@@ -29,11 +29,13 @@ feature/*  ──PR──▶  dev  ──(Tim-only PR)──▶  main
 1. Work happens on a **feature branch** cut from `dev`.
 2. Open a **PR into `dev`**. Students may review and merge their own PRs into
    `dev`. Merging deploys the **dev** tier.
-3. **`dev` → `main` is a Tim-only PR.** An agent never opens it, never pushes
-   to `main`, never targets `main` with a feature-branch PR, and never
-   "temporarily" commits to `main` to unblock itself. If a task seems to
-   require it, that is the finding — report it.
-4. `git checkout main` to read is fine. Anything that writes to `main` is not.
+3. **Local override (this copy, owner-approved):** in this repository
+   (robouden/safecast-cornell-map on GitHub, Safecast/safecast-cornell-map on
+   Codeberg) an agent MAY commit, push (including to `main`), open PRs and
+   publish when the user asks. Only push to the `origin` (GitHub) and
+   `codeberg` remotes. Never push to, or open a PR against, FRASER-LABS/safecast
+   (the `upstream` remote) or any other repository.
+4. Stage explicit paths and name each remote you push to.
 
 ## The two governing files
 
@@ -194,7 +196,7 @@ deploy, not for the session.
    gitignored and stay that way; never propose reading one aloud. Personal
    identifiers come from `team_roster` at call time, never from a committed
    file.
-2. **Never target `main`.** See the branch box above.
+2. **Push only to `origin` and `codeberg`; never to FRASER-LABS/safecast (`upstream`) or any other repo.** `main` is allowed on those two. See the branch box above.
 3. **RLS is the security boundary.** Never disable it, never widen a policy to
    make a bug go away, never ship a service-role key anywhere.
 4. **Verify, don't claim.** Run the check, name the command, report its real
